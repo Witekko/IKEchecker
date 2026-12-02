@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             if (year >= 2025) {
                                 spinner.className = 'spinner-grow text-success me-2';
                             } else {
-                                spinner.className = 'spinner-grow text-warning me-2';
+                                spinner.className = 'spinner-grow text-info me-2';
                             }
                         }
                     } else {
@@ -266,9 +266,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (t.type === 'DEPOSIT') { badgeClass = 'bg-success bg-opacity-25 text-success border border-success border-opacity-25'; badgeText = 'DEP'; }
                         else if (t.type === 'WITHDRAWAL') { badgeClass = 'bg-secondary'; badgeText = 'WITH'; }
                         else if (t.type === 'BUY') { badgeClass = 'bg-info bg-opacity-25 text-info border border-info border-opacity-25'; badgeText = 'BUY'; }
-                        else if (t.type === 'SELL') { badgeClass = 'bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25'; badgeText = 'SELL'; }
+                        else if (t.type === 'SELL') { badgeClass = 'bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25'; badgeText = 'SELL'; }
                         else if (t.type === 'CLOSE') { badgeClass = 'bg-success bg-opacity-25 text-success'; badgeText = 'CLOSE'; }
-                        else if (t.type === 'DIVIDEND') { badgeClass = 'bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25'; badgeText = 'DIV'; }
+                        else if (t.type === 'DIVIDEND') { badgeClass = 'bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25'; badgeText = 'DIV'; }
                         else if (t.type === 'TAX') { badgeClass = 'bg-danger bg-opacity-25 text-danger'; badgeText = 'TAX'; }
                         
                         const formattedDate = new Date(t.date).toISOString().replace('T', ' ').substring(0, 19);
