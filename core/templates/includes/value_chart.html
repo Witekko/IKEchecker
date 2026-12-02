@@ -1,0 +1,20 @@
+{% comment %}
+Wykres wartości w karcie wartości portfela (krok 5). Tylko Dashboard: summary_tiles.html z show_chart=True.
+Rysuje charts_dashboard.js (#timelineChart), legendę buduje JS w #chart-legend.
+{% endcomment %}
+<div class="value-chart">
+    <div class="skeleton-loader value-chart__canvas">
+        <div class="skeleton rounded w-100 h-100"></div>
+    </div>
+    <div class="chart-wrapper d-none value-chart__canvas">
+        <canvas id="timelineChart" data-currency="{{ cur }}" role="img"
+                aria-label="Portfolio value compared with invested capital over the selected period"></canvas>
+    </div>
+    <div class="value-chart__foot">
+        <div class="chart-legend" id="chart-legend" aria-label="Chart series"></div>
+        <div class="segmented segmented--sm" role="group" aria-label="Chart units">
+            <button type="button" class="segmented__item is-active" id="btn-val" aria-pressed="true" onclick="switchMainChart('value')">{{ cur }}</button>
+            <button type="button" class="segmented__item" id="btn-pct" aria-pressed="false" onclick="switchMainChart('percent')">%</button>
+        </div>
+    </div>
+</div>

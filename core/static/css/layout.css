@@ -247,7 +247,9 @@
     min-width: 44px;
     height: 36px;
     padding: 0 10px;
+    border: 0;
     border-radius: 9px;
+    background: transparent;
     color: var(--text-2);
     font-size: 12px;
     font-weight: 600;
@@ -256,8 +258,10 @@
 }
 .segmented__item:hover { background-color: rgba(255, 255, 255, 0.05); color: var(--text); }
 .segmented__item.is-active { background-color: var(--gain); color: var(--on-gain); }
+.segmented--sm .segmented__item { height: 30px; min-width: 40px; }
 @media (max-width: 767.98px) {
-    .segmented__item { height: 44px; }   /* cele dotykowe >= 44 px */
+    .segmented__item,
+    .segmented--sm .segmented__item { height: 44px; }   /* cele dotykowe >= 44 px */
 }
 
 /* --- Pasek indeksów rynkowych --- */

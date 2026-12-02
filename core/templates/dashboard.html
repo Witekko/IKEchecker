@@ -63,33 +63,7 @@
 
 {% include 'includes/consolidated_selector.html' %}
 
-{% include 'includes/summary_tiles.html' %}
-
-{# --- MAIN CHART --- #}
-<div class="card mb-5 border-secondary border-opacity-25">
-    <div class="card-header border-0 pb-0 pt-4 px-4 bg-transparent position-relative d-flex justify-content-end align-items-center">
-        <!-- Centered Title -->
-        <div class="position-absolute w-100 text-center start-0 top-0 pt-4 chart-title-overlay">
-            <h5 class="fw-bold text-white mb-0 text-uppercase ls-1"><span id="chart-title">Portfolio Value vs Invested Capital</span></h5>
-        </div>
-        
-        <!-- Buttons -->
-        <div class="btn-group position-relative chart-toggle" role="group">
-            <button type="button" class="btn btn-sm btn-dark text-muted active rounded-start-pill px-3" id="btn-val"
-                onclick="switchMainChart('value')">{{ active_portfolio.currency }}</button>
-            <button type="button" class="btn btn-sm btn-dark text-muted rounded-end-pill px-3" id="btn-pct"
-                onclick="switchMainChart('percent')">%</button>
-        </div>
-    </div>
-    <div class="card-body pt-2 px-3 position-relative">
-        <div class="skeleton-loader chart-container-wide">
-            <div class="skeleton rounded w-100 h-100"></div>
-        </div>
-        <div class="chart-wrapper d-none chart-container-wide">
-            <canvas id="timelineChart"></canvas>
-        </div>
-    </div>
-</div>
+{% include 'includes/summary_tiles.html' with show_chart=True %}
 
 <div class="row mb-5 g-4">
     <div class="col-md-6">
@@ -256,6 +230,6 @@
 
 {% endif %}
 
-<script src="{% static 'js/charts_dashboard.js' %}?v=3"></script>
+<script src="{% static 'js/charts_dashboard.js' %}?v=4"></script>
 
 {% endblock %}

@@ -40,6 +40,9 @@ Karta wartości portfela + kafelki wyników (krok 4, makieta „Dashboard — de
             <div class="kpi__value num"><span id="val-ath">{% if tile_ath_str %}{{ tile_ath_str|money_int }}{% else %}<span class="skeleton d-inline-block rounded sk-w-80 sk-h-18"></span>{% endif %}</span><span class="money-cur"> {{ cur }}</span></div>
         </div>
     </div>
+{% if show_chart %}
+    {% include 'includes/value_chart.html' %}
+{% endif %}
 </section>
 
 <div class="stat-tiles">
