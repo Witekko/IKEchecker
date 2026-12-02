@@ -155,11 +155,6 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     --bs-card-border-radius: var(--radius-lg);
     --bs-card-inner-border-radius: calc(var(--radius-lg) - 1px);
 }
-.card.card-hoverable {
-    --bs-card-border-radius: var(--radius-md);
-    --bs-card-inner-border-radius: calc(var(--radius-md) - 1px);
-}
-
 /* --- Dropdowny, modale, listy --- */
 .dropdown-menu { --bs-dropdown-font-size: var(--font-size-base); }
 .dropdown-menu-dark {

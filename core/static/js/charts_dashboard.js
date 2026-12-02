@@ -44,136 +44,78 @@ document.addEventListener('DOMContentLoaded', function() {
     fetch(apiUrl)
         .then(response => response.json())
         .then(data => {
-            // 1. Initialize CountUp on Stats Tiles
-            if (typeof countUp !== 'undefined') {
-                const options = {
-                    decimalPlaces: 2,
-                    duration: 1.5,
-                    useGrouping: true,
-                    separator: ' ',
-                    decimal: '.'
-                };
-                
-                const initCU = (id, val, prefix = '', decimals = 2) => {
-                    const el = document.getElementById(id);
-                    if (el && !isNaN(val)) {
-                        let cuOptions = { ...options, prefix: prefix, decimalPlaces: decimals };
-                        let cu = new countUp.CountUp(id, val, cuOptions);
-                        if (!cu.error) cu.start();
-                    }
-                };
+            // 1. Karta wartości i kafelki (includes/summary_tiles.html).
+            //    Kolor zmiany przez classList (is-up / is-down / is-flat), żeby nie kasować klas układu.
+            const toNum = v => {
+                const n = parseFloat(String(v ?? '').replace(/\s/g, ''));
+                return isNaN(n) ? 0 : n;
+            };
+            const toneOf = v => (Math.round(v * 100) === 0 ? 'is-flat' : (v > 0 ? 'is-up' : 'is-down'));
+            const setTone = (id, v) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove('is-up', 'is-down', 'is-flat');
+                el.classList.add(toneOf(v));
+            };
+            const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            // Kwota ze znakiem: "+1 032.10"; withFrac = grosze w <span class="money-frac">
+            const formatMoney = (n, { signed = false, withFrac = false, decimals = 2 } = {}) => {
+                const [i, f] = Math.abs(n).toFixed(decimals).split('.');
+                const sign = n < 0 && Math.round(Math.abs(n) * 100) > 0 ? '-' : (signed && Math.round(n * 100) > 0 ? '+' : '');
+                const frac = f === undefined ? '' : (withFrac ? `<span class="money-frac">.${f}</span>` : `.${f}`);
+                return sign + group(i) + frac;
+            };
+            const show = (id, val, fmtOpts = {}) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const formattingFn = n => formatMoney(n, fmtOpts);
+                if (typeof countUp !== 'undefined') {
+                    const cu = new countUp.CountUp(el, val, { duration: 1.5, decimalPlaces: fmtOpts.decimals ?? 2, formattingFn });
+                    if (!cu.error) { cu.start(); return; }
+                }
+                el.innerHTML = formattingFn(val);
+            };
 
-                initCU('cu-total-value', parseFloat(data.tile_value_raw || 0));
-                
-                const valProfit = parseFloat(data.tile_total_profit_raw || 0);
-                const valReturn = parseFloat(data.tile_return_pct_raw || 0);
-                
-                // Adjust colors for Profit & Return
-                const profitContainer = document.getElementById('val-total-profit-container');
-                if (profitContainer) {
-                    if (valProfit >= 0) {
-                        profitContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        profitContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
-                const returnContainer = document.getElementById('val-return-pct-container');
-                if (returnContainer) {
-                    if (valReturn >= 0) {
-                        returnContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        returnContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
+            const valTotal = toNum(data.tile_value_raw);
+            const valDayPln = toNum(data.tile_day_pln_raw);
+            const valDayPct = toNum(data.tile_day_pct_raw);
+            const valProfit = toNum(data.tile_total_profit_raw);
+            const valReturn = toNum(data.tile_return_pct_raw);
+            const valTwr = toNum(data.tile_twr);
+            const valMwr = toNum(data.tile_mwr);
+            const valUnrealized = toNum(data.tile_current_profit_raw);
+            const valRealized = toNum(data.tile_realized_raw);
+            const valDividends = toNum(data.tile_dividends_raw);
 
-                initCU('cu-total-profit', valProfit, valProfit > 0 ? '+' : '');
-                initCU('cu-return-pct', valReturn, valReturn > 0 ? '+' : '');
-                
-                const valTwr = parseFloat(data.tile_twr || 0);
-                const valMwr = parseFloat(data.tile_mwr || 0);
-                
-                const twrContainer = document.getElementById('val-twr');
-                if (twrContainer) {
-                    if (valTwr >= 0) {
-                        twrContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        twrContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
-                const mwrContainer = document.getElementById('val-mwr');
-                if (mwrContainer) {
-                    if (valMwr >= 0) {
-                        mwrContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        mwrContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
-                
-                initCU('cu-twr', valTwr);
-                initCU('cu-mwr', valMwr);
-                
-                const valUnrealized = parseFloat(data.tile_current_profit_raw || 0);
-                const valRealized = parseFloat(data.tile_realized_raw || 0);
-                const valDividends = parseFloat(data.tile_dividends_raw || 0);
-                
-                const unrealizedContainer = document.getElementById('val-unrealized');
-                if (unrealizedContainer) {
-                    if (valUnrealized >= 0) {
-                        unrealizedContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        unrealizedContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
-                const realizedContainer = document.getElementById('val-realized');
-                if (realizedContainer) {
-                    if (valRealized >= 0) {
-                        realizedContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        realizedContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
-                
-                initCU('cu-unrealized', valUnrealized);
-                initCU('cu-realized', valRealized, valRealized > 0 ? '+' : '');
-                initCU('cu-dividends', valDividends, valDividends > 0 ? '+' : '');
-                
-                // 1D Stats
-                const valDayPct = parseFloat(data.tile_day_pct_raw || 0);
-                const valDayPln = parseFloat(data.tile_day_pln_raw || 0);
-                
-                const dayPctContainer = document.getElementById('val-day-pct-container');
-                if (dayPctContainer) {
-                    if (valDayPct > 0) {
-                        dayPctContainer.className = 'fw-bold fs-5 text-success';
-                        dayPctContainer.innerHTML = `<i class="fas fa-caret-up text-accent me-1"></i><span id="cu-day-pct">0.00</span>%`;
-                    } else if (valDayPct < 0) {
-                        dayPctContainer.className = 'fw-bold fs-5 text-danger';
-                        dayPctContainer.innerHTML = `<i class="fas fa-caret-down text-danger me-1"></i><span id="cu-day-pct">0.00</span>%`;
-                    } else {
-                        dayPctContainer.className = 'fw-bold fs-5 text-muted';
-                        dayPctContainer.innerHTML = `<span id="cu-day-pct">0.00</span>%`;
-                    }
-                }
-                const dayPlnContainer = document.getElementById('val-day-pln-container');
-                if (dayPlnContainer) {
-                    if (valDayPln > 0) {
-                        dayPlnContainer.className = 'fw-bold fs-5 text-success';
-                    } else if (valDayPln < 0) {
-                        dayPlnContainer.className = 'fw-bold fs-5 text-danger';
-                    } else {
-                        dayPlnContainer.className = 'fw-bold fs-5 text-muted';
-                    }
-                }
-                
-                initCU('cu-day-pct', valDayPct, valDayPct > 0 ? '+' : '');
-                initCU('cu-day-pln', valDayPln, valDayPln > 0 ? '+' : '');
-                
-                const valGainers = parseFloat(data.tile_gainers || 0);
-                const valLosers = parseFloat(data.tile_losers || 0);
-                
-                initCU('cu-gainers', valGainers, '', 0);
-                initCU('cu-losers', valLosers, '', 0);
-            }
+            show('cu-total-value', valTotal, { withFrac: true });
+
+            setTone('val-day', valDayPln);
+            const dayArrow = document.getElementById('day-arrow');
+            if (dayArrow) dayArrow.textContent = { 'is-up': '▲', 'is-down': '▼', 'is-flat': '' }[toneOf(valDayPln)];
+            show('cu-day-pln', valDayPln, { signed: true });
+            show('cu-day-pct', valDayPct, { signed: true });
+
+            setTone('period-profit', valProfit);
+            setTone('period-return', valReturn);
+            show('cu-total-profit', valProfit, { signed: true });
+            show('cu-return-pct', valReturn, { signed: true });
+
+            setTone('val-twr', valTwr);
+            setTone('val-mwr', valMwr);
+            show('cu-twr', valTwr, { signed: true });
+            show('cu-mwr', valMwr, { signed: true });
+
+            const athEl = document.getElementById('val-ath');
+            if (athEl) athEl.textContent = data.tile_ath_str ? String(data.tile_ath_str).split('.')[0] : '–';
+
+            setTone('val-unrealized', valUnrealized);
+            setTone('val-realized', valRealized);
+            show('cu-unrealized', valUnrealized, { signed: true });
+            show('cu-realized', valRealized, { signed: true });
+            show('cu-dividends', valDividends, { signed: true });
+
+            show('cu-gainers', toNum(data.tile_gainers), { decimals: 0 });
+            show('cu-losers', toNum(data.tile_losers), { decimals: 0 });
 
             // Initialize Last Market Date in local timezone
             const marketDateEl = document.getElementById('last-market-date-val');
@@ -202,34 +144,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // 2. Initialize Tooltips
-            const valueCard = document.getElementById('tile-value-card');
-            if (valueCard && data.tile_ath_str) {
-                valueCard.setAttribute('data-bs-title', `All-Time High: ${data.tile_ath_str}`);
-                new bootstrap.Tooltip(valueCard);
-            }
-            
-            const breakdownCard = document.getElementById('tile-breakdown-card');
-            if (breakdownCard) {
-                const tooltipHtml = `
-                    <div class='text-start small'>
-                        <div class='d-flex justify-content-between gap-3 mb-1'>
-                            <span class='text-muted'>Unrealized:</span>
-                            <span class='${data.tile_current_profit_raw >= 0 ? "text-success" : "text-danger"} fw-bold'>${data.tile_current_profit_str}</span>
-                        </div>
-                        <div class='d-flex justify-content-between gap-3 mb-1'>
-                            <span class='text-muted'>Realized:</span>
-                            <span class='${data.tile_realized_raw >= 0 ? "text-success" : "text-danger"} fw-bold'>${data.tile_realized_str}</span>
-                        </div>
-                        <div class='d-flex justify-content-between gap-3'>
-                            <span class='text-muted'>Dividends:</span>
-                            <span class='text-success fw-bold'>${data.tile_dividends_str}</span>
-                        </div>
-                    </div>
-                `;
-                breakdownCard.setAttribute('data-bs-title', tooltipHtml);
-                new bootstrap.Tooltip(breakdownCard, { html: true });
-            }
-            
             const gainersCard = document.getElementById('tile-gainers-card');
             if (gainersCard && data.tile_gainers_list && data.tile_gainers_list.length > 0) {
                 let title = `<div class='text-start small fw-bold mb-1 border-bottom border-light border-opacity-25 pb-1'>Top Gainers</div><ul class='text-start small mb-0 ps-3'>`;
