@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_css %}<link href="{% static 'css/pages/assets.css' %}" rel="stylesheet">{% endblock %}
+
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
@@ -57,7 +59,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0" id="table-watchlist">
-                    <thead class="bg-dark text-muted text-uppercase small" style="font-size: 0.75rem;">
+                    <thead class="bg-dark text-muted text-uppercase small u-fs-075">
                         <tr>
                             <th class="ps-4 py-3 fw-bold border-bottom-0">Symbol</th>
                             <th class="fw-bold border-bottom-0">Name</th>
@@ -74,12 +76,12 @@
                                 <div class="fw-bold text-white mb-1">{{ item.symbol }}</div>
                             </td>
                             <td>
-                                <div class="text-white small fw-bold text-truncate" style="max-width: 200px;" title="{{ item.display_name }}">
+                                <div class="text-white small fw-bold text-truncate mw-200" title="{{ item.display_name }}">
                                     {{ item.display_name }}
                                 </div>
                             </td>
                             <td>
-                                <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25 me-1" style="font-size: 0.65rem;">
+                                <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25 me-1 u-fs-065">
                                     {{ item.asset_type }}
                                 </span>
                                 <span class="small text-muted">{{ item.sector }}</span>
@@ -114,52 +116,8 @@
         </div>
     </div>
 </div>
-<style>
-    .cursor-pointer { cursor: pointer; }
-    .transition-transform { transition: transform 0.3s ease; }
-    [data-bs-toggle="collapse"][aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
-</style>
 
 <script src="{% static 'js/tables.js' %}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Handle clickable rows — skip navigation if text was selected
-        const rows = document.querySelectorAll('.clickable-row');
-        rows.forEach(row => {
-            let mouseDownX = 0, mouseDownY = 0;
-            row.addEventListener('mousedown', function(e) {
-                mouseDownX = e.clientX;
-                mouseDownY = e.clientY;
-            });
-            row.addEventListener('click', function(e) {
-                // Skip if the click originated on a button, link, or form element
-                if (e.target.closest('a, button, input, select, textarea, form')) return;
-                // Skip if text was selected (drag distance > 4px or selection length > 0)
-                const dragDist = Math.abs(e.clientX - mouseDownX) + Math.abs(e.clientY - mouseDownY);
-                const selectedText = window.getSelection ? window.getSelection().toString() : '';
-                if (dragDist > 4 || selectedText.length > 0) return;
-                window.location.href = this.dataset.href;
-            });
-        });
-
-        // Handle progress bars width
-        const progressBars = document.querySelectorAll('.progress-bar[data-width]');
-        progressBars.forEach(bar => {
-            bar.style.width = bar.dataset.width + '%';
-        });
-
-        // Handle sortable headers
-        const sortableHeaders = document.querySelectorAll('th.sortable');
-        sortableHeaders.forEach(th => {
-            th.addEventListener('click', function() {
-                const colIndex = this.getAttribute('data-sort-col');
-                const tableId = this.getAttribute('data-table-id');
-                if (colIndex !== null && tableId) {
-                    sortTable(parseInt(colIndex), tableId);
-                }
-            });
-        });
-    });
-</script>
+<script src="{% static 'js/assets_list.js' %}"></script>
 
 {% endblock %}

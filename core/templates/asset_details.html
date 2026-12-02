@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_css %}<link href="{% static 'css/pages/asset-details.css' %}" rel="stylesheet">{% endblock %}
+
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -164,7 +166,7 @@
         </div>
     </div>
     <div class="card-body">
-        <div class="chart-container-wide" style="height: 450px;">
+        <div class="chart-container-wide asset-chart">
             <canvas id="assetChart"></canvas>
         </div>
     </div>
@@ -193,11 +195,11 @@
                                 <td class="ps-4 text-white small">{{ t.date }}</td>
                                 <td>
                                     {% if t.type == 'OPEN BUY' or t.type == 'BUY' %}
-                                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25" style="font-size: 0.65rem;">BUY</span>
+                                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 u-fs-065">BUY</span>
                                     {% elif t.type == 'CLOSE SELL' or t.type == 'SELL' %}
-                                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25" style="font-size: 0.65rem;">SELL</span>
+                                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 u-fs-065">SELL</span>
                                     {% else %}
-                                        <span class="badge bg-secondary" style="font-size: 0.65rem;">{{ t.type }}</span>
+                                        <span class="badge bg-secondary u-fs-065">{{ t.type }}</span>
                                     {% endif %}
                                 </td>
                                 <td class="fw-bold text-white small">{{ t.quantity }}</td>
@@ -227,15 +229,15 @@
                     {% for n in news %}
                     <a href="{{ n.link }}" target="_blank" class="list-group-item list-group-item-action bg-transparent border-secondary border-opacity-25 py-3 px-4">
                         <div class="d-flex w-100 justify-content-between align-items-start mb-1">
-                            <h6 class="mb-1 text-white fw-bold text-truncate-2" style="line-height: 1.4;">{{ n.title }}</h6>
-                            <small class="{% if n.freshness == 0 %}text-success fw-bold{% elif n.freshness == 1 %}text-white{% else %}text-muted{% endif %} ms-2 text-nowrap" style="font-size: 0.7rem;">
+                            <h6 class="mb-1 text-white fw-bold text-truncate-2 lh-14">{{ n.title }}</h6>
+                            <small class="{% if n.freshness == 0 %}text-success fw-bold{% elif n.freshness == 1 %}text-white{% else %}text-muted{% endif %} ms-2 text-nowrap u-fs-07">
                                 {{ n.date_label }}
                             </small>
                         </div>
                         <div class="d-flex align-items-center mt-2">
-                            <small class="text-muted me-2" style="font-size: 0.7rem;"><i class="fas fa-newspaper me-1"></i> {{ n.source }}</small>
+                            <small class="text-muted me-2 u-fs-07"><i class="fas fa-newspaper me-1"></i> {{ n.source }}</small>
                             {% for tag in n.tags %}
-                                <span class="badge rounded-pill {% if tag == 'OFFICIAL' %}bg-info text-dark{% elif tag == 'MONEY' %}bg-success{% elif tag == 'RESULTS' %}bg-warning text-dark{% else %}bg-secondary{% endif %} me-1" style="font-size: 0.6rem;">
+                                <span class="badge rounded-pill {% if tag == 'OFFICIAL' %}bg-info text-dark{% elif tag == 'MONEY' %}bg-success{% elif tag == 'RESULTS' %}bg-warning text-dark{% else %}bg-secondary{% endif %} me-1 u-fs-06">
                                     {{ tag }}
                                 </span>
                             {% endfor %}
@@ -262,10 +264,6 @@
 {{ ath|json_script:"val-ath" }}
 {{ atl|json_script:"val-atl" }}
 
-<style>
-    .text-truncate-2 { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
-    .btn-group .btn.active { background-color: var(--accent-green); color: #121212 !important; border-color: var(--accent-green); font-weight: bold; }
-</style>
 
 <script src="{% static 'js/charts_details.js' %}"></script>
 

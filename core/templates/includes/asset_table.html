@@ -56,10 +56,10 @@
                 </thead>
                 <tbody>
                     {% for asset in assets %}
-                    <tr style="cursor: pointer;" class="clickable-row" data-href="{% url 'asset_details' asset.symbol %}">
+                    <tr class="clickable-row cursor-pointer" data-href="{% url 'asset_details' asset.symbol %}">
                         <td class="ps-4 col-asset" data-value="{{ asset.display_name }}">
                             <div class="fw-bold text-white">{{ asset.display_name }}</div>
-                            <div class="small text-muted" style="font-size: 0.7rem;">{{ asset.sector }} &bull; {{ asset.asset_type }}</div>
+                            <div class="small text-muted u-fs-07">{{ asset.sector }} &bull; {{ asset.asset_type }}</div>
                         </td>
                         {% if not is_closed %}
                             <td class="text-end fw-bold col-1d-pct {% if asset.day_change_pct_raw > 0 %}text-success{% elif asset.day_change_pct_raw < 0 %}text-danger{% else %}text-muted{% endif %}" data-value="{{ asset.day_change_pct_raw }}">
@@ -75,7 +75,7 @@
                             <td class="text-end col-share d-none d-lg-table-cell" data-value="{{ asset.share_pct_raw }}">
                                 <div class="d-flex align-items-center justify-content-end">
                                     <span class="me-2 text-white small">{{ asset.share_pct }}%</span>
-                                    <div class="progress" style="height: 3px; width: 25px; background-color: #333;"><div class="progress-bar bg-success" data-width="{{ asset.share_pct_raw }}"></div></div>
+                                    <div class="progress share-bar"><div class="progress-bar bg-success" data-width="{{ asset.share_pct_raw }}"></div></div>
                                 </div>
                             </td>
                         {% else %}
@@ -93,7 +93,7 @@
                     {% endfor %}
                 </tbody>
                 {% if stats %}
-                <tfoot class="bg-dark border-top border-secondary border-opacity-25" style="border-top-width: 2px !important;">
+                <tfoot class="bg-dark table-foot-summary">
                     <tr class="fw-bold">
                         {% if not is_closed %}
                             <td class="ps-4 py-3 text-muted text-uppercase small">{{ title }} Summary</td>
@@ -128,10 +128,10 @@
         <div class="d-flex justify-content-between align-items-center mb-1">
             <div class="d-flex align-items-center gap-2">
                 <span class="fw-bold text-white fs-5">{{ asset.symbol }}</span>
-                <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25" style="font-size: 0.65rem;">{{ asset.asset_type }}</span>
+                <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25 u-fs-065">{{ asset.asset_type }}</span>
             </div>
             {% if not is_closed %}
-            <span class="badge rounded-pill {% if asset.day_change_pct_raw > 0 %}bg-success-subtle text-success{% elif asset.day_change_pct_raw < 0 %}bg-danger-subtle text-danger{% else %}bg-secondary-subtle text-muted{% endif %} fw-bold px-2 py-1" style="font-size: 0.75rem;">
+            <span class="badge rounded-pill {% if asset.day_change_pct_raw > 0 %}bg-success-subtle text-success{% elif asset.day_change_pct_raw < 0 %}bg-danger-subtle text-danger{% else %}bg-secondary-subtle text-muted{% endif %} fw-bold px-2 py-1 u-fs-075">
                 {% if asset.day_change_pct_raw > 0 %}+{% endif %}{{ asset.day_change_pct }}%
             </span>
             {% else %}
@@ -140,10 +140,10 @@
         </div>
 
         <!-- Name & Sector -->
-        <div class="text-light opacity-75 small text-truncate mb-1" style="max-width: 90%;">
+        <div class="text-light opacity-75 small text-truncate mb-1 mw-90p">
             {{ asset.display_name }}
         </div>
-        <div class="text-muted mb-3" style="font-size: 0.7rem;">
+        <div class="text-muted mb-3 u-fs-07">
             {{ asset.sector }}
         </div>
 
@@ -154,30 +154,30 @@
         <div class="row g-2 text-center">
             {% if not is_closed %}
             <div class="col-4 text-start">
-                <div class="text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Value</div>
+                <div class="text-muted text-uppercase u-fs-065 ls-05">Value</div>
                 <div class="fw-bold text-white fs-6 text-truncate">{{ asset.value_pln }}</div>
             </div>
             <div class="col-4 text-center">
-                <div class="text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Return</div>
+                <div class="text-muted text-uppercase u-fs-065 ls-05">Return</div>
                 <div class="fw-bold fs-6 {% if asset.gain_percent_raw >= 0 %}text-success{% else %}text-danger{% endif %}">
                     {% if asset.gain_percent_raw > 0 %}+{% endif %}{{ asset.gain_percent }}%
                 </div>
             </div>
             <div class="col-4 text-end">
-                <div class="text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Profit</div>
+                <div class="text-muted text-uppercase u-fs-065 ls-05">Profit</div>
                 <div class="fw-bold fs-6 {% if asset.gain_pln_raw >= 0 %}text-success{% else %}text-danger{% endif %} text-truncate">
                     {% if asset.gain_pln_raw > 0 %}+{% endif %}{{ asset.gain_pln }}
                 </div>
             </div>
             {% else %}
             <div class="col-6 text-start">
-                <div class="text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Return</div>
+                <div class="text-muted text-uppercase u-fs-065 ls-05">Return</div>
                 <div class="fw-bold fs-6 {% if asset.gain_percent_raw >= 0 %}text-success{% else %}text-danger{% endif %}">
                     {% if asset.gain_percent_raw > 0 %}+{% endif %}{{ asset.gain_percent }}%
                 </div>
             </div>
             <div class="col-6 text-end">
-                <div class="text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Profit</div>
+                <div class="text-muted text-uppercase u-fs-065 ls-05">Profit</div>
                 <div class="fw-bold fs-6 {% if asset.gain_pln_raw >= 0 %}text-success{% else %}text-danger{% endif %}">
                     {% if asset.gain_pln_raw > 0 %}+{% endif %}{{ asset.gain_pln }}
                 </div>
