@@ -158,3 +158,12 @@ body {
 .landing-hero-title { font-size: 3rem; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8); }
 .landing-outro { max-width: 600px; }
 .landing-outro-title { text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8); }
+
+/* --- Logowanie (login.html) --- */
+.auth-divider-label { background-color: #0d0d0d; }
+.btn-google {
+    transition: all 0.2s ease-in-out;
+    --bs-btn-border-color: rgba(255, 255, 255, 0.15);
+    --bs-btn-hover-border-color: rgba(255, 255, 255, 0.15);
+    --bs-btn-active-border-color: rgba(255, 255, 255, 0.15);
+}
