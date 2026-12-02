@@ -368,7 +368,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
 
-            // 7. Wykres wartości (karta wartości, includes/value_chart.html). Styl: krok 5 z planu.
+            // 7. Wykres wartości (osobna karta, includes/value_chart.html). Styl: krok 5 z planu.
             const ctxTimeline = document.getElementById('timelineChart');
             if (ctxTimeline && data.timeline_dates && data.timeline_dates.length > 0) {
                 let mainChartInstance = null;
@@ -563,6 +563,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         btn.classList.toggle('is-active', m === mode);
                         btn.setAttribute('aria-pressed', String(m === mode));
                     });
+                    const titleEl = document.getElementById('chart-title');
+                    if (titleEl) titleEl.textContent = mode === 'value' ? 'Portfolio value vs invested capital' : 'Return vs market benchmarks';
                     ctxTimeline.setAttribute('aria-label', mode === 'value'
                         ? 'Portfolio value compared with invested capital over the selected period'
                         : 'Portfolio return compared with market benchmarks and inflation over the selected period');
