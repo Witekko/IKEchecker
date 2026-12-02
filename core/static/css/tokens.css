@@ -46,6 +46,9 @@
 
     /* --- wykresy --- */
     --chart-invested: #5B6F66;             /* linia wpłat (przerywana) */
+    --chart-sp500: #7FB2FF;                /* porównania w trybie % */
+    --chart-acwi: #B79CFF;
+    --chart-inflation: #A9BBB2;
 
     /* --- mapa cieplna: 5 stopni --- */
     --heat-up-2: #1F7A4F;

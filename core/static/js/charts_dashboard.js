@@ -36,7 +36,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const PIE_COLORS = ['#4DB6AC', '#7986CB', '#FFB74D', '#E0E0E0', '#BA68C8'];
     const NEON_GREEN = Theme.color('--gain');
     const SOFT_RED = Theme.color('--loss');
-    const MAIN_COLOR = Theme.color('--gain');
 
     // Fetch API URL (with current query string for range selection)
     const apiUrl = '/dashboard/api/data/' + window.location.search;
@@ -369,115 +368,206 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
 
-            // 7. Render ChartJS Timeline Chart (Main Chart)
+            // 7. Wykres wartości (karta wartości, includes/value_chart.html). Styl: krok 5 z planu.
             const ctxTimeline = document.getElementById('timelineChart');
             if (ctxTimeline && data.timeline_dates && data.timeline_dates.length > 0) {
                 let mainChartInstance = null;
-                const chartData = {
-                    dates: data.timeline_dates,
-                    value: {
-                        label: 'PLN',
-                        user: data.timeline_total_value,
-                        inv: data.timeline_invested,
-                        points: data.timeline_deposit_points,
-                        wig: data.timeline_val_wig,
-                        sp500: data.timeline_val_sp500,
-                        acwi: data.timeline_val_acwi
-                    },
-                    percent: {
-                        label: '%',
-                        user: data.timeline_pct_user,
-                        wig: data.timeline_pct_wig,
-                        sp500: data.timeline_pct_sp500,
-                        acwi: data.timeline_pct_acwi,
-                        inf: data.timeline_pct_inflation
+                const currency = ctxTimeline.dataset.currency || 'PLN';
+                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const legendEl = document.getElementById('chart-legend');
+
+                // Serie: klucz = klasa próbki w legendzie (pages/dashboard.css), kolor = token
+                const SERIES = {
+                    value: [
+                        { key: 'portfolio', label: 'Portfolio value', data: data.timeline_total_value, main: true },
+                        { key: 'invested', label: 'Invested capital', data: data.timeline_invested, color: '--chart-invested', dash: [5, 6] }
+                    ],
+                    percent: [
+                        { key: 'portfolio', label: 'Portfolio', data: data.timeline_pct_user, main: true },
+                        { key: 'sp500', label: 'S&P 500 (SPY)', data: data.timeline_pct_sp500, color: '--chart-sp500', dash: [5, 5] },
+                        { key: 'acwi', label: 'Global (ACWI)', data: data.timeline_pct_acwi, color: '--chart-acwi', dash: [5, 5] },
+                        { key: 'inflation', label: 'Inflation', data: data.timeline_pct_inflation, color: '--chart-inflation', dash: [2, 4] }
+                    ]
+                };
+                // Dni wpłat: kropki na linii portfela (tylko w trybie kwot)
+                const depositRadius = (data.timeline_deposit_points || []).map(v => (v ? 3.5 : 0));
+                const hasDeposits = depositRadius.some(Boolean);
+
+                const formatDate = iso => {
+                    const d = new Date(iso + 'T00:00:00');
+                    return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                };
+                const formatTick = iso => {
+                    const d = new Date(iso + 'T00:00:00');
+                    return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+                };
+
+                // Pionowa linia pod kursorem (jak na makiecie)
+                const crosshair = {
+                    id: 'crosshair',
+                    afterDatasetsDraw(chart) {
+                        const active = chart.tooltip && chart.tooltip.getActiveElements();
+                        if (!active || !active.length) return;
+                        const x = active[0].element.x;
+                        const { top, bottom } = chart.chartArea;
+                        const c = chart.ctx;
+                        c.save();
+                        c.strokeStyle = Theme.color('--line-strong');
+                        c.lineWidth = 1;
+                        c.beginPath();
+                        c.moveTo(x, top);
+                        c.lineTo(x, bottom);
+                        c.stroke();
+                        c.restore();
                     }
                 };
 
+                const gainGradient = context => {
+                    const { chart } = context;
+                    const area = chart.chartArea;
+                    if (!area) return 'transparent';
+                    const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+                    g.addColorStop(0, Theme.rgba('--gain-rgb', 0.3));
+                    g.addColorStop(1, Theme.rgba('--gain-rgb', 0));
+                    return g;
+                };
+
+                function buildDatasets(mode) {
+                    return SERIES[mode].map(s => {
+                        const common = {
+                            label: s.label,
+                            data: s.data || [],
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            pointHoverBorderWidth: 2.5,
+                            pointHoverBackgroundColor: Theme.color('--bg'),
+                            tension: 0.25
+                        };
+                        if (s.main) {
+                            return {
+                                ...common,
+                                borderColor: Theme.color('--gain'),
+                                pointHoverBorderColor: Theme.color('--gain'),
+                                backgroundColor: gainGradient,
+                                borderWidth: 2.5,
+                                fill: true,
+                                pointRadius: mode === 'value' ? depositRadius : 0,
+                                pointBackgroundColor: Theme.color('--surface'),
+                                pointBorderColor: Theme.color('--gain'),
+                                pointBorderWidth: 2
+                            };
+                        }
+                        return {
+                            ...common,
+                            borderColor: Theme.color(s.color),
+                            pointHoverBorderColor: Theme.color(s.color),
+                            borderWidth: 2,
+                            borderDash: s.dash,
+                            fill: false
+                        };
+                    });
+                }
+
+                function renderLegend(mode) {
+                    if (!legendEl) return;
+                    legendEl.innerHTML = '';
+                    SERIES[mode].forEach((s, i) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'chart-legend__item';
+                        btn.setAttribute('aria-pressed', 'true');
+                        btn.innerHTML = `<span class="chart-legend__swatch chart-legend__swatch--${s.key}" aria-hidden="true"></span><span class="chart-legend__label"></span>`;
+                        btn.querySelector('.chart-legend__label').textContent = s.label;
+                        btn.addEventListener('click', () => {
+                            const visible = !mainChartInstance.isDatasetVisible(i);
+                            mainChartInstance.setDatasetVisibility(i, visible);
+                            mainChartInstance.update();
+                            btn.setAttribute('aria-pressed', String(visible));
+                        });
+                        legendEl.appendChild(btn);
+                    });
+                    if (mode === 'value' && hasDeposits) {
+                        const item = document.createElement('span');
+                        item.className = 'chart-legend__item';
+                        item.innerHTML = '<span class="chart-legend__dot" aria-hidden="true"></span>Deposit';
+                        legendEl.appendChild(item);
+                    }
+                }
+
                 function renderMainChart(mode) {
                     if (mainChartInstance) mainChartInstance.destroy();
-                    const ctx2d = ctxTimeline.getContext('2d');
-                    const gradient = ctx2d.createLinearGradient(0, 0, 0, 400);
-                    gradient.addColorStop(0, Theme.rgba('--gain-rgb', 0.2));
-                    gradient.addColorStop(1, Theme.rgba('--gain-rgb', 0));
-
-                    let datasets = [];
-                    if (mode === 'value') {
-                        datasets = [
-                            { label: 'Portfolio', data: chartData.value.user, borderColor: MAIN_COLOR, backgroundColor: gradient, borderWidth: 2, fill: true, pointRadius: chartData.value.points, pointBackgroundColor: Theme.color('--text') },
-                            { label: 'Invested', data: chartData.value.inv, borderColor: Theme.color('--chart-invested'), borderWidth: 2, borderDash: [4, 4], fill: false, pointRadius: 0 }
-                        ];
-                    } else {
-                        datasets = [
-                            { label: 'Portfolio %', data: chartData.percent.user, borderColor: MAIN_COLOR, backgroundColor: gradient, borderWidth: 2, fill: true, pointRadius: 0 },
-                            { label: 'S&P 500 ETF (SPY)', data: chartData.percent.sp500, borderColor: '#42A5F5', borderWidth: 2, borderDash: [3, 3], fill: false, pointRadius: 0, tension: 0.1 },
-                            { label: 'Global ETF (ACWI)', data: chartData.percent.acwi, borderColor: '#AB47BC', borderWidth: 2, borderDash: [3, 3], fill: false, pointRadius: 0, tension: 0.1 },
-                            { label: 'Inflation', data: chartData.percent.inf, borderColor: Theme.color('--loss'), borderWidth: 2, borderDash: [2, 2], fill: false, pointRadius: 0, tension: 0.1 }
-                        ];
-                    }
+                    const unit = mode === 'value' ? ' ' + currency : '%';
+                    const fmtValue = v => formatMoney(v, { signed: mode === 'percent' }) + unit;
 
                     mainChartInstance = new Chart(ctxTimeline, {
                         type: 'line',
-                        data: { labels: chartData.dates, datasets: datasets },
+                        data: { labels: data.timeline_dates, datasets: buildDatasets(mode) },
+                        plugins: [crosshair],
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
                             interaction: { mode: 'index', intersect: false },
-                            animation: {
+                            animation: reduceMotion ? false : { duration: 900, easing: 'easeOutQuart' },
+                            layout: { padding: { top: 6 } },
+                            scales: {
                                 x: {
-                                    type: 'number',
-                                    easing: 'easeOutQuart',
-                                    duration: 2500,
-                                    from: NaN
+                                    grid: { display: false },
+                                    border: { display: false },
+                                    ticks: {
+                                        color: Theme.color('--muted'),
+                                        font: { size: 11 },
+                                        maxRotation: 0,
+                                        autoSkip: true,
+                                        maxTicksLimit: window.innerWidth < 768 ? 4 : 6,
+                                        callback(value) { return formatTick(this.getLabelForValue(value)); }
+                                    }
                                 },
                                 y: {
-                                    type: 'number',
-                                    easing: 'easeOutQuart',
-                                    duration: 2500,
-                                    from: NaN
+                                    position: 'right',
+                                    grid: { color: Theme.color('--line'), drawTicks: false },
+                                    border: { display: false },
+                                    ticks: {
+                                        color: Theme.color('--muted'),
+                                        font: { family: Theme.color('--font-num'), size: 11 },
+                                        padding: 10,
+                                        maxTicksLimit: 5,
+                                        callback: v => formatMoney(v, { decimals: 0 }) + (mode === 'percent' ? '%' : '')
+                                    }
                                 }
                             },
-                            scales: { x: { display: false }, y: { grid: { color: ChartDefaults.colors.grid } } },
                             plugins: {
-                                legend: {
-                                    display: true,
-                                    labels: { color: ChartDefaults.colors.text, font: { size: ChartDefaults.font.legendMain, weight: 'bold' }, boxWidth: ChartDefaults.layout.boxMain, padding: ChartDefaults.layout.padding }
-                                },
+                                legend: { display: false },
                                 tooltip: {
                                     ...ChartDefaults.tooltip,
+                                    titleColor: Theme.color('--text-2'),
+                                    titleFont: { size: 12, weight: '600' },
+                                    bodyFont: { family: Theme.color('--font-num'), size: 12 },
+                                    usePointStyle: true,
                                     callbacks: {
-                                        label: function(context) {
-                                            let label = context.dataset.label || '';
-                                            let value = context.parsed.y;
-                                            if (mode === 'value') {
-                                                return label + ': ' + value.toFixed(2) + ' PLN';
-                                            } else {
-                                                return label + ': ' + value.toFixed(2) + '%';
-                                            }
-                                        }
+                                        title: items => (items.length ? formatDate(items[0].label) : ''),
+                                        label: ctx => `${ctx.dataset.label}: ${fmtValue(ctx.parsed.y)}`,
+                                        labelPointStyle: () => ({ pointStyle: 'line', rotation: 0 }),
+                                        labelColor: ctx => ({ borderColor: ctx.dataset.borderColor, backgroundColor: ctx.dataset.borderColor, borderWidth: 2 })
                                     }
                                 }
                             }
                         }
                     });
+                    renderLegend(mode);
                 }
 
                 window.switchMainChart = function(mode) {
-                    const btnVal = document.getElementById('btn-val');
-                    const btnPct = document.getElementById('btn-pct');
-                    if (mode === 'value') {
-                        if (btnVal) btnVal.classList.add('active');
-                        if (btnPct) btnPct.classList.remove('active');
-                        const titleEl = document.getElementById('chart-title');
-                        if (titleEl) titleEl.textContent = 'Portfolio Value vs Invested Capital';
-                    } else {
-                        if (btnPct) btnPct.classList.add('active');
-                        if (btnVal) btnVal.classList.remove('active');
-                        const titleEl = document.getElementById('chart-title');
-                        if (titleEl) titleEl.textContent = 'ROI vs Market Benchmarks';
-                    }
+                    [['btn-val', 'value'], ['btn-pct', 'percent']].forEach(([id, m]) => {
+                        const btn = document.getElementById(id);
+                        if (!btn) return;
+                        btn.classList.toggle('is-active', m === mode);
+                        btn.setAttribute('aria-pressed', String(m === mode));
+                    });
+                    ctxTimeline.setAttribute('aria-label', mode === 'value'
+                        ? 'Portfolio value compared with invested capital over the selected period'
+                        : 'Portfolio return compared with market benchmarks and inflation over the selected period');
                     renderMainChart(mode);
-                }
+                };
 
                 renderMainChart('value');
             }
