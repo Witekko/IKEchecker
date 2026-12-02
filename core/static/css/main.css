@@ -1,9 +1,10 @@
 :root {
-    --bg-dark: #121212;
-    --card-bg: #1e1e1e;
-    --accent-green: #00ff7f;
-    --text-gray: #a0a0a0;
-    --soft-red: #ef5350;
+    /* Stare nazwy zmiennych: aliasy tokenów z tokens.css */
+    --bg-dark: var(--bg);
+    --card-bg: var(--surface);
+    --accent-green: var(--gain);
+    --text-gray: var(--muted);
+    --soft-red: var(--loss);
     --sidebar-width: 260px;
     --sidebar-collapsed: 80px;
     --bottom-nav-height: 70px;
@@ -16,8 +17,8 @@
 
 body {
     background-color: var(--bg-dark);
-    color: #e0e0e0;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    font-family: var(--font-ui);
     overflow-x: hidden;
     padding-bottom: 0;
 }

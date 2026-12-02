@@ -1,0 +1,110 @@
+/*
+ * Wspólne komponenty i klasy pomocnicze (Etap 0).
+ * Zastępują atrybuty style="…" z szablonów 1:1, bez zmiany wyglądu.
+ * Ładowany po main.css. Bez !important.
+ */
+
+/* --- Przejściowe rozmiary tekstu (stare wartości z inline style) ---
+   Prefiks u- = do zastąpienia skalą typograficzną Ledger Night (12/14/16/18/24/30/38/52 px). */
+.u-fs-055 { font-size: 0.55rem; }
+.u-fs-06  { font-size: 0.6rem; }
+.u-fs-065 { font-size: 0.65rem; }
+.u-fs-07  { font-size: 0.7rem; }
+.u-fs-075 { font-size: 0.75rem; }
+.u-fs-08  { font-size: 0.8rem; }
+.u-fs-085 { font-size: 0.85rem; }
+.u-fs-09  { font-size: 0.9rem; }
+.u-fs-1   { font-size: 1rem; }
+.u-fs-105 { font-size: 1.05rem; }
+.u-fs-11  { font-size: 1.1rem; }
+.u-fs-115 { font-size: 1.15rem; }
+.u-fs-125 { font-size: 1.25rem; }
+.u-fs-13  { font-size: 1.3rem; }
+.u-fs-16  { font-size: 1.6rem; }
+
+.ls-05 { letter-spacing: 0.5px; }
+.lh-14 { line-height: 1.4; }
+.lh-145 { line-height: 1.45; }
+.no-pointer { pointer-events: none; }
+.no-scrollbar { scrollbar-width: none; }
+.is-disabled-look { opacity: 0.5; cursor: not-allowed; }
+
+/* --- Szerokości --- */
+.mw-90p   { max-width: 90%; }
+.mw-150   { max-width: 150px; }
+.mw-200   { max-width: 200px; }
+.mw-fit   { max-width: fit-content; }
+.w-100px  { width: 100px; }
+.w-170px  { width: 170px; }
+
+/* --- Okrągłe awatary / ikony w kółku --- */
+.avatar-32  { width: 32px; height: 32px; }
+.avatar-38  { width: 38px; height: 38px; }
+.avatar-50  { width: 50px; height: 50px; }
+.avatar-60  { width: 60px; height: 60px; }
+.avatar-100 { width: 100px; height: 100px; }
+
+/* --- Skeletony: wymiary placeholderów --- */
+.sk-w-25  { width: 25px; }
+.sk-w-50  { width: 50px; }
+.sk-w-55  { width: 55px; }
+.sk-w-60  { width: 60px; }
+.sk-w-80  { width: 80px; }
+.sk-w-90  { width: 90px; }
+.sk-w-100 { width: 100px; }
+.sk-w-130 { width: 130px; }
+.sk-w-140 { width: 140px; }
+.sk-h-115 { height: 1.15rem; }
+.sk-h-12  { height: 1.2rem; }
+.sk-h-14  { height: 1.4rem; }
+.sk-h-15  { height: 1.5rem; }
+.sk-h-16  { height: 1.6rem; }
+.sk-h-18  { height: 1.8rem; }
+.sk-h-2   { height: 2rem; }
+.sk-h-100px { height: 100px; }
+.sk-h-140px { height: 140px; }
+
+/* --- Tło z animowanym wykresem (base.html, base_landing.html) --- */
+.bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* --- Szkielet ładowania strony (#page-loader) --- */
+.page-loader-inner { padding-top: 20px; padding-left: 20px; padding-right: 20px; }
+.page-loader-chart { height: 400px; width: 100%; border-radius: 12px; margin-bottom: 2rem; }
+.page-loader-table { height: 300px; border-radius: 12px; }
+
+/* --- Górny pasek mobile (base.html) --- */
+.mobile-topbar-actions { max-width: 70%; }
+.mobile-portfolio-btn { font-size: 0.8rem; max-width: 140px; }
+
+/* --- Dropdowny --- */
+.dropdown-menu-w200 { min-width: 200px; }
+.dropdown-menu-sm .dropdown-item { font-size: 0.85rem; }
+
+/* --- Awatar użytkownika w górnym pasku mobile --- */
+.topbar-avatar {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* --- Stopka --- */
+.footer-link { letter-spacing: 0.5px; }
+
+/* --- Sidebar --- */
+.sidebar-brand-sub { font-size: 0.65rem; }
+.portfolio-btn-icon { font-size: 1.6rem; }
+.portfolio-btn-label { font-size: 0.65rem; line-height: 1; }
+.portfolio-btn-name { font-size: 0.85rem; }
+
+/* --- Przełączniki etykiet w kafelkach (TWR | MWR, Unrealized | Realized | Divs) --- */
+.tile-toggle-label.is-active { border-bottom: 2px solid var(--gain); }
+.tile-toggle-label--xs { font-size: 0.65rem; }

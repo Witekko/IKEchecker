@@ -1,0 +1,64 @@
+/* Baner zgody na cookies (przeniesione z includes/cookie_banner.html). */
+.cookie-banner {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 780px;
+    background: rgba(24, 24, 24, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 255, 127, 0.28);
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+    padding: 18px 22px;
+    z-index: 1040;
+    color: #e0e0e0;
+    animation: cookieSlideUp 0.35s ease-out;
+}
+
+@keyframes cookieSlideUp {
+    from { opacity: 0; transform: translate(-50%, 24px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (max-width: 767.98px) {
+    .cookie-banner.has-bottom-nav {
+        bottom: calc(var(--bottom-nav-height, 70px) + 12px);
+    }
+    .cookie-banner {
+        padding: 16px;
+    }
+}
+
+.cookie-modal-content {
+    background-color: #181818;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+}
+
+.cookie-category-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.cookie-category-box .form-check-input:checked {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+.cookie-btn-reject {
+    color: #adb5bd;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.03);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.cookie-btn-reject:hover,
+.cookie-btn-reject:focus {
+    color: #dee2e6;
+    border-color: rgba(255, 255, 255, 0.38);
+    background-color: rgba(255, 255, 255, 0.1);
+}

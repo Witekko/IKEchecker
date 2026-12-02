@@ -11,7 +11,12 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 
+    <link href="{% static 'css/tokens.css' %}" rel="stylesheet">
     <link href="{% static 'css/main.css' %}?v=4" rel="stylesheet">
+    <link href="{% static 'css/components.css' %}" rel="stylesheet">
+    {% if active_announcements %}<link href="{% static 'css/partials/announcement.css' %}" rel="stylesheet">{% endif %}
+    <link href="{% static 'css/partials/cookie-banner.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/countup.js/2.8.0/countUp.umd.js"></script>
@@ -19,44 +24,44 @@
 <body>
     {% include 'includes/gtm_body.html' %}
     <!-- Background Animated Canvas -->
-    <canvas id="bg-chart-canvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none;"></canvas>
+    <canvas id="bg-chart-canvas" class="bg-canvas"></canvas>
 
     <div id="page-loader" class="d-none">
-        <div class="main-content placeholder-glow" style="padding-top:20px; padding-left:20px; padding-right:20px;">
+        <div class="main-content placeholder-glow page-loader-inner">
             <div class="row g-3 mb-4">
-                <div class="col-12 col-xl-3"><div class="skeleton" style="height: 100px;"></div></div>
-                <div class="col-6 col-md-3 col-xl-3"><div class="skeleton" style="height: 100px;"></div></div>
-                <div class="col-6 col-md-3 col-xl-2"><div class="skeleton" style="height: 100px;"></div></div>
-                <div class="col-6 col-md-3 col-xl-2"><div class="skeleton" style="height: 100px;"></div></div>
-                <div class="col-6 col-md-3 col-xl-2"><div class="skeleton" style="height: 100px;"></div></div>
+                <div class="col-12 col-xl-3"><div class="skeleton sk-h-100px"></div></div>
+                <div class="col-6 col-md-3 col-xl-3"><div class="skeleton sk-h-100px"></div></div>
+                <div class="col-6 col-md-3 col-xl-2"><div class="skeleton sk-h-100px"></div></div>
+                <div class="col-6 col-md-3 col-xl-2"><div class="skeleton sk-h-100px"></div></div>
+                <div class="col-6 col-md-3 col-xl-2"><div class="skeleton sk-h-100px"></div></div>
             </div>
-            <div class="skeleton" style="height: 400px; width: 100%; border-radius: 12px; margin-bottom: 2rem;"></div>
-            <div class="row"><div class="col-12"><div class="skeleton" style="height: 300px; border-radius: 12px;"></div></div></div>
+            <div class="skeleton page-loader-chart"></div>
+            <div class="row"><div class="col-12"><div class="skeleton page-loader-table"></div></div></div>
         </div>
     </div>
 
     {% include 'includes/sidebar.html' %}
 
     <div class="main-content">
-        <div class="d-flex d-md-none justify-content-between align-items-center p-2 px-3 mb-3 bg-dark border-bottom border-secondary border-opacity-25 sticky-top shadow-sm" style="z-index: 1020;">
+        <div class="d-flex d-md-none justify-content-between align-items-center p-2 px-3 mb-3 bg-dark border-bottom border-secondary border-opacity-25 sticky-top shadow-sm">
             <a href="/" class="text-white text-decoration-none fw-bold flex-shrink-0">IKE Tracker</a>
             {% if user.is_authenticated %}
-                <div class="d-flex align-items-center gap-2" style="max-width: 70%;">
+                <div class="d-flex align-items-center gap-2 mobile-topbar-actions">
                     <div class="dropdown">
-                        <button class="btn btn-outline-secondary dropdown-toggle text-white border-secondary border-opacity-25 py-1 px-2 d-flex align-items-center bg-dark bg-opacity-50"
-                            type="button" data-bs-toggle="dropdown" style="font-size: 0.8rem; max-width: 140px;">
-                            <i class="fas fa-wallet text-warning me-2" style="font-size: 0.9rem;"></i>
-                            <span class="text-truncate" style="font-weight: 600;">{{ active_portfolio.name }}</span>
+                        <button class="btn btn-outline-secondary dropdown-toggle text-white border-secondary border-opacity-25 py-1 px-2 d-flex align-items-center bg-dark bg-opacity-50 mobile-portfolio-btn"
+                            type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-wallet text-warning me-2 u-fs-09"></i>
+                            <span class="text-truncate fw-semibold">{{ active_portfolio.name }}</span>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg" style="min-width: 200px;">
-                            <li class="px-3 py-2 text-muted small text-uppercase fw-bold" style="font-size: 0.65rem;">Switch Portfolio</li>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg dropdown-menu-w200 dropdown-menu-sm">
+                            <li class="px-3 py-2 text-muted small text-uppercase fw-bold u-fs-065">Switch Portfolio</li>
                             {% for p in all_portfolios %}
                             <li>
                                 <form method="post" action="{% url 'switch_portfolio' p.id %}" class="m-0">
                                     {% csrf_token %}
-                                    <button type="submit" class="dropdown-item d-flex justify-content-between align-items-center {% if p.id == active_portfolio.id %}active{% endif %}" style="font-size: 0.85rem;">
+                                    <button type="submit" class="dropdown-item d-flex justify-content-between align-items-center {% if p.id == active_portfolio.id %}active{% endif %}">
                                     <span class="text-truncate me-2">{{ p.name }}</span>
-                                    <span class="badge bg-secondary bg-opacity-25 text-secondary" style="font-size: 0.55rem;">{{ p.portfolio_type }}</span>
+                                    <span class="badge bg-secondary bg-opacity-25 text-secondary u-fs-055">{{ p.portfolio_type }}</span>
                                     </button>
                                 </form>
                             </li>
@@ -64,9 +69,9 @@
                             <li>
                                 <form method="post" action="{% url 'switch_portfolio' 0 %}" class="m-0">
                                     {% csrf_token %}
-                                    <button type="submit" class="dropdown-item d-flex justify-content-between align-items-center {% if active_portfolio.portfolio_type == 'CONSOLIDATED' %}active{% endif %}" style="font-size: 0.85rem;">
+                                    <button type="submit" class="dropdown-item d-flex justify-content-between align-items-center {% if active_portfolio.portfolio_type == 'CONSOLIDATED' %}active{% endif %}">
                                     <span class="text-truncate me-2">All portfolios</span>
-                                    <span class="badge bg-info bg-opacity-25 text-info" style="font-size: 0.55rem;">ALL</span>
+                                    <span class="badge bg-info bg-opacity-25 text-info u-fs-055">ALL</span>
                                     </button>
                                 </form>
                             </li>
@@ -74,24 +79,24 @@
                                 <hr class="dropdown-divider">
                             </li>
                             <li>
-                                <a class="dropdown-item text-warning" href="#" data-bs-toggle="modal" data-bs-target="#createPortfolioModal" style="font-size: 0.85rem;">
+                                <a class="dropdown-item text-warning" href="#" data-bs-toggle="modal" data-bs-target="#createPortfolioModal">
                                     <i class="fas fa-plus-circle me-2"></i> Create New
                                 </a>
                             </li>
                         </ul>
                     </div>
                     <div class="dropdown">
-                        <div class="rounded-circle bg-secondary bg-opacity-25 d-flex align-items-center justify-content-center flex-shrink-0 dropdown-toggle" style="width: 32px; height: 32px; font-size: 0.9rem; font-weight: 600; color: #fff; cursor: pointer;" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="rounded-circle bg-secondary bg-opacity-25 d-flex align-items-center justify-content-center flex-shrink-0 dropdown-toggle avatar-32 topbar-avatar" data-bs-toggle="dropdown" aria-expanded="false">
                             {{ user.username|slice:":1"|upper }}
                         </div>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg text-small">
-                            <li class="dropdown-header text-muted small text-truncate" style="max-width: 150px;">{{ user.username }}</li>
-                            <li><a class="dropdown-item" href="{% url 'profile' %}" style="font-size: 0.85rem;"><i class="fas fa-user me-2"></i>Profile Settings</a></li>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg text-small dropdown-menu-sm">
+                            <li class="dropdown-header text-muted small text-truncate mw-150">{{ user.username }}</li>
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user me-2"></i>Profile Settings</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form action="{% url 'logout' %}" method="post" class="m-0">
                                     {% csrf_token %}
-                                    <button type="submit" class="dropdown-item text-danger" style="font-size: 0.85rem;"><i class="fas fa-sign-out-alt me-2"></i>Log out</button>
+                                    <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i>Log out</button>
                                 </form>
                             </li>
                         </ul>
@@ -102,246 +107,8 @@
 
         <div class="content-wrapper">
             {% if active_announcements %}
-                <style>
-                    /* --- ANNOUNCEMENT MASCOT HELPER STYLES --- */
-                    .announcement-mascot-wrapper {
-                        position: fixed;
-                        top: 0;
-                        left: 0;
-                        width: 100vw;
-                        height: 100vh;
-                        background: rgba(0, 0, 0, 0.7);
-                        backdrop-filter: blur(8px);
-                        z-index: 9999;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        transition: opacity 0.5s ease;
-                    }
-
-                    .announcement-mascot-wrapper.exiting {
-                        opacity: 0;
-                        pointer-events: none;
-                    }
-
-                    /* Mascot Container (Peeking from the right) */
-                    .announcement-mascot {
-                        position: fixed;
-                        right: -50px;
-                        top: 50%;
-                        transform: translateY(-50%) rotate(-90deg);
-                        width: 200px;
-                        height: 200px;
-                        filter: drop-shadow(-4px 0 15px rgba(0, 0, 0, 0.5));
-                        animation: mascotPeepIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-                        pointer-events: none;
-                        z-index: 5;
-                    }
-
-                    .announcement-mascot-wrapper.exiting .announcement-mascot {
-                        transform: translateY(-50%) rotate(-90deg) translateX(300px) !important;
-                        transition: transform 0.5s ease;
-                    }
-
-                    .helper-robot {
-                        width: 100%;
-                        height: 100%;
-                        pointer-events: none;
-                    }
-
-                    /* Centered Speech Bubble (Notification) */
-                    .announcement-speech-bubble {
-                        background: rgba(30, 30, 30, 0.95);
-                        border: 2px solid rgba(0, 255, 127, 0.3); /* Green Accent border matches dashboard */
-                        border-radius: 20px;
-                        padding: 30px;
-                        width: 380px;
-                        max-height: 85vh;
-                        overflow-y: auto;
-                        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
-                        position: fixed;
-                        right: 140px; /* Aligned next to the robot */
-                        top: 50%;
-                        transform: translateY(-50%) scale(0.9);
-                        transform-origin: center right;
-                        animation: bubblePopIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s forwards;
-                        opacity: 0;
-                        text-align: center;
-                        z-index: 10;
-                        pointer-events: auto;
-                    }
-
-                    .announcement-mascot-wrapper.exiting .announcement-speech-bubble {
-                        transform: translateY(-50%) scale(0.9) !important;
-                        opacity: 0;
-                        transition: transform 0.4s ease, opacity 0.4s ease;
-                    }
-
-                    /* Bubble Arrow pointing to the right (mascot) */
-                    .announcement-speech-bubble::after {
-                        content: '';
-                        position: absolute;
-                        right: -15px;
-                        top: 50%;
-                        transform: translateY(-50%);
-                        border-width: 15px 0 15px 15px;
-                        border-style: solid;
-                        border-color: transparent transparent transparent rgba(30, 30, 30, 0.95);
-                        display: block;
-                        width: 0;
-                    }
-
-                    /* Bubble Arrow Border */
-                    .announcement-speech-bubble::before {
-                        content: '';
-                        position: absolute;
-                        right: -17px;
-                        top: 50%;
-                        transform: translateY(-50%);
-                        border-width: 17px 0 17px 17px;
-                        border-style: solid;
-                        border-color: transparent transparent transparent rgba(0, 255, 127, 0.3);
-                        display: block;
-                        width: 0;
-                        z-index: -1;
-                    }
-
-                    .bubble-header {
-                        font-size: 1.2rem;
-                        font-weight: 700;
-                        color: var(--accent-green);
-                        margin-bottom: 15px;
-                        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-                        padding-bottom: 8px;
-                    }
-
-                    .bubble-body {
-                        font-size: 1rem;
-                        color: #e0e0e0;
-                        line-height: 1.6;
-                        margin-bottom: 25px;
-                    }
-
-                    .bubble-body a {
-                        color: var(--accent-green);
-                        text-decoration: underline;
-                        font-weight: 600;
-                    }
-
-                    .bubble-body a:hover {
-                        color: #00e676;
-                    }
-
-                    .bubble-footer {
-                        display: flex;
-                        justify-content: center;
-                    }
-
-                    /* Keyframe Animations */
-                    @keyframes mascotPeepIn {
-                        0% {
-                            transform: translateY(-50%) rotate(-90deg) translateX(300px);
-                        }
-                        100% {
-                            transform: translateY(-50%) rotate(-90deg) translateX(0);
-                        }
-                    }
-
-                    @keyframes bubblePopIn {
-                        0% {
-                            opacity: 0;
-                            transform: translateY(-50%) scale(0.9);
-                        }
-                        100% {
-                            opacity: 1;
-                            transform: translateY(-50%) scale(1);
-                        }
-                    }
-
-                    /* Mobile Responsive Adjustments */
-                    @media (max-width: 767.98px) {
-                        /* Mascot Container (Peeking from bottom center) */
-                        .announcement-mascot {
-                            right: 50% !important;
-                            left: auto !important;
-                            top: auto !important;
-                            bottom: -40px !important;
-                            width: 150px !important;
-                            height: 150px !important;
-                            transform: translateX(50%) rotate(0deg) !important;
-                            animation: mascotPeepInMobile 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards !important;
-                            pointer-events: none !important;
-                            z-index: 5 !important;
-                        }
-
-                        .announcement-mascot-wrapper.exiting .announcement-mascot {
-                            transform: translateX(50%) rotate(0deg) translateY(250px) !important;
-                        }
-
-                        .announcement-speech-bubble {
-                            position: relative !important;
-                            right: auto !important;
-                            top: auto !important;
-                            transform: scale(0.9) !important;
-                            transform-origin: bottom center !important;
-                            animation: bubblePopInMobile 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s forwards !important;
-                            width: 100% !important;
-                            max-width: 360px !important;
-                            max-height: 80vh !important;
-                            overflow-y: auto !important;
-                            z-index: 10 !important;
-                            pointer-events: auto !important;
-                        }
-
-                        .announcement-mascot-wrapper.exiting .announcement-speech-bubble {
-                            transform: scale(0.9) !important;
-                            opacity: 0 !important;
-                        }
-
-                        /* Bubble Arrow pointing down */
-                        .announcement-speech-bubble::after {
-                            right: 50% !important;
-                            left: auto !important;
-                            top: auto !important;
-                            bottom: -15px !important;
-                            transform: translateX(50%) !important;
-                            border-width: 15px 15px 0 !important;
-                            border-color: rgba(30, 30, 30, 0.95) transparent !important;
-                        }
-
-                        .announcement-speech-bubble::before {
-                            right: 50% !important;
-                            left: auto !important;
-                            top: auto !important;
-                            bottom: -17px !important;
-                            transform: translateX(50%) !important;
-                            border-width: 17px 17px 0 !important;
-                            border-color: rgba(0, 255, 127, 0.3) transparent !important;
-                        }
-
-                        @keyframes mascotPeepInMobile {
-                            0% {
-                                transform: translateX(50%) rotate(0deg) translateY(250px);
-                            }
-                            100% {
-                                transform: translateX(50%) rotate(0deg) translateY(0);
-                            }
-                        }
-
-                        @keyframes bubblePopInMobile {
-                            0% {
-                                opacity: 0;
-                                transform: scale(0.9);
-                            }
-                            100% {
-                                opacity: 1;
-                                transform: scale(1);
-                            }
-                        }
-                    }
-                </style>
                 <!-- Hidden DOM Queue of announcements -->
-                <div id="announcement-queue" style="display: none;">
+                <div id="announcement-queue" hidden>
                     {% for ann in active_announcements %}
                         <div class="pending-announcement" data-id="{{ ann.id }}">
                             {{ ann.message|safe }}
@@ -349,7 +116,7 @@
                     {% endfor %}
                 </div>
 
-                <div id="announcement-mascot-wrapper" class="announcement-mascot-wrapper exiting">
+                <div id="announcement-mascot-wrapper" class="announcement-mascot-wrapper exiting" data-csrf-token="{{ csrf_token }}">
                     <!-- The Speech Bubble -->
                     <div id="announcement-speech-bubble" class="announcement-speech-bubble">
                         <div class="bubble-header">📢 Message from your assistant:</div>
@@ -357,7 +124,7 @@
                             <!-- Loaded dynamically -->
                         </div>
                         <div class="bubble-footer">
-                            <button id="announcement-dismiss-btn" class="btn btn-warning btn-sm px-4 py-2" style="font-weight: 600; border-radius: 8px;">
+                            <button id="announcement-dismiss-btn" class="btn btn-warning btn-sm px-4 py-2 btn-announcement">
                                 Got it
                             </button>
                         </div>
@@ -390,60 +157,7 @@
                     </div>
                 </div>
 
-                <script>
-                    (function() {
-                        const queue = document.getElementById('announcement-queue');
-                        const wrapper = document.getElementById('announcement-mascot-wrapper');
-                        const bubbleBody = document.getElementById('announcement-bubble-body');
-                        const dismissBtn = document.getElementById('announcement-dismiss-btn');
-
-                        let pending = Array.from(queue.children);
-                        let currentIndex = 0;
-
-                        function showNext() {
-                            if (currentIndex >= pending.length) {
-                                wrapper.remove();
-                                queue.remove();
-                                return;
-                            }
-
-                            const currentDiv = pending[currentIndex];
-                            const id = currentDiv.getAttribute('data-id');
-                            bubbleBody.innerHTML = currentDiv.innerHTML;
-
-                            dismissBtn.onclick = function() {
-                                dismissMascot(id);
-                            };
-
-                            // Trigger peep-in and pop-in by removing 'exiting' class
-                            wrapper.classList.remove('exiting');
-                        }
-
-                        function dismissMascot(id) {
-                            fetch(`/dashboard/api/announcement/${id}/dismiss/`, {
-                                method: 'POST',
-                                headers: {
-                                    'X-CSRFToken': '{{ csrf_token }}',
-                                    'Content-Type': 'application/json'
-                                }
-                            })
-                            .then(response => response.json())
-                            .then(data => {
-                                if (data.success) {
-                                    wrapper.classList.add('exiting');
-                                    currentIndex++;
-                                    // Wait for exit animation to complete before peeping back in
-                                    setTimeout(showNext, 500);
-                                }
-                            });
-                        }
-
-                        // Initial Load
-                        if (pending.length > 0) {
-                            setTimeout(showNext, 400);
-                        }
-                    })();
-                </script>
+                <script src="{% static 'js/announcements.js' %}"></script>
             {% endif %}
 
             {% if messages %}
@@ -461,13 +175,13 @@
         <footer class="mt-auto py-4 text-center border-top border-secondary border-opacity-10 footer-reveal">
             <div class="container">
                 <div class="mb-2 d-flex justify-content-center gap-4 flex-wrap">
-                    <a href="https://buymeacoffee.com/kabaczkowyb" target="_blank" class="text-decoration-none text-warning small fw-bold" style="letter-spacing: 0.5px;">
+                    <a href="https://buymeacoffee.com/kabaczkowyb" target="_blank" class="text-decoration-none text-warning small fw-bold footer-link">
                         <i class="fas fa-coffee me-2"></i>Support the project
                     </a>
-                    <a href="https://witekko.github.io/Portfolio-site/" target="_blank" class="text-decoration-none text-info small fw-bold" style="letter-spacing: 0.5px;">
+                    <a href="https://witekko.github.io/Portfolio-site/" target="_blank" class="text-decoration-none text-info small fw-bold footer-link">
                         <i class="fas fa-code me-2"></i>Creator's Portfolio
                     </a>
-                    <a href="#" onclick="event.preventDefault(); window.openCookieSettings();" class="text-decoration-none text-secondary small fw-bold" style="letter-spacing: 0.5px;">
+                    <a href="#" onclick="event.preventDefault(); window.openCookieSettings();" class="text-decoration-none text-secondary small fw-bold footer-link">
                         <i class="fas fa-cookie-bite me-2"></i>Cookie Settings
                     </a>
                 </div>
