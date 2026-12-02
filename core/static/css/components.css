@@ -191,6 +191,21 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+.stat-tile__sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.stat-tile--movers { cursor: help; }
+.stat-tile--movers:focus-visible { outline: 2px solid var(--gain); outline-offset: 2px; }
+.movers-tip .tooltip-inner { min-width: 190px; text-align: left; }
+.movers-tip__title { margin-bottom: 4px; font-weight: 600; color: var(--text); }
+.movers-tip__title:not(:first-child) { margin-top: 8px; }
+.movers-tip__list { margin: 0; padding: 0; list-style: none; font-family: var(--font-num); }
+.movers-tip__list li { display: flex; justify-content: space-between; gap: 16px; }
 .stat-tile__value .money-cur,
 .kpi__value .money-cur { font-size: 12px; font-weight: 500; }
 

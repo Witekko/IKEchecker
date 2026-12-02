@@ -143,28 +143,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
 
-            // 2. Initialize Tooltips
-            const gainersCard = document.getElementById('tile-gainers-card');
-            if (gainersCard && data.tile_gainers_list && data.tile_gainers_list.length > 0) {
-                let title = `<div class='text-start small fw-bold mb-1 border-bottom border-light border-opacity-25 pb-1'>Top Gainers</div><ul class='text-start small mb-0 ps-3'>`;
-                data.tile_gainers_list.forEach(g => {
-                    title += `<li>${escapeHtml(g.symbol)}: <span class='text-success'>+${parseFloat(g.pct).toFixed(2)}%</span></li>`;
-                });
-                title += `</ul>`;
-                gainersCard.setAttribute('data-bs-title', title);
-                new bootstrap.Tooltip(gainersCard, { html: true });
-            }
-            
-            const losersCard = document.getElementById('tile-losers-card');
-            if (losersCard && data.tile_losers_list && data.tile_losers_list.length > 0) {
-                let title = `<div class='text-start small fw-bold mb-1 border-bottom border-light border-opacity-25 pb-1'>Top Losers</div><ul class='text-start small mb-0 ps-3'>`;
-                data.tile_losers_list.forEach(l => {
-                    title += `<li>${escapeHtml(l.symbol)}: <span class='text-danger'>${parseFloat(l.pct).toFixed(2)}%</span></li>`;
-                });
-                title += `</ul>`;
-                losersCard.setAttribute('data-bs-title', title);
-                new bootstrap.Tooltip(losersCard, { html: true });
-            }
+            // 2. Kafelek „Today's movers” (js/movers.js)
+            if (window.Movers) Movers.render(data.tile_gainers_list, data.tile_losers_list);
 
             // 3. Render Transactions Table
             const tbody = document.getElementById('tx-tbody');
@@ -580,13 +560,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     };
-
-    // Escapes text before it is placed in an HTML string (e.g. Bootstrap tooltips with html: true)
-    function escapeHtml(value) {
-        return String(value ?? '').replace(/[&<>"']/g, ch => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        })[ch]);
-    }
 
     // Helper function to get CSRF token
     function getCookie(name) {
