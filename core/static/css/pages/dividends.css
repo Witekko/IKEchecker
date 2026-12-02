@@ -2,6 +2,6 @@
 
 /* Plakietka "Passive Income": kolor i ramka przez zmienne Bootstrapa (bez !important) */
 .badge-passive {
-    --bs-badge-color: var(--accent-green);
-    --bs-border-color: var(--accent-green);
+    --bs-badge-color: var(--dividend);
+    --bs-border-color: var(--dividend);
 }
