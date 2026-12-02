@@ -184,27 +184,29 @@
                             <tr>
                                 <th class="ps-4 py-3">Date</th>
                                 <th>Type</th>
-                                <th>Qty</th>
-                                <th>Price</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Price</th>
                                 <th class="text-end pe-4">Value</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for t in transactions %}
                             <tr>
-                                <td class="ps-4 text-white small">{{ t.date }}</td>
+                                <td class="ps-4 text-muted num">{{ t.date }}</td>
                                 <td>
                                     {% if t.type == 'OPEN BUY' or t.type == 'BUY' %}
-                                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 u-fs-065">BUY</span>
+                                        <span class="tx-badge tx-badge--buy">BUY</span>
                                     {% elif t.type == 'CLOSE SELL' or t.type == 'SELL' %}
-                                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 u-fs-065">SELL</span>
+                                        <span class="tx-badge">SELL</span>
+                                    {% elif t.type == 'DIVIDEND' %}
+                                        <span class="tx-badge tx-badge--div">DIV</span>
                                     {% else %}
-                                        <span class="badge bg-secondary u-fs-065">{{ t.type }}</span>
+                                        <span class="tx-badge">{{ t.type }}</span>
                                     {% endif %}
                                 </td>
-                                <td class="fw-bold text-white small">{{ t.quantity }}</td>
-                                <td class="text-muted small">{{ t.price_original }}</td>
-                                <td class="fw-bold text-white text-end pe-4 small">{{ t.value_pln }}</td>
+                                <td class="text-end fw-bold text-white num">{{ t.quantity }}</td>
+                                <td class="text-end text-muted num">{{ t.price_original }}</td>
+                                <td class="text-end fw-bold text-white pe-4 num">{{ t.value_pln }}</td>
                             </tr>
                             {% empty %}
                             <tr><td colspan="5" class="text-center py-4 text-muted">No transactions found</td></tr>

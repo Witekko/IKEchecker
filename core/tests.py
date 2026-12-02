@@ -693,6 +693,8 @@ class UiFormatFilterTests(SimpleTestCase):
         self.assertEqual(ui_format.signed("27.16"), "+27.16")
         self.assertEqual(ui_format.signed("-2.40"), "-2.40")
         self.assertEqual(ui_format.signed("0.00"), "0.00")
+        self.assertEqual(ui_format.signed("-0.00"), "0.00")
+        self.assertEqual(ui_format.signed("-1 234.50"), "-1 234.50")
 
     def test_money_parts(self):
         self.assertEqual(ui_format.money_int("84 312.47"), "84 312")

@@ -20,19 +20,19 @@
 {% include 'includes/summary_tiles.html' %}
 
 {# --- SEKCJA 1.1: GPW STOCKS --- #}
-{% include 'includes/asset_table.html' with assets=pln_stocks title="GPW Stocks" icon="🇵🇱" table_id="table-pln-stocks" stats=pln_stocks_stats %}
+{% include 'includes/asset_table.html' with assets=pln_stocks title="GPW Stocks" table_id="table-pln-stocks" stats=pln_stocks_stats %}
 
 {# --- SEKCJA 1.2: GPW ETFs --- #}
-{% include 'includes/asset_table.html' with assets=pln_etfs title="GPW ETFs" icon="🇵🇱" table_id="table-pln-etfs" stats=pln_etfs_stats %}
+{% include 'includes/asset_table.html' with assets=pln_etfs title="GPW ETFs" table_id="table-pln-etfs" stats=pln_etfs_stats %}
 
 {# --- SEKCJA 2.1: GLOBAL STOCKS --- #}
-{% include 'includes/asset_table.html' with assets=foreign_stocks title="Global Stocks" icon="🌍" table_id="table-foreign-stocks" stats=foreign_stocks_stats %}
+{% include 'includes/asset_table.html' with assets=foreign_stocks title="Global Stocks" table_id="table-foreign-stocks" stats=foreign_stocks_stats %}
 
 {# --- SEKCJA 2.2: GLOBAL ETFs --- #}
-{% include 'includes/asset_table.html' with assets=foreign_etfs title="Global ETFs" icon="🌍" table_id="table-foreign-etfs" stats=foreign_etfs_stats %}
+{% include 'includes/asset_table.html' with assets=foreign_etfs title="Global ETFs" table_id="table-foreign-etfs" stats=foreign_etfs_stats %}
 
 {# --- SEKCJA 3: ZAMKNIĘTE (CLOSED) --- #}
-{% include 'includes/asset_table.html' with assets=closed_items title="Closed Positions" icon="🔒" table_id="table-closed" is_closed=True %}
+{% include 'includes/asset_table.html' with assets=closed_items title="Closed Positions" table_id="table-closed" is_closed=True %}
 
 {# --- SEKCJA 4: WATCHLIST --- #}
 <div class="card mb-4 border-secondary border-opacity-25 shadow-lg bg-dark">
