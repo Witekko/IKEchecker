@@ -24,18 +24,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 2. SIDEBAR DROPDOWN FIX (Zamykanie przy zwijaniu)
-    const sidebar = document.querySelector('.sidebar-desktop');
-    if (sidebar) {
-        sidebar.addEventListener('mouseleave', function() {
-            const openDropdowns = sidebar.querySelectorAll('.dropdown-toggle.show');
-            openDropdowns.forEach(dropdownToggle => {
-                const dropdownInstance = bootstrap.Dropdown.getInstance(dropdownToggle);
-                if(dropdownInstance) dropdownInstance.hide();
-            });
-        });
-    }
-    
     // 3. TOOLTIPS INITIALIZATION
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {

@@ -11,6 +11,7 @@
     /* --- tła --- */
     --bg: #0A0F0D;                         /* strona */
     --surface: #111815;                    /* karty */
+    --bg-raised: #0C1310;                  /* sidebar */
     --surface-2: #16201C;                  /* elementy w kartach */
     --surface-3: #1B2722;                  /* tory wykresów, inputy */
     --line: rgba(255, 255, 255, 0.07);

@@ -25,63 +25,44 @@
 </div>
 {% else %}
 
-{# --- DASHBOARD HEADER & TICKER --- #}
-<div class="d-flex justify-content-between align-items-stretch mb-4">
-    <div class="flex-shrink-0 d-flex flex-column justify-content-end">
-        <h2 class="fw-bold mb-0 text-white">Dashboard</h2>
-        <p class="text-muted small mb-0">Overview for <span class="text-white fw-bold">{{ active_portfolio.name}}</span>
-        </p>
-    </div>
-
-    <div class="d-none d-lg-flex flex-grow-1 mx-4 border-start border-end border-secondary border-opacity-25 px-3 overflow-hidden align-items-center">
-        <div class="ticker-wrap">
-            <div class="ticker">
-                {# Loop twice for infinite scroll effect #}
-                {% for i in "12" %}
-                {% for item in market_summary %}
-                <div class="ticker-item align-middle">
-                    <div class="d-inline-flex align-items-center me-5">
-                        {# LEFT: Symbol #}
-                        <div class="fw-bold text-white fs-4 me-3">{{ item.symbol }}</div>
-
-                        {# RIGHT: Price & Change #}
-                        <div class="d-flex flex-column align-items-end lh-1">
-                            <span class="fw-bold text-light fs-5 mb-1">{{ item.price|floatformat:2 }}</span>
-                            <span class="{% if item.is_up %}text-success{% else %}text-danger{% endif %} u-fs-105">
-                                {% if item.is_up %}▲{% else %}▼{% endif %} {{ item.change_pct|floatformat:2 }}%
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-                {% endfor %}
-            </div>
+{# --- NAGŁÓWEK (makieta "Dashboard — desktop") --- #}
+<header class="page-header">
+    <div>
+        <div class="page-header__date">{% now "l, j F" %}</div>
+        <h1 class="page-header__title">Dashboard</h1>
+        <div class="page-header__meta">
+            <span><strong>{{ active_portfolio.name }}</strong></span>
+            <span class="page-header__status">
+                <span id="market-date-spinner" class="spinner-grow text-info me-2" role="status"></span>
+                Prices updated&nbsp;<span id="last-market-date-val" class="num"><span class="skeleton d-inline-block rounded sk-w-100 sk-h-115"></span></span>
+            </span>
         </div>
     </div>
-
-    <div class="d-flex flex-column flex-md-row align-items-end align-items-md-center flex-shrink-0">
-        <div class="d-flex align-items-center">
-            <div id="market-date-spinner" class="spinner-grow text-info me-2"
-                role="status"></div>
-            <div class="text-end lh-1">
-                <div class="text-muted small fw-bold u-fs-1">UPDATED</div>
-                <div class="text-white small u-fs-115" id="last-market-date-val">
-                    <div class="skeleton d-inline-block rounded sk-w-100 sk-h-115"></div>
-                </div>
-            </div>
-        </div>
+    <div class="page-header__actions">
+        {% include 'includes/time_filters.html' %}
         {% if user.is_staff %}
-            <button id="admin-force-refresh-btn" class="btn btn-sm btn-outline-info rounded-pill mt-2 mt-md-0 ms-md-3 py-1 px-2 d-flex align-items-center bg-dark bg-opacity-50 btn-force-refresh" 
+            <button id="admin-force-refresh-btn" class="btn btn-sm btn-outline-info rounded-pill py-1 px-2 d-flex align-items-center btn-force-refresh"
                     title="Force Refresh cache & prices" onclick="forceRefreshCache()">
                 <i class="fas fa-sync-alt me-1"></i> Force Update
             </button>
         {% endif %}
     </div>
+</header>
+
+{% if market_summary %}
+<div class="market-strip" aria-label="Market indices">
+    {% for item in market_summary %}
+    <span class="market-chip">
+        <span class="market-chip__name">{{ item.symbol }}</span>
+        <span class="market-chip__price num">{{ item.price|floatformat:2 }}</span>
+        <span class="market-chip__change num {% if item.is_up %}text-success{% else %}text-danger{% endif %}">{% if item.is_up %}▲{% else %}▼{% endif %} {{ item.change_pct|floatformat:2 }}%</span>
+    </span>
+    {% endfor %}
 </div>
+{% endif %}
 
 {% include 'includes/consolidated_selector.html' %}
 
-<div class="d-flex justify-content-center mb-4">{% include 'includes/time_filters.html' %}</div>
 {% include 'includes/summary_tiles.html' %}
 
 {# --- MAIN CHART --- #}

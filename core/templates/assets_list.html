@@ -5,13 +5,15 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<header class="page-header">
     <div>
-        <h2 class="fw-bold text-white mb-0">Portfolio Holdings</h2>
-        <p class="text-muted mb-0">Detailed breakdown by market</p>
+        <h1 class="page-header__title">Portfolio Holdings</h1>
+        <div class="page-header__meta">Detailed breakdown by market</div>
     </div>
-    {% include 'includes/time_filters.html' %}
-</div>
+    <div class="page-header__actions">
+        {% include 'includes/time_filters.html' %}
+    </div>
+</header>
 
 {% include 'includes/consolidated_selector.html' %}
 
