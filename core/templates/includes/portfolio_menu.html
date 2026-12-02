@@ -1,5 +1,7 @@
-{# Pozycje menu portfela (przełączanie, wszystkie, nowy). Używają: sidebar.html i mobile_topbar.html.
-   Wymaga w kontekście: icons (ścieżka do img/icons.svg), ptype (typ aktywnego portfela). #}
+{% comment %}
+Pozycje menu portfela (przełączanie, wszystkie, nowy). Używają: sidebar.html i mobile_topbar.html.
+   Wymaga w kontekście: icons (ścieżka do img/icons.svg), ptype (typ aktywnego portfela).
+{% endcomment %}
 <li class="dropdown-header">Switch portfolio</li>
 {% for p in all_portfolios %}
 <li>

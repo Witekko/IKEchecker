@@ -706,3 +706,18 @@ class UiFormatFilterTests(SimpleTestCase):
         self.assertEqual(ui_format.range_short(""), "MAX")
         self.assertEqual(ui_format.range_long("1m"), "past month")
         self.assertEqual(ui_format.range_long("all"), "all time")
+
+
+class TemplateCommentTests(SimpleTestCase):
+    """{# ... #} w Django działa tylko w jednej linii; wieloliniowy trafia na stronę jako tekst."""
+
+    def test_no_multiline_hash_comments(self):
+        import re
+        from pathlib import Path
+        root = Path(__file__).resolve().parent / "templates"
+        offenders = []
+        for path in root.rglob("*.html"):
+            for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if re.search(r"\{#(?!.*#\})", line):
+                    offenders.append(f"{path.relative_to(root)}:{no}")
+        self.assertEqual(offenders, [], "use {% comment %} for multi-line comments")
