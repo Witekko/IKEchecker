@@ -671,3 +671,138 @@ class LowercaseEmailsMigrationTests(TestCase):
         self.assertEqual(dup_a.email, "dup@example.com")   # left for manual review
         self.assertEqual(dup_b.email, "DUP@example.com")
         self.assertEqual(no_email.email, "")
+
+
+class XtbImportMatchingTests(TestCase):
+    """Matching imported rows to existing transactions (base_importer._process_row)."""
+
+    def setUp(self):
+        from core.services.importers.base_importer import BaseImporter
+
+        class FrameImporter(BaseImporter):
+            def __init__(self, rows, portfolio):
+                super().__init__(file=None, portfolio=portfolio)
+                self.rows = rows
+
+            def load_dataframe(self):
+                return pd.DataFrame(self.rows)
+
+        self.FrameImporter = FrameImporter
+        user = User.objects.create_user(username="importuser", password="importpassword")
+        self.portfolio = Portfolio.objects.create(user=user, name="Import", portfolio_type=PortfolioType.STANDARD)
+        # Existing asset: the importer finds it by symbol, so there is no network lookup
+        self.pkn = Asset.objects.create(symbol="PKN.PL", yahoo_ticker="PKN.WA", currency="PLN", name="Orlen")
+
+    # Real rows from an XTB export (1.12.2026): one order for 2.2644 shares filled as 1 + 1 + 0.2644.
+    # The two 1-share parts are identical and their IDs differ by exactly 1.
+    PKN_ORDER = [
+        {'ID': 1547847612, 'Type': 'Stock purchase', 'Ticker': 'PKN.PL', 'Time': pd.Timestamp('2026-12-01 12:31:30.887'),
+         'Amount': -126.06, 'Comment': 'OPEN BUY PKN.PL 1/2.2644 @ 126.06'},
+        {'ID': 1547847611, 'Type': 'Stock purchase', 'Ticker': 'PKN.PL', 'Time': pd.Timestamp('2026-12-01 12:31:30.878'),
+         'Amount': -126.06, 'Comment': 'OPEN BUY PKN.PL 1/2.2644 @ 126.06'},
+        {'ID': 1547847610, 'Type': 'Stock purchase', 'Ticker': 'PKN.PL', 'Time': pd.Timestamp('2026-12-01 12:31:30.860'),
+         'Amount': -33.33, 'Comment': 'OPEN BUY PKN.PL 0.2644/2.2644 @ 126.06'},
+    ]
+
+    def run_import(self, rows):
+        return self.FrameImporter(rows, self.portfolio).process()
+
+    def xtb_ids(self):
+        return sorted(Transaction.objects.filter(portfolio=self.portfolio).values_list('xtb_id', flat=True))
+
+    def buggy_state(self):
+        """What the old importer left behind: the 611 part merged into the 612 one."""
+        Transaction.objects.filter(portfolio=self.portfolio).delete()
+        Transaction.objects.create(
+            portfolio=self.portfolio, asset=self.pkn, xtb_id="1547847612",
+            date=timezone.make_aware(pd.Timestamp('2026-12-01 12:31:30.887').to_pydatetime()),
+            type=TransactionType.BUY, amount=Decimal('-126.06'), quantity=Decimal('1'),
+            comment='OPEN BUY PKN.PL 1/2.2644 @ 126.06')
+
+    def test_identical_parts_of_one_order_are_separate_transactions(self):
+        stats = self.run_import(self.PKN_ORDER)
+        self.assertEqual(stats['added'], 3)
+        self.assertEqual(self.xtb_ids(), ['1547847610', '1547847611', '1547847612'])
+        total_qty = sum(t.quantity for t in Transaction.objects.filter(portfolio=self.portfolio))
+        self.assertEqual(total_qty, Decimal('2.2644'))
+
+    def test_importing_the_same_file_twice_adds_nothing(self):
+        self.run_import(self.PKN_ORDER)
+        stats = self.run_import(self.PKN_ORDER)
+        self.assertEqual((stats['added'], stats['updated']), (0, 3))
+        self.assertEqual(len(self.xtb_ids()), 3)
+
+    def test_reimport_restores_the_part_lost_by_the_old_matching(self):
+        for name, rows in (("file order", self.PKN_ORDER), ("reversed", list(reversed(self.PKN_ORDER)))):
+            with self.subTest(order=name):
+                self.buggy_state()
+                self.run_import(rows)
+                self.assertEqual(self.xtb_ids(), ['1547847610', '1547847611', '1547847612'])
+
+    def test_same_transaction_from_another_format_with_id_off_by_one_is_not_duplicated(self):
+        # Imported earlier from CSV, where XTB's ID was 1 higher than in the Excel export
+        row = dict(self.PKN_ORDER[2])
+        self.run_import([dict(row, ID=1547847611)])
+        stats = self.run_import([row])
+        self.assertEqual((stats['added'], stats['updated']), (0, 1))
+        self.assertEqual(self.xtb_ids(), ['1547847610'])
+
+    def test_manual_entry_without_id_does_not_break_the_row(self):
+        row = self.PKN_ORDER[2]
+        Transaction.objects.create(
+            portfolio=self.portfolio, asset=self.pkn, xtb_id=None,
+            date=timezone.make_aware(row['Time'].to_pydatetime()), type=TransactionType.BUY,
+            amount=Decimal('-33.33'), quantity=Decimal('0.2644'))
+        stats = self.run_import([row])
+        self.assertEqual((stats['added'], stats['skipped']), (1, 0))
+
+    def test_rows_that_cannot_be_imported_are_counted_but_the_total_line_is_not(self):
+        import numpy as np
+        rows = [
+            self.PKN_ORDER[2],
+            {'ID': np.nan, 'Type': 'Stock purchase', 'Ticker': 'PKN.PL', 'Time': pd.Timestamp('2026-12-01 13:00'),
+             'Amount': -10.0, 'Comment': 'OPEN BUY PKN.PL 0.1 @ 100'},
+            {'ID': np.nan, 'Type': 'Total', 'Ticker': np.nan, 'Time': np.nan, 'Amount': -169.39, 'Comment': np.nan},
+        ]
+        stats = self.run_import(rows)
+        self.assertEqual((stats['added'], stats['skipped']), (1, 1))
+        self.assertIn("missing ID", stats['skipped_details'][0])
+
+
+class XtbDateParsingTests(TestCase):
+    def test_xtb_time_values(self):
+        from core.services.importers.parsers import parse_xtb_datetime
+        cases = [
+            ('01.12.2026 12:31:30', (2026, 12, 1, 12, 31)),   # CSV, day first (pandas alone: 12 January)
+            ('02.12.2026 09:00', (2026, 12, 2, 9, 0)),
+            ('13.11.2026 08:00:00', (2026, 11, 13, 8, 0)),
+            ('01/12/2026 12:31:30', (2026, 12, 1, 12, 31)),
+            ('2026-12-01 12:31:30', (2026, 12, 1, 12, 31)),   # ISO stays ISO (dayfirst would break it)
+            ('2026-12-01 12:31:30.887', (2026, 12, 1, 12, 31)),
+            (pd.Timestamp('2026-12-01 12:31:30.887'), (2026, 12, 1, 12, 31)),  # Excel cell
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                dt = parse_xtb_datetime(raw)
+                self.assertEqual((dt.year, dt.month, dt.day, dt.hour, dt.minute), expected)
+                self.assertTrue(timezone.is_aware(dt))
+        for empty in (None, '', '   ', float('nan'), pd.NaT):
+            with self.subTest(raw=repr(empty)):
+                self.assertIsNone(parse_xtb_datetime(empty))
+
+
+class UploadMessagesTests(TestCase):
+    def setUp(self):
+        User.objects.create_user(username="msguser", password="msgpassword")
+        self.client.login(username="msguser", password="msgpassword")
+
+    @patch('core.views.process_xtb_file', return_value={
+        'added': 2, 'updated': 5, 'skipped': 1,
+        'skipped_details': ['Stock purchase 2026-12-01 13:00:00: missing ID']})
+    def test_skipped_rows_are_reported(self, mock_process):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        upload = SimpleUploadedFile("report.csv", b"ID;Type\n1;x\n", content_type="text/csv")
+        response = self.client.post(reverse('upload'), {'file': upload}, follow=True)
+        shown = [str(m) for m in response.context['messages']]
+        self.assertIn("Success! Added: 2 transactions, already imported: 5.", shown)
+        self.assertTrue(any("1 row(s) could not be imported" in m and "missing ID" in m for m in shown), shown)

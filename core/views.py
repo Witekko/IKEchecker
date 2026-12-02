@@ -195,9 +195,13 @@ def upload_view(request):
             try:
                 overwrite = request.POST.get('overwrite_manual') == 'on'
                 stats = process_xtb_file(request.FILES['file'], active_portfolio, overwrite_manual=overwrite)
-                msg = f"Success! Added: {stats['added']} transactions."
+                msg = f"Success! Added: {stats.get('added', 0)} transactions, already imported: {stats.get('updated', 0)}."
                 if overwrite: msg += " (Cleaned manual entries)."
                 messages.success(request, msg)
+                if stats.get('skipped'):
+                    details = "; ".join(stats.get('skipped_details', [])[:3])
+                    more = " …" if stats['skipped'] > 3 else ""
+                    messages.warning(request, f"{stats['skipped']} row(s) could not be imported: {details}{more}")
                 return redirect('dashboard')
             except ValueError as e:
                 # Importers raise ValueError with messages meant for the user
