@@ -5,17 +5,15 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<header class="page-header">
     <div>
-        <h2 class="fw-bold text-white mb-0">Tax Center</h2>
-        <p class="text-muted mb-0">
-            {% if is_ike %} IKE/IKZE Optimization {% else %} Capital Gains Tax Simulator (PIT-38) {% endif %}
-        </p>
+        <h1 class="page-header__title">Taxes</h1>
+        <div class="page-header__meta">{% if is_ike %}What leaving the IKE early would cost{% else %}Capital gains and dividend tax for PIT-38. Values in {{ active_portfolio.currency }}.{% endif %}</div>
     </div>
     {% if is_ike %}
-    <div><span class="badge bg-success fs-6">Tax-Free Wrapper Active</span></div>
+    <div class="page-header__actions"><span class="chip">Tax-free account (IKE)</span></div>
     {% endif %}
-</div>
+</header>
 
 {% if error %}
     <div class="alert alert-warning">{{ error }}</div>
@@ -25,59 +23,46 @@
         {# --- SEKACJA IKE (Deferred Tax) --- #}
         <div class="row g-4 mb-5">
             <div class="col-md-6">
-                <div class="card border-success border-opacity-25 h-100 tax-shield-card">
-                    <div class="card-body text-center p-4">
-                        <div class="text-success text-uppercase fw-bold mb-2 ls-1">Estimated Tax Shield</div>
-                        <h1 class="display-4 fw-bold text-white mb-0">{{ deferred_tax }} <small class="fs-6">{{ active_portfolio.currency }}</small></h1>
-                        <p class="text-muted small mt-2">Money saved by using IKE wrapper.</p>
+                <section class="card h-100">
+                    <div class="card-body p-4 d-flex flex-column justify-content-center">
+                        <div class="eyebrow">Estimated tax shield</div>
+                        <div class="tax-shield__value num">{{ deferred_tax|money_int }}<span class="money-frac">{{ deferred_tax|money_frac }}</span><span class="money-cur"> {{ active_portfolio.currency }}</span></div>
+                        <p class="section-sub mt-2 mb-0">19% tax on your gains that you do not pay as long as the money stays in the IKE.</p>
                     </div>
-                </div>
+                </section>
             </div>
             <div class="col-md-6">
-                <div class="card border-secondary border-opacity-25 h-100">
+                <section class="card h-100">
                     <div class="card-body p-4">
-                        <h5 class="fw-bold text-white mb-3">Early Exit Simulator</h5>
-                        <p class="text-muted small">Simulate a partial or full withdrawal from your IKE account to calculate the 19% capital gains tax.</p>
-                        
+                        <h2 class="section-title">Early exit simulator</h2>
+                        <p class="section-sub mb-4">Withdraw part or all of the account before retirement age and see the 19% capital gains tax.</p>
+
                         <div class="mb-4">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <label class="form-label text-muted small text-uppercase fw-bold mb-0">Withdrawal Amount</label>
+                            <div class="d-flex justify-content-between align-items-center mb-2 gap-3">
+                                <label for="sim-input" class="stat-tile__label mb-0">Withdrawal amount</label>
                                 <div class="input-group input-group-sm w-170px">
-                                    <input type="number" id="sim-input" class="form-control bg-dark text-white border-secondary text-end pe-2" min="0" max="{{ js_current_value }}" step="1" value="{{ js_current_value }}">
-                                    <span class="input-group-text bg-dark border-secondary text-muted">{{ active_portfolio.currency }}</span>
+                                    <input type="number" id="sim-input" class="form-control text-end num" min="0" max="{{ js_current_value }}" step="1" value="{{ js_current_value }}">
+                                    <span class="input-group-text">{{ active_portfolio.currency }}</span>
                                 </div>
                             </div>
-                            <input type="range" id="sim-slider" class="form-range custom-slider" min="0" max="{{ js_current_value }}" step="1" value="{{ js_current_value }}">
+                            <input type="range" id="sim-slider" class="form-range custom-slider" min="0" max="{{ js_current_value }}" step="1" value="{{ js_current_value }}" aria-label="Withdrawal amount">
                         </div>
 
-                        <hr class="border-secondary opacity-25">
-                        
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted small">Contributions portion (Tax-free):</span>
-                            <span class="text-white fw-bold" id="sim-contrib-val">0.00 {{ active_portfolio.currency }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted small">Gains portion (Taxable):</span>
-                            <span class="text-white fw-bold" id="sim-gain-val">0.00 {{ active_portfolio.currency }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-3">
-                            <span class="text-danger small fw-bold">Exit Tax (19%):</span>
-                            <span class="text-danger fw-bold" id="sim-tax-val">-0.00 {{ active_portfolio.currency }}</span>
-                        </div>
-                        
-                        <div class="border-top border-secondary border-opacity-25 pt-3 d-flex justify-content-between align-items-center">
-                            <span class="text-success fw-bold">Net Payout:</span>
-                            <h4 class="text-success fw-bold mb-0" id="sim-net-val">0.00 {{ active_portfolio.currency }}</h4>
-                        </div>
+                        <dl class="sim-rows">
+                            <div class="sim-row"><dt>Contributions (tax-free)</dt><dd class="num" id="sim-contrib-val">0.00</dd></div>
+                            <div class="sim-row"><dt>Gains (taxable)</dt><dd class="num" id="sim-gain-val">0.00</dd></div>
+                            <div class="sim-row"><dt>Exit tax (19%)</dt><dd class="num" id="sim-tax-val">0.00</dd></div>
+                            <div class="sim-row sim-row--total"><dt>Net payout</dt><dd class="num" id="sim-net-val">0.00</dd></div>
+                        </dl>
                     </div>
-                </div>
+                </section>
             </div>
         </div>
     {% else %}
         {# --- SEKCJA STANDARD (PIT-38 Summary Table) --- #}
-        <div class="card border-secondary border-opacity-25 mb-4">
-            <div class="card-header bg-transparent border-bottom border-secondary border-opacity-25 py-3">
-                <h5 class="fw-bold text-white mb-0">Yearly Tax Summary (PIT-38) - Values in {{ active_portfolio.currency }}</h5>
+        <div class="card mb-4">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h2 class="section-title">Yearly summary (PIT-38)</h2>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -118,9 +103,9 @@
         </div>
 
         {# --- SEKCJA STANDARD (PIT-38 Table) --- #}
-        <div class="card border-secondary border-opacity-25">
-            <div class="card-header bg-transparent border-bottom border-secondary border-opacity-25 py-3">
-                <h5 class="fw-bold text-white mb-0">Taxable Events (FIFO)</h5>
+        <div class="card">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h2 class="section-title">Sales (FIFO)</h2>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">

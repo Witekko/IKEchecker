@@ -210,6 +210,8 @@
     margin-bottom: 20px;
 }
 .page-header__date { font-size: 13px; color: var(--muted); }
+.page-header__back { display: inline-block; margin-bottom: 4px; color: var(--muted); font-size: 13px; text-decoration: none; }
+.page-header__back:hover { color: var(--text); }
 .page-header__title { margin: 2px 0 0; font-size: 30px; font-weight: 600; line-height: 1.15; }
 .page-header__meta {
     display: flex;

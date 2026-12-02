@@ -150,9 +150,15 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function initChart() {
-        const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 450);
-        gradient.addColorStop(0, Theme.rgba('--gain-rgb', 0.2));
-        gradient.addColorStop(1, Theme.rgba('--gain-rgb', 0));
+        // Gradient liczony do obszaru wykresu (jak na dashboardzie), nie na sztywno 450 px
+        const gradient = context => {
+            const area = context.chart.chartArea;
+            if (!area) return 'transparent';
+            const g = context.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+            g.addColorStop(0, Theme.rgba('--gain-rgb', 0.25));
+            g.addColorStop(1, Theme.rgba('--gain-rgb', 0));
+            return g;
+        };
 
         const initialRange = 'SINCE_BUY';
         const chartStartIndex = getStartIndexForRange(initialRange);
@@ -190,13 +196,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: Theme.color('--surface-2'),
-                        titleColor: Theme.color('--text'), bodyColor: Theme.color('--text-2'), borderColor: Theme.color('--line-strong'), borderWidth: 1, padding: 10, displayColors: false
+                        displayColors: false,
+                        callbacks: { label: c => `${c.dataset.label}: ${Theme.money(c.parsed.y)}` }
                     }
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: Theme.color('--muted'), maxTicksLimit: 8 } },
-                    y: { grid: { color: Theme.color('--line'), borderDash: [4, 4] }, ticks: { color: Theme.color('--muted') } }
+                    x: { grid: { display: false }, border: { display: false },
+                         ticks: { color: Theme.color('--muted'), font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: window.innerWidth < 768 ? 4 : 8 } },
+                    y: { position: 'right', grid: { color: Theme.color('--line'), drawTicks: false }, border: { display: false },
+                         ticks: { color: Theme.color('--muted'), font: { family: Theme.color('--font-num'), size: 11 }, padding: 8, maxTicksLimit: 6 } }
                 }
             }
         });
@@ -205,13 +213,10 @@ document.addEventListener('DOMContentLoaded', function() {
     window.updateChartRange = function(range) {
         if (!assetChart) return;
 
-        document.querySelectorAll('.btn-group button').forEach(btn => {
-            btn.classList.remove('active');
-            let compareText = range.replace('_', ' ');
-            if (range === 'SINCE_BUY' && masterRadius.every(r => r === 0)) {
-                compareText = 'SINCE ADDED';
-            }
-            if(btn.innerText.trim() === compareText) btn.classList.add('active');
+        document.querySelectorAll('#asset-range [data-range]').forEach(btn => {
+            const active = btn.dataset.range === range;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', String(active));
         });
 
         const chartStartIndex = getStartIndexForRange(range);

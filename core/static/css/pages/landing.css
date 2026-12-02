@@ -167,3 +167,38 @@ body {
     --bs-btn-hover-border-color: rgba(255, 255, 255, 0.15);
     --bs-btn-active-border-color: rgba(255, 255, 255, 0.15);
 }
+
+/* --- Formularz rejestracji (register.html, krok 8): pola z Django renderowane bez klas,
+   więc wygląd pól jak .form-control nadajemy tutaj --- */
+.auth-form__label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.auth-form input[type="text"],
+.auth-form input[type="email"],
+.auth-form input[type="password"] {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-3);
+    color: var(--text);
+    font-size: 14px;
+}
+.auth-form input::placeholder { color: var(--muted); }
+.auth-form input:focus { border-color: var(--gain-line); outline: 2px solid var(--gain-soft); outline-offset: 0; }
+.auth-form__error { margin-top: 4px; color: var(--loss); font-size: 12px; }
+.auth-form__help { margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.auth-form__help ul { margin: 0; padding-left: 18px; }
+@media (max-width: 767.98px) {
+    .auth-form input[type="text"],
+    .auth-form input[type="email"],
+    .auth-form input[type="password"] { font-size: 16px; }   /* iOS nie powiększa strony przy fokusie */
+}

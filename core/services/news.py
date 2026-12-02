@@ -105,7 +105,7 @@ def get_asset_news(symbol, name):
                                   entry.published_parsed.tm_mday)
                     delta = (today - dt_obj).days
                     if delta <= 1:
-                        date_label = "TODAY 🔥" if delta == 0 else "YESTERDAY";
+                        date_label = "Today" if delta == 0 else "Yesterday"
                         freshness = 0
                     elif delta <= 7:
                         date_label = dt_obj.strftime("%Y-%m-%d");

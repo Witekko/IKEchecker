@@ -32,10 +32,11 @@ document.addEventListener('DOMContentLoaded', function() {
             net = val - tax;
         }
 
-        contribVal.textContent = contrib.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency;
-        gainVal.textContent = gain.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency;
-        taxVal.textContent = '-' + tax.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency;
-        netVal.textContent = net.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency;
+        // Format jak w całej aplikacji (Theme.money: spacja + kropka); podatek ze znakiem minus
+        contribVal.textContent = Theme.money(contrib) + ' ' + currency;
+        gainVal.textContent = Theme.money(gain) + ' ' + currency;
+        taxVal.textContent = (tax > 0.005 ? '-' : '') + Theme.money(tax) + ' ' + currency;
+        netVal.textContent = Theme.money(net) + ' ' + currency;
     }
 
     if (slider && input) {
