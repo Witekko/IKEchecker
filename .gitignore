@@ -23,3 +23,5 @@ Thumbs.db
 
 # --- Secrets ---
 .env
+# --- Pliki eksportu XTB (prywatne dane, tylko lokalnie) ---
+data/
