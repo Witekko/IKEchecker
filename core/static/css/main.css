@@ -5,7 +5,7 @@
     --accent-green: var(--gain);
     --text-gray: var(--muted);
     --soft-red: var(--loss);
-    --bottom-nav-height: 70px;
+    --bottom-nav-height: 68px;
 }
 
 body {
@@ -132,49 +132,11 @@ h1, h2, h3, h4, h5, h6 { color: var(--text); }
 /* --- MOBILE --- */
 @media (max-width: 767px) {
     /* !important: inaczej body { padding: 0 } ze strony startowej zmieniłoby jej dół na mobile */
-    body { padding-bottom: calc(var(--bottom-nav-height) + 20px) !important; }
+    body { padding-bottom: calc(var(--bottom-nav-height) + 20px + env(safe-area-inset-bottom)) !important; }
     .chart-container-wide { height: 300px; }
     .chart-container { height: 250px; }
-    .content-wrapper { padding: 0 10px; width: 100%; }
+    .content-wrapper { padding: 16px 14px 0; width: 100%; }
 
-    /* Kontener paska */
-    .bottom-nav {
-        position: fixed; bottom: 0; left: 0; right: 0;
-        height: var(--bottom-nav-height);
-        background-color: var(--card-bg);
-        border-top: 1px solid var(--line);
-        display: flex; justify-content: space-around; align-items: center;
-        z-index: 1000; box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
-    }
-
-    /* STYLIZACJA LINKÓW */
-    .bottom-link {
-        color: var(--text-gray);
-        text-decoration: none;
-        display: flex;
-        flex-direction: column; /* Kluczowe: Ikonka nad tekstem */
-        align-items: center;    /* Środek poziomo */
-        justify-content: center;/* Środek pionowo */
-        font-size: 0.7rem;
-        flex: 1;
-        height: 100%;
-        transition: color 0.2s, background-color 0.2s;
-    }
-
-    .bottom-link i {
-        font-size: 1.4rem;
-        margin-bottom: 4px;
-        color: inherit;
-    }
-
-    .bottom-link.active {
-        color: var(--accent-green);
-    }
-
-    .bottom-link:hover {
-        color: var(--text);
-        background-color: rgba(255,255,255,0.05);
-    }
     /* --- MOBILE ASSET CARDS (< 768px) --- */
     .asset-card {
         background-color: var(--card-bg);

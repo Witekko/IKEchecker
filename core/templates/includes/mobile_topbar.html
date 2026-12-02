@@ -1,0 +1,58 @@
+{% load static %}
+{# Górny pasek na telefonie (< 768 px), krok 7, makieta „Dashboard — mobile”. Style: css/layout.css (.app-topbar) #}
+{% static 'img/icons.svg' as icons %}
+{% with ptype=active_portfolio.portfolio_type %}
+<header class="app-topbar d-md-none">
+    <a href="{% url 'dashboard' %}" class="app-topbar__brand" aria-label="IKE Tracker – dashboard">
+        <img src="{% static 'img/logo.svg' %}" alt="" width="28" height="28">
+    </a>
+    {% if user.is_authenticated %}
+    <div class="dropdown app-topbar__portfolio">
+        <button type="button" class="app-topbar__btn" data-bs-toggle="dropdown" aria-expanded="false">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="{{ icons }}#wallet"></use></svg>
+            <span class="app-topbar__name">{{ active_portfolio.name }}</span>
+            <svg class="icon icon--sm" aria-hidden="true"><use href="{{ icons }}#chevrons"></use></svg>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-dark shadow-lg app-menu">
+            {% include 'includes/portfolio_menu.html' %}
+        </ul>
+    </div>
+    <div class="dropdown">
+        <button type="button" class="app-topbar__avatar" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+            {{ user.username|slice:":1"|upper }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg app-menu">
+            <li class="dropdown-header text-truncate">{{ user.username }}</li>
+            <li>
+                <a class="dropdown-item" href="{% url 'profile' %}">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="{{ icons }}#user"></use></svg>Profile settings
+                </a>
+            </li>
+            {% if ptype != 'CONSOLIDATED' %}
+            <li>
+                <a class="dropdown-item" href="{% url 'portfolio_settings' %}">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="{{ icons }}#settings"></use></svg>Portfolio settings
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_staff %}
+            <li>
+                <a class="dropdown-item" href="{% url 'manage_assets' %}">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="{{ icons }}#database"></use></svg>Manage assets
+                </a>
+            </li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form action="{% url 'logout' %}" method="post" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item text-danger">
+                        <svg class="icon icon--sm" aria-hidden="true"><use href="{{ icons }}#logout"></use></svg>Log out
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+    {% endif %}
+</header>
+{% endwith %}

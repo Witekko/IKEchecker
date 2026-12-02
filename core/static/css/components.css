@@ -77,24 +77,10 @@
 
 /* --- Szkielet ładowania strony (#page-loader) --- */
 .page-loader-inner { padding-top: 20px; padding-left: 20px; padding-right: 20px; }
+.page-loader-value { height: 200px; border-radius: var(--radius-lg); margin-bottom: 20px; }
 .page-loader-chart { height: 400px; width: 100%; border-radius: 12px; margin-bottom: 2rem; }
 .page-loader-table { height: 300px; border-radius: 12px; }
 
-/* --- Górny pasek mobile (base.html) --- */
-.mobile-topbar-actions { max-width: 70%; }
-.mobile-portfolio-btn { font-size: 0.8rem; max-width: 140px; }
-
-/* --- Dropdowny --- */
-.dropdown-menu-w200 { min-width: 200px; }
-.dropdown-menu-sm .dropdown-item { font-size: 0.85rem; }
-
-/* --- Awatar użytkownika w górnym pasku mobile --- */
-.topbar-avatar {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--text);
-    cursor: pointer;
-}
 
 /* --- Stopka --- */
 .footer-link { letter-spacing: 0.5px; }
