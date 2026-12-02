@@ -1,7 +1,7 @@
 /*
  * Szkielet aplikacji (krok 3, makieta "Dashboard — desktop"):
  * sidebar, obszar treści, nagłówek strony, przełącznik okresów, pasek indeksów.
- * Mobile (< 768 px): górny pasek i dolna nawigacja bez zmian (krok 7).
+ * Mobile (< 768 px): górny pasek i dolna nawigacja wg makiety „Dashboard — mobile” (krok 7).
  */
 :root {
     --sidebar-w: 240px;
@@ -301,4 +301,106 @@
 }
 @media (min-width: 1200px) {
     .cookie-banner.has-bottom-nav { left: calc(50% + var(--sidebar-w) / 2); max-width: min(780px, calc(100% - var(--sidebar-w) - 32px)); }
+}
+
+/* --- Mobile: górny pasek (includes/mobile_topbar.html) --- */
+.app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 6px 14px;
+    padding-top: max(6px, env(safe-area-inset-top));
+    border-bottom: 1px solid var(--line);
+    background-color: rgba(var(--bg-rgb), 0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+.app-topbar__brand { display: inline-flex; flex-shrink: 0; }
+.app-topbar__portfolio { flex: 1; min-width: 0; }
+.app-topbar__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background-color: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+.app-topbar__btn .icon { color: var(--muted); }
+.app-topbar__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-topbar__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background-color: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+}
+.app-topbar__btn:focus-visible,
+.app-topbar__avatar:focus-visible { outline: 2px solid var(--gain); outline-offset: 2px; }
+
+/* --- Mobile: dolna nawigacja (includes/mobile_nav.html) --- */
+@media (max-width: 767.98px) {
+    .bottom-nav {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1000;
+        align-items: center;
+        justify-content: space-around;
+        min-height: var(--bottom-nav-height);
+        padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        background-color: var(--bg-raised);
+    }
+    .bottom-link {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-width: 0;
+        min-height: 52px;
+        border-radius: 12px;
+        color: var(--text-2);
+        font-size: 10.5px;
+        font-weight: 500;
+        text-decoration: none;
+    }
+    .bottom-link .icon { width: 22px; height: 22px; }
+    .bottom-link.is-active { color: var(--gain); }
+    .bottom-link.is-active .icon { filter: drop-shadow(0 0 6px rgba(var(--gain-rgb), 0.35)); }
+    .bottom-link.is-disabled { opacity: 0.4; pointer-events: none; }
+    .bottom-link:focus-visible { outline: 2px solid var(--gain); outline-offset: -2px; }
+
+    /* Import pośrodku: główna akcja, zielony przycisk */
+    .bottom-link__main {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 44px;
+        border-radius: 14px;
+        background-color: var(--gain);
+        color: var(--on-gain);
+    }
+    .bottom-link__main .icon { stroke-width: 2.4; }
+    .bottom-link--main:active .bottom-link__main { background-color: var(--gain-press); }
+    .bottom-link--main.is-active .icon { filter: none; }
+    .bottom-link--login { flex-direction: row; gap: 8px; color: var(--gain); font-size: 14px; }
 }

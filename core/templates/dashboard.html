@@ -31,7 +31,7 @@
         <div class="page-header__date">{% now "l, j F" %}</div>
         <h1 class="page-header__title">Dashboard</h1>
         <div class="page-header__meta">
-            <span><strong>{{ active_portfolio.name }}</strong></span>
+            <span class="d-none d-md-inline"><strong>{{ active_portfolio.name }}</strong></span>
             <span class="page-header__status">
                 <span id="market-date-spinner" class="spinner-grow text-info me-2" role="status"></span>
                 Prices updated&nbsp;<span id="last-market-date-val" class="num"><span class="skeleton d-inline-block rounded sk-w-100 sk-h-115"></span></span>

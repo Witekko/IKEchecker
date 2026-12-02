@@ -3,7 +3,7 @@
 <head>
     {% load static %}
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     {% include 'includes/gtm_head.html' %}
     <title>IKE Tracker</title>
 
@@ -33,12 +33,12 @@
 
     <div id="page-loader" class="d-none">
         <div class="main-content placeholder-glow page-loader-inner">
+            <div class="skeleton page-loader-value"></div>
             <div class="row g-3 mb-4">
-                <div class="col-12 col-xl-3"><div class="skeleton sk-h-100px"></div></div>
-                <div class="col-6 col-md-3 col-xl-3"><div class="skeleton sk-h-100px"></div></div>
-                <div class="col-6 col-md-3 col-xl-2"><div class="skeleton sk-h-100px"></div></div>
-                <div class="col-6 col-md-3 col-xl-2"><div class="skeleton sk-h-100px"></div></div>
-                <div class="col-6 col-md-3 col-xl-2"><div class="skeleton sk-h-100px"></div></div>
+                <div class="col-6 col-lg-3"><div class="skeleton sk-h-100px"></div></div>
+                <div class="col-6 col-lg-3"><div class="skeleton sk-h-100px"></div></div>
+                <div class="col-6 col-lg-3"><div class="skeleton sk-h-100px"></div></div>
+                <div class="col-6 col-lg-3"><div class="skeleton sk-h-100px"></div></div>
             </div>
             <div class="skeleton page-loader-chart"></div>
             <div class="row"><div class="col-12"><div class="skeleton page-loader-table"></div></div></div>
@@ -48,67 +48,7 @@
     {% include 'includes/sidebar.html' %}
 
     <div class="main-content">
-        <div class="d-flex d-md-none justify-content-between align-items-center p-2 px-3 mb-3 bg-dark border-bottom border-secondary border-opacity-25 sticky-top shadow-sm">
-            <a href="/" class="text-white text-decoration-none fw-bold flex-shrink-0">IKE Tracker</a>
-            {% if user.is_authenticated %}
-                <div class="d-flex align-items-center gap-2 mobile-topbar-actions">
-                    <div class="dropdown">
-                        <button class="btn btn-outline-secondary dropdown-toggle text-white border-secondary border-opacity-25 py-1 px-2 d-flex align-items-center bg-dark bg-opacity-50 mobile-portfolio-btn"
-                            type="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-wallet text-muted me-2 u-fs-09"></i>
-                            <span class="text-truncate fw-semibold">{{ active_portfolio.name }}</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg dropdown-menu-w200 dropdown-menu-sm">
-                            <li class="px-3 py-2 text-muted small text-uppercase fw-bold u-fs-065">Switch Portfolio</li>
-                            {% for p in all_portfolios %}
-                            <li>
-                                <form method="post" action="{% url 'switch_portfolio' p.id %}" class="m-0">
-                                    {% csrf_token %}
-                                    <button type="submit" class="dropdown-item d-flex justify-content-between align-items-center {% if p.id == active_portfolio.id %}active{% endif %}">
-                                    <span class="text-truncate me-2">{{ p.name }}</span>
-                                    <span class="badge bg-secondary bg-opacity-25 text-secondary u-fs-055">{{ p.portfolio_type }}</span>
-                                    </button>
-                                </form>
-                            </li>
-                            {% endfor %}
-                            <li>
-                                <form method="post" action="{% url 'switch_portfolio' 0 %}" class="m-0">
-                                    {% csrf_token %}
-                                    <button type="submit" class="dropdown-item d-flex justify-content-between align-items-center {% if active_portfolio.portfolio_type == 'CONSOLIDATED' %}active{% endif %}">
-                                    <span class="text-truncate me-2">All portfolios</span>
-                                    <span class="badge bg-info bg-opacity-25 text-info u-fs-055">ALL</span>
-                                    </button>
-                                </form>
-                            </li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li>
-                                <a class="dropdown-item text-success" href="#" data-bs-toggle="modal" data-bs-target="#createPortfolioModal">
-                                    <i class="fas fa-plus-circle me-2"></i> Create New
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="dropdown">
-                        <div class="rounded-circle bg-secondary bg-opacity-25 d-flex align-items-center justify-content-center flex-shrink-0 dropdown-toggle avatar-32 topbar-avatar" data-bs-toggle="dropdown" aria-expanded="false">
-                            {{ user.username|slice:":1"|upper }}
-                        </div>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg text-small dropdown-menu-sm">
-                            <li class="dropdown-header text-muted small text-truncate mw-150">{{ user.username }}</li>
-                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user me-2"></i>Profile Settings</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <form action="{% url 'logout' %}" method="post" class="m-0">
-                                    {% csrf_token %}
-                                    <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i>Log out</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            {% endif %}
-        </div>
+        {% include 'includes/mobile_topbar.html' %}
 
         <div class="content-wrapper">
             {% if active_announcements %}
