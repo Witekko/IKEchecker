@@ -1,4 +1,4 @@
-{% load ui_format %}
+{% load static ui_format %}
 {% comment %}
 Karta wartości portfela + kafelki wyników (krok 4, makieta „Dashboard — desktop”).
    Dashboard: wartości przychodzą z /dashboard/api/data/ (charts_dashboard.js), do tego czasu szkielety.
@@ -55,13 +55,17 @@ Karta wartości portfela + kafelki wyników (krok 4, makieta „Dashboard — de
         <div class="stat-tile__label">Dividends</div>
         <div id="val-dividends" class="stat-tile__value num text-dividend"><span id="cu-dividends">{% if tile_dividends_raw is not None %}{{ tile_dividends_str|signed }}{% else %}<span class="skeleton d-inline-block rounded sk-w-80 sk-h-16"></span>{% endif %}</span> <span class="money-cur">{{ cur }}</span></div>
     </div>
-    <div class="stat-tile">
+    <div class="stat-tile stat-tile--movers" id="tile-movers" tabindex="0">
         <div class="stat-tile__label">Today's movers</div>
         <div class="stat-tile__value num">
-            <span id="tile-gainers-card" class="delta is-up" tabindex="0" aria-label="Gainers today">▲ <span id="cu-gainers">{% if tile_gainers is not None %}{{ tile_gainers }}{% else %}–{% endif %}</span></span>
-            <span id="tile-losers-card" class="delta is-down ms-3" tabindex="0" aria-label="Losers today">▼ <span id="cu-losers">{% if tile_losers is not None %}{{ tile_losers }}{% else %}–{% endif %}</span></span>
+            <span class="delta is-up" aria-label="Gainers today">▲ <span id="cu-gainers">{% if tile_gainers is not None %}{{ tile_gainers }}{% else %}–{% endif %}</span></span>
+            <span class="delta is-down ms-3" aria-label="Losers today">▼ <span id="cu-losers">{% if tile_losers is not None %}{{ tile_losers }}{% else %}–{% endif %}</span></span>
         </div>
+        <div class="stat-tile__sub num" id="movers-top"></div>
     </div>
 </div>
+{% if tile_gainers_list is not None %}{{ tile_gainers_list|json_script:"movers-gainers" }}{% endif %}
+{% if tile_losers_list is not None %}{{ tile_losers_list|json_script:"movers-losers" }}{% endif %}
+<script src="{% static 'js/movers.js' %}"></script>
 
 {% endwith %}
