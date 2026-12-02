@@ -99,9 +99,116 @@
 /* --- Stopka --- */
 .footer-link { letter-spacing: 0.5px; }
 
-/* --- Przełączniki etykiet w kafelkach (TWR | MWR, Unrealized | Realized | Divs) --- */
-.tile-toggle-label.is-active { border-bottom: 2px solid var(--gain); }
-.tile-toggle-label--xs { font-size: 0.65rem; }
+/* --- Zmiany: kolor + znak (zielony = zysk, czerwony = strata, szary = bez zmian) --- */
+.delta.is-up { color: var(--gain); }
+.delta.is-down { color: var(--loss); }
+.delta.is-flat { color: var(--muted); }
+.text-dividend { color: var(--dividend); }
+
+.delta-pill {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-2);
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+.delta-pill.is-up { background-color: var(--gain-soft); color: var(--gain); }
+.delta-pill.is-down { background-color: var(--loss-soft); color: var(--loss); }
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.money-frac,
+.money-cur { color: var(--muted); }
+
+/* --- Karta wartości portfela (includes/summary_tiles.html) --- */
+.value-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px 24px;
+    margin-bottom: var(--card-gap);
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+}
+.value-card__main { min-width: 0; }
+.value-card__amount {
+    margin-top: 6px;
+    font-size: 52px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+.value-card__skeleton { width: 260px; height: 48px; vertical-align: middle; }
+.value-card__changes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 12px;
+}
+.value-card__period { color: var(--muted); }
+
+.value-card__kpis { display: flex; flex-wrap: wrap; gap: 10px; }
+.kpi {
+    min-width: 116px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-2);
+    cursor: help;
+}
+.kpi__label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.kpi__value { margin-top: 2px; font-size: 20px; font-weight: 600; white-space: nowrap; }
+
+/* --- Kafelki pod kartą wartości --- */
+.stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 2.5rem;
+}
+.stat-tile {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+}
+.stat-tile__label { font-size: 12px; color: var(--muted); }
+.stat-tile__value {
+    margin-top: 4px;
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.stat-tile__value .money-cur,
+.kpi__value .money-cur { font-size: 12px; font-weight: 500; }
+
+@media (max-width: 991.98px) {
+    .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767.98px) {
+    .value-card { padding: 20px; border-radius: 22px; }
+    .value-card__amount { font-size: 38px; margin-top: 4px; }
+    .value-card__skeleton { width: 200px; height: 36px; }
+    .value-card__kpis { width: 100%; }
+    .kpi { flex: 1; min-width: 0; padding: 10px 12px; }
+    .kpi__value { font-size: 17px; }
+    .delta-pill { font-size: 13px; padding: 4px 9px; }
+    .stat-tiles { gap: 10px; }
+    .stat-tile { padding: 12px 14px; }
+    .stat-tile__value { font-size: 15px; }
+}
 
 /* --- Pasek udziału pozycji w tabeli aktywów --- */
 .share-bar { height: 3px; width: 25px; background-color: var(--surface-3); }

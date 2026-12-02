@@ -40,18 +40,6 @@ body {
 }
 .tooltip .tooltip-arrow::before { display: none; /* Hide defaults to avoid bright arrows */ }
 
-/* Interactive Cards */
-.card.card-hoverable {
-    transition: all 0.25s ease-out;
-    will-change: transform, box-shadow;
-}
-.card.card-hoverable:hover {
-    transform: translateY(-5px) scale(1.03);
-    /* !important: kafelki mają też .shadow-sm (Bootstrap, !important) */
-    box-shadow: 0 12px 24px rgba(var(--gain-rgb), 0.12) !important;
-    z-index: 10;
-}
-
 /* Footer Reveal Animation */
 .footer-reveal {
     opacity: 0;
