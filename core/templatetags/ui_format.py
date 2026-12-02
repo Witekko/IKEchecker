@@ -36,11 +36,15 @@ def arrow(value):
 
 @register.filter
 def signed(value):
-    """Dokleja "+" do dodatniej wartości ("-" ma już wartość ujemna)."""
+    """Dokleja "+" do dodatniej wartości ("-" ma już wartość ujemna); "-0.00" -> "0.00"."""
     text = str(value)
     number = _to_float(value)
-    if number is not None and round(number, 2) > 0 and not text.startswith("+"):
+    if number is None:
+        return text
+    if round(number, 2) > 0 and not text.startswith("+"):
         return "+" + text
+    if round(number, 2) == 0 and text.startswith("-"):
+        return text[1:]
     return text
 
 

@@ -103,7 +103,8 @@
 .delta.is-up { color: var(--gain); }
 .delta.is-down { color: var(--loss); }
 .delta.is-flat { color: var(--muted); }
-.text-dividend { color: var(--dividend); }
+.text-dividend,
+.table > :not(caption) > * > .text-dividend { color: var(--dividend); }  /* komórka tabeli: Bootstrap ustawia kolor mocniejszym selektorem */
 
 .delta-pill {
     display: inline-block;
@@ -259,3 +260,26 @@
    Nie .border-2: ustawia dziedziczoną --bs-border-width, a z niej Bootstrap
    rysuje też ramki komórek (.table > * > * > *). --- */
 .table-foot-summary { border-top: 2px solid rgba(var(--bs-secondary-rgb), 0.25); }
+
+
+/* --- Tabele (krok 6): liczby w JetBrains Mono, trochę mniejsze niż tekst --- */
+.table .num { font-size: 0.8125rem; }
+/* Długie nazwy ETF-ów łamią się w dwie linie, żeby tabela aktywów mieściła się w karcie od 1280 px */
+.table td.col-asset { white-space: normal; min-width: 170px; max-width: 210px; }
+
+/* --- Odznaki typu transakcji: kupno niebieskie, dywidenda bursztynowa, reszta neutralnie --- */
+.tx-badge {
+    display: inline-block;
+    min-width: 44px;
+    padding: 3px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background-color: var(--surface-2);
+    color: var(--text-2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: center;
+}
+.tx-badge--buy { border-color: rgba(var(--info-rgb), 0.35); background-color: rgba(var(--info-rgb), 0.12); color: var(--info); }
+.tx-badge--div { border-color: rgba(var(--dividend-rgb), 0.35); background-color: rgba(var(--dividend-rgb), 0.12); color: var(--dividend); }

@@ -154,18 +154,18 @@ document.addEventListener('DOMContentLoaded', function() {
                         const tr = document.createElement('tr');
                         tr.setAttribute('data-type', t.type);
                         
-                        let badgeClass = 'bg-secondary';
-                        let badgeText = t.type;
-                        if (t.type === 'DEPOSIT') { badgeClass = 'bg-success bg-opacity-25 text-success border border-success border-opacity-25'; badgeText = 'DEP'; }
-                        else if (t.type === 'WITHDRAWAL') { badgeClass = 'bg-secondary'; badgeText = 'WITH'; }
-                        else if (t.type === 'BUY') { badgeClass = 'bg-info bg-opacity-25 text-info border border-info border-opacity-25'; badgeText = 'BUY'; }
-                        else if (t.type === 'SELL') { badgeClass = 'bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25'; badgeText = 'SELL'; }
-                        else if (t.type === 'CLOSE') { badgeClass = 'bg-success bg-opacity-25 text-success'; badgeText = 'CLOSE'; }
-                        else if (t.type === 'DIVIDEND') { badgeClass = 'bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25'; badgeText = 'DIV'; }
-                        else if (t.type === 'TAX') { badgeClass = 'bg-danger bg-opacity-25 text-danger'; badgeText = 'TAX'; }
-                        
-                        const formattedDate = new Date(t.date).toISOString().replace('T', ' ').substring(0, 19);
-                        const amountClass = t.amount > 0 ? 'text-success' : 'text-danger';
+                        // Odznaki (css/components.css .tx-badge): kupno niebieskie, dywidenda bursztynowa,
+                        // reszta neutralnie. Kwota to przepływ gotówki (kupno = minus), a nie zysk/strata:
+                        // bez zieleni i czerwieni, dywidendy bursztynem.
+                        const BADGES = {
+                            DEPOSIT: ['', 'DEP'], WITHDRAWAL: ['', 'WITH'], BUY: ['tx-badge--buy', 'BUY'],
+                            SELL: ['', 'SELL'], CLOSE: ['', 'CLOSE'], DIVIDEND: ['tx-badge--div', 'DIV'], TAX: ['', 'TAX']
+                        };
+                        const [badgeMod, badgeText] = BADGES[t.type] || ['', t.type];
+                        const badgeClass = badgeMod ? `tx-badge ${badgeMod}` : 'tx-badge';
+
+                        const formattedDate = new Date(t.date).toISOString().replace('T', ' ').substring(0, 16);
+                        const amountClass = t.type === 'DIVIDEND' ? 'text-dividend' : 'text-white';
                         
                         // Built with textContent (not innerHTML): asset names come from user input / imports.
                         const addCell = (className, text) => {
@@ -175,15 +175,14 @@ document.addEventListener('DOMContentLoaded', function() {
                             tr.appendChild(td);
                             return td;
                         };
-                        addCell('ps-4 text-white-50', formattedDate);
+                        addCell('ps-4 text-muted num', formattedDate);
                         const badgeCell = addCell('', '');
                         const badge = document.createElement('span');
-                        badge.className = `badge ${badgeClass}`;
+                        badge.className = badgeClass;
                         badge.textContent = badgeText;
                         badgeCell.appendChild(badge);
                         addCell('text-white small', t.asset_display_name);
-                        addCell(`text-end pe-4 fw-bold ${amountClass}`,
-                            t.amount.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                        addCell(`text-end pe-4 fw-bold num ${amountClass}`, formatMoney(t.amount, { signed: true }));
                         tbody.appendChild(tr);
                     });
                 } else {

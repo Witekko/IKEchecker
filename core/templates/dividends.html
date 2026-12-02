@@ -109,7 +109,7 @@
                         {% for p in payers_list %}
                         <tr>
                             <td class="ps-4 fw-bold text-white">{{ p.symbol }}</td>
-                            <td class="text-end pe-4 text-warning fw-bold">{{ p.amount }}</td>
+                            <td class="text-end pe-4 num text-dividend fw-bold">{{ p.amount }}</td>
                         </tr>
                         {% empty %}
                         <tr><td colspan="2" class="text-center py-4 text-muted">No dividends yet.</td></tr>

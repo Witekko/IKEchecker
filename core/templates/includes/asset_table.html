@@ -1,6 +1,7 @@
+{% load ui_format %}
 {% if assets %}
 <div class="d-flex align-items-center mb-3">
-    <span class="fs-4 me-2">{{ icon|safe }}</span> <h4 class="mb-0 fw-bold">{{ title }}</h4>
+    <h2 class="h5 mb-0 fw-semibold">{{ title }}</h2>
 </div>
 
 {# ==================== DESKTOP & TABLET VIEW (TABLE) ==================== #}
@@ -62,32 +63,28 @@
                             <div class="small text-muted u-fs-07">{{ asset.sector }} &bull; {{ asset.asset_type }}</div>
                         </td>
                         {% if not is_closed %}
-                            <td class="text-end fw-bold col-1d-pct {% if asset.day_change_pct_raw > 0 %}text-success{% elif asset.day_change_pct_raw < 0 %}text-danger{% else %}text-muted{% endif %}" data-value="{{ asset.day_change_pct_raw }}">
-                                {% if asset.day_change_pct_raw > 0 %}+{% endif %}{{ asset.day_change_pct }}%
-                            </td>
-                            <td class="text-end fw-bold col-1d-gain d-none d-xxl-table-cell {% if asset.day_change_pln > 0 %}text-success{% elif asset.day_change_pln < 0 %}text-danger{% else %}text-muted{% endif %}" data-value="{{ asset.day_change_pln }}">{% if asset.day_change_pln > 0 %}+{% endif %}{{ asset.day_change_pln|default:0|floatformat:2 }}</td>
-                            <td class="text-end text-white col-units d-none d-xl-table-cell" data-value="{{ asset.quantity }}">{{ asset.quantity }}</td>
-                            <td class="text-end text-muted col-avg-price d-none d-xl-table-cell" data-value="{{ asset.avg_price_pln }}">{{ asset.avg_price_pln }}</td>
-                            <td class="text-end text-white fw-bold col-cur-price d-none d-lg-table-cell" data-value="{{ asset.cur_price }}">{{ asset.cur_price_str }}</td>
-                            <td class="text-end text-muted small col-date d-none d-xl-table-cell" data-value="{{ asset.first_buy_date|date:'Ymd' }}">{{ asset.first_buy_date|date:"Y-m-d"|default:"--" }}</td>
-                            <td class="text-end text-muted col-days d-none d-xxl-table-cell" data-value="{{ asset.days_held }}">{{ asset.days_held }}</td>
-                            <td class="text-end text-white fw-bold col-value" data-value="{{ asset.value_pln_raw }}">{{ asset.value_pln }}</td>
+                            <td class="text-end fw-bold num delta col-1d-pct {{ asset.day_change_pct_raw|tone }}" data-value="{{ asset.day_change_pct_raw }}">{{ asset.day_change_pct|signed }}%</td>
+                            <td class="text-end fw-bold num delta col-1d-gain d-none d-xxl-table-cell {{ asset.day_change_pln|tone }}" data-value="{{ asset.day_change_pln }}">{{ asset.day_change_pln|default:0|floatformat:2|signed }}</td>
+                            <td class="text-end text-white num col-units d-none d-xl-table-cell" data-value="{{ asset.quantity }}">{{ asset.quantity }}</td>
+                            <td class="text-end text-muted num col-avg-price d-none d-xl-table-cell" data-value="{{ asset.avg_price_pln }}">{{ asset.avg_price_pln }}</td>
+                            <td class="text-end text-white fw-bold num col-cur-price d-none d-lg-table-cell" data-value="{{ asset.cur_price }}">{{ asset.cur_price_str }}</td>
+                            <td class="text-end text-muted num col-date d-none d-xl-table-cell" data-value="{{ asset.first_buy_date|date:'Ymd' }}">{{ asset.first_buy_date|date:"Y-m-d"|default:"--" }}</td>
+                            <td class="text-end text-muted num col-days d-none d-xxl-table-cell" data-value="{{ asset.days_held }}">{{ asset.days_held }}</td>
+                            <td class="text-end text-white fw-bold num col-value" data-value="{{ asset.value_pln_raw }}">{{ asset.value_pln }}</td>
                             <td class="text-end col-share d-none d-lg-table-cell" data-value="{{ asset.share_pct_raw }}">
                                 <div class="d-flex align-items-center justify-content-end">
-                                    <span class="me-2 text-white small">{{ asset.share_pct }}%</span>
+                                    <span class="me-2 text-white num">{{ asset.share_pct }}%</span>
                                     <div class="progress share-bar"><div class="progress-bar bg-success" data-width="{{ asset.share_pct_raw }}"></div></div>
                                 </div>
                             </td>
                         {% else %}
-                            <td class="text-end text-muted small col-close-date" data-value="{{ asset.close_date|date:'Ymd' }}">
+                            <td class="text-end text-muted num col-close-date" data-value="{{ asset.close_date|date:'Ymd' }}">
                                 {{ asset.close_date|date:"Y-m-d"|default:"--" }}
                             </td>
                         {% endif %}
-                        <td class="text-end fw-bold col-return {% if asset.gain_percent_raw >= 0 %}text-success{% else %}text-danger{% endif %}" data-value="{{ asset.gain_percent_raw }}">
-                            {% if asset.gain_percent_raw > 0 %}+{% endif %}{{ asset.gain_percent }}%
-                        </td>
+                        <td class="text-end fw-bold num delta col-return {{ asset.gain_percent_raw|tone }}" data-value="{{ asset.gain_percent_raw }}">{{ asset.gain_percent|signed }}%</td>
                         <td class="text-end pe-4 col-profit" data-value="{{ asset.gain_pln_raw }}">
-                            <span class="{% if asset.gain_pln_raw >= 0 %}text-success{% else %}text-danger{% endif %} fw-bold">{% if asset.gain_pln_raw > 0 %}+{% endif %}{{ asset.gain_pln }}</span>
+                            <span class="fw-bold num delta {{ asset.gain_pln_raw|tone }}">{{ asset.gain_pln|signed }}</span>
                         </td>
                     </tr>
                     {% endfor %}
@@ -104,14 +101,14 @@
                             <td class="col-cur-price d-none d-lg-table-cell"></td>
                             <td class="col-date d-none d-xl-table-cell"></td>
                             <td class="col-days d-none d-xxl-table-cell"></td>
-                            <td class="text-end text-white fs-6 col-value">{{ stats.value }}</td>
-                            <td class="text-end text-white small col-share d-none d-lg-table-cell">{{ stats.share_total }}%</td>
+                            <td class="text-end text-white num col-value">{{ stats.value }}</td>
+                            <td class="text-end text-white num col-share d-none d-lg-table-cell">{{ stats.share_total }}%</td>
                         {% else %}
                             <td class="ps-4 py-3 text-muted text-uppercase small">Closed Summary</td>
                             <td class="col-close-date"></td>
                         {% endif %}
-                        <td class="text-end {% if stats.gain_raw >= 0 %}text-success{% else %}text-danger{% endif %} col-return">{{ stats.return_pct }}%</td>
-                        <td class="text-end pe-4 {% if stats.gain_raw >= 0 %}text-success{% else %}text-danger{% endif %} fs-6 col-profit">{% if stats.gain_raw > 0 %}+{% endif %}{{ stats.gain }}</td>
+                        <td class="text-end num delta {{ stats.gain_raw|tone }} col-return">{{ stats.return_pct|signed }}%</td>
+                        <td class="text-end pe-4 num delta {{ stats.gain_raw|tone }} col-profit">{{ stats.gain|signed }}</td>
                     </tr>
                 </tfoot>
                 {% endif %}
@@ -131,11 +128,9 @@
                 <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25 u-fs-065">{{ asset.asset_type }}</span>
             </div>
             {% if not is_closed %}
-            <span class="badge rounded-pill {% if asset.day_change_pct_raw > 0 %}bg-success-subtle text-success{% elif asset.day_change_pct_raw < 0 %}bg-danger-subtle text-danger{% else %}bg-secondary-subtle text-muted{% endif %} fw-bold px-2 py-1 u-fs-075">
-                {% if asset.day_change_pct_raw > 0 %}+{% endif %}{{ asset.day_change_pct }}%
-            </span>
+            <span class="delta-pill num u-fs-075 {{ asset.day_change_pct_raw|tone }}">{{ asset.day_change_pct_raw|arrow }} {{ asset.day_change_pct|signed }}%</span>
             {% else %}
-            <span class="text-muted small">{{ asset.close_date|date:"Y-m-d"|default:"--" }}</span>
+            <span class="text-muted small num">{{ asset.close_date|date:"Y-m-d"|default:"--" }}</span>
             {% endif %}
         </div>
 
@@ -155,32 +150,24 @@
             {% if not is_closed %}
             <div class="col-4 text-start">
                 <div class="text-muted text-uppercase u-fs-065 ls-05">Value</div>
-                <div class="fw-bold text-white fs-6 text-truncate">{{ asset.value_pln }}</div>
+                <div class="fw-bold text-white num text-truncate">{{ asset.value_pln }}</div>
             </div>
             <div class="col-4 text-center">
                 <div class="text-muted text-uppercase u-fs-065 ls-05">Return</div>
-                <div class="fw-bold fs-6 {% if asset.gain_percent_raw >= 0 %}text-success{% else %}text-danger{% endif %}">
-                    {% if asset.gain_percent_raw > 0 %}+{% endif %}{{ asset.gain_percent }}%
-                </div>
+                <div class="fw-bold num delta {{ asset.gain_percent_raw|tone }}">{{ asset.gain_percent|signed }}%</div>
             </div>
             <div class="col-4 text-end">
                 <div class="text-muted text-uppercase u-fs-065 ls-05">Profit</div>
-                <div class="fw-bold fs-6 {% if asset.gain_pln_raw >= 0 %}text-success{% else %}text-danger{% endif %} text-truncate">
-                    {% if asset.gain_pln_raw > 0 %}+{% endif %}{{ asset.gain_pln }}
-                </div>
+                <div class="fw-bold num delta {{ asset.gain_pln_raw|tone }} text-truncate">{{ asset.gain_pln|signed }}</div>
             </div>
             {% else %}
             <div class="col-6 text-start">
                 <div class="text-muted text-uppercase u-fs-065 ls-05">Return</div>
-                <div class="fw-bold fs-6 {% if asset.gain_percent_raw >= 0 %}text-success{% else %}text-danger{% endif %}">
-                    {% if asset.gain_percent_raw > 0 %}+{% endif %}{{ asset.gain_percent }}%
-                </div>
+                <div class="fw-bold num delta {{ asset.gain_percent_raw|tone }}">{{ asset.gain_percent|signed }}%</div>
             </div>
             <div class="col-6 text-end">
                 <div class="text-muted text-uppercase u-fs-065 ls-05">Profit</div>
-                <div class="fw-bold fs-6 {% if asset.gain_pln_raw >= 0 %}text-success{% else %}text-danger{% endif %}">
-                    {% if asset.gain_pln_raw > 0 %}+{% endif %}{{ asset.gain_pln }}
-                </div>
+                <div class="fw-bold num delta {{ asset.gain_pln_raw|tone }}">{{ asset.gain_pln|signed }}</div>
             </div>
             {% endif %}
         </div>
@@ -194,15 +181,15 @@
         <div class="d-flex justify-content-between align-items-center">
             <div>
                 <span class="text-muted small">Value:</span>
-                <span class="fw-bold text-white ms-1">{{ stats.value }}</span>
+                <span class="fw-bold text-white num ms-1">{{ stats.value }}</span>
             </div>
             <div>
                 <span class="text-muted small">Return:</span>
-                <span class="fw-bold ms-1 {% if stats.gain_raw >= 0 %}text-success{% else %}text-danger{% endif %}">{{ stats.return_pct }}%</span>
+                <span class="fw-bold num delta ms-1 {{ stats.gain_raw|tone }}">{{ stats.return_pct|signed }}%</span>
             </div>
             <div>
                 <span class="text-muted small">Profit:</span>
-                <span class="fw-bold ms-1 {% if stats.gain_raw >= 0 %}text-success{% else %}text-danger{% endif %}">{% if stats.gain_raw > 0 %}+{% endif %}{{ stats.gain }}</span>
+                <span class="fw-bold num delta ms-1 {{ stats.gain_raw|tone }}">{{ stats.gain|signed }}</span>
             </div>
         </div>
     </div>

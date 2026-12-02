@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static ui_format %}
 
 {% block extra_css %}<link href="{% static 'css/pages/taxes.css' %}" rel="stylesheet">{% endblock %}
 
@@ -98,15 +98,15 @@
                         <tbody>
                             {% for row in report %}
                             <tr>
-                                <td class="ps-4 fw-bold text-white">{{ row.year }}</td>
-                                <td class="text-end {% if row.stock_result|slice:':1' == '-' %}text-danger{% else %}text-success{% endif %}">{{ row.stock_result }}</td>
-                                <td class="text-end text-muted">{{ row.loss_deducted }}</td>
-                                <td class="text-end">{{ row.tax_base }}</td>
-                                <td class="text-end text-warning fw-bold">{{ row.stock_tax }}</td>
-                                <td class="text-end">{{ row.div_gross }}</td>
-                                <td class="text-end">{{ row.div_tax_paid }}</td>
-                                <td class="text-end text-danger">{{ row.div_tax_topup }}</td>
-                                <td class="text-end pe-4 text-success fw-bold">{{ row.total_tax_due }}</td>
+                                <td class="ps-4 fw-bold text-white num">{{ row.year }}</td>
+                                <td class="text-end num delta {{ row.stock_result|tone }}">{{ row.stock_result|signed }}</td>
+                                <td class="text-end num text-muted">{{ row.loss_deducted }}</td>
+                                <td class="text-end num">{{ row.tax_base }}</td>
+                                <td class="text-end num">{{ row.stock_tax }}</td>
+                                <td class="text-end num text-dividend">{{ row.div_gross }}</td>
+                                <td class="text-end num">{{ row.div_tax_paid }}</td>
+                                <td class="text-end num">{{ row.div_tax_topup }}</td>
+                                <td class="text-end pe-4 num fw-bold text-white">{{ row.total_tax_due }}</td>
                             </tr>
                             {% empty %}
                             <tr><td colspan="9" class="text-center py-4 text-muted">No yearly summaries.</td></tr>
@@ -138,12 +138,12 @@
                         <tbody>
                             {% for row in tax_rows %}
                             <tr>
-                                <td class="ps-4 text-white small">{{ row.date }}</td>
+                                <td class="ps-4 text-muted num">{{ row.date }}</td>
                                 <td class="fw-bold text-white">{{ row.symbol }}</td>
-                                <td class="text-end">{{ row.revenue }}</td>
-                                <td class="text-end">{{ row.cost }}</td>
-                                <td class="text-end fw-bold {% if row.profit >= 0 %}text-success{% else %}text-danger{% endif %}">{{ row.profit }}</td>
-                                <td class="text-end pe-4 text-danger">{{ row.tax }}</td>
+                                <td class="text-end num">{{ row.revenue }}</td>
+                                <td class="text-end num">{{ row.cost }}</td>
+                                <td class="text-end fw-bold num delta {{ row.profit|tone }}">{{ row.profit|signed }}</td>
+                                <td class="text-end pe-4 num">{{ row.tax }}</td>
                             </tr>
                             {% empty %}
                             <tr><td colspan="6" class="text-center py-4 text-muted">No taxable events.</td></tr>
