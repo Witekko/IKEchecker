@@ -5,20 +5,18 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<header class="page-header">
     <div>
-        <a href="{% url 'dashboard' %}" class="text-decoration-none text-muted small mb-2 d-inline-block">
-            <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
-        </a>
-        <h2 class="fw-bold text-white mb-0">{{ asset_name }}</h2>
-        <p class="text-muted mb-0">{{ symbol }}</p>
+        <a href="{% url 'assets_list' %}" class="page-header__back">&larr; Assets</a>
+        <h1 class="page-header__title">{{ asset_name }}</h1>
+        <div class="page-header__meta"><span class="num">{{ symbol }}</span></div>
     </div>
-    <div>
+    <div class="page-header__actions">
         <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#feedbackModal">
-            <i class="fas fa-exclamation-triangle me-1"></i> Report Data Issue
+            Report a data issue
         </button>
     </div>
-</div>
+</header>
 
 <!-- Feedback Modal -->
 <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
@@ -49,7 +47,7 @@
 </div>
 
 {% if is_owned %}
-<div class="row g-3 mb-4 row-cols-1 row-cols-md-3 row-cols-xl-5">
+<div class="row g-3 mb-4 row-cols-2 row-cols-md-3 row-cols-xl-5 asset-kpis">
     <div class="col">
         <div class="card h-100 border-secondary border-opacity-25 shadow-sm">
             <div class="card-body p-3">
@@ -107,11 +105,11 @@
     </div>
 </div>
 {% else %}
-<div class="row g-3 mb-4 row-cols-1 row-cols-md-2 row-cols-xl-4">
+<div class="row g-3 mb-4 row-cols-2 row-cols-md-2 row-cols-xl-4 asset-kpis">
     <div class="col">
         <div class="card h-100 border-secondary border-opacity-25 shadow-sm">
             <div class="card-body p-3">
-                <div class="text-muted small text-uppercase fw-bold mb-1"><i class="fas fa-star me-1"></i> Current Price</div>
+                <div class="text-muted small text-uppercase fw-bold mb-1">Current Price</div>
                 <h4 class="fw-bold text-white mb-1">{{ current_price }} <small class="fs-6 text-muted">{{ currency_sym }}</small></h4>
                 <div class="small fw-bold {% if day_change_pct_raw > 0 %}text-success{% elif day_change_pct_raw < 0 %}text-danger{% else %}text-muted{% endif %}">
                     {% if day_change_pct_raw > 0 %}+{% endif %}{{ day_change_pct }}% (1D)
@@ -150,33 +148,33 @@
 </div>
 {% endif %}
 
-<div class="card mb-5 border-secondary border-opacity-25">
+<section class="card mb-5">
     <div class="card-header border-0 pt-4 px-4 bg-transparent d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <h5 class="fw-bold text-muted text-uppercase ls-1 mb-0">Price History</h5>
+        <h2 class="section-title">Price</h2>
 
-        <div class="btn-group btn-group-sm" role="group">
-            <button type="button" class="btn btn-outline-secondary active" onclick="updateChartRange('SINCE_BUY')">
-                {% if is_owned %}SINCE BUY{% else %}SINCE ADDED{% endif %}
+        <div class="segmented segmented--sm" role="group" aria-label="Chart range" id="asset-range">
+            <button type="button" class="segmented__item is-active" aria-pressed="true" data-range="SINCE_BUY" onclick="updateChartRange('SINCE_BUY')">
+                {% if is_owned %}Since buy{% else %}Since added{% endif %}
             </button>
-            <button type="button" class="btn btn-outline-secondary" onclick="updateChartRange('1M')">1M</button>
-            <button type="button" class="btn btn-outline-secondary" onclick="updateChartRange('3M')">3M</button>
-            <button type="button" class="btn btn-outline-secondary" onclick="updateChartRange('YTD')">YTD</button>
-            <button type="button" class="btn btn-outline-secondary" onclick="updateChartRange('1Y')">1Y</button>
-            <button type="button" class="btn btn-outline-secondary" onclick="updateChartRange('MAX')">MAX</button>
+            <button type="button" class="segmented__item" aria-pressed="false" data-range="1M" onclick="updateChartRange('1M')">1M</button>
+            <button type="button" class="segmented__item" aria-pressed="false" data-range="3M" onclick="updateChartRange('3M')">3M</button>
+            <button type="button" class="segmented__item" aria-pressed="false" data-range="YTD" onclick="updateChartRange('YTD')">YTD</button>
+            <button type="button" class="segmented__item" aria-pressed="false" data-range="1Y" onclick="updateChartRange('1Y')">1Y</button>
+            <button type="button" class="segmented__item" aria-pressed="false" data-range="MAX" onclick="updateChartRange('MAX')">MAX</button>
         </div>
     </div>
     <div class="card-body">
         <div class="chart-container-wide asset-chart">
-            <canvas id="assetChart"></canvas>
+            <canvas id="assetChart" role="img" aria-label="Price history of {{ symbol }}"></canvas>
         </div>
     </div>
-</div>
+</section>
 
 <div class="row g-4">
     {% if is_owned %}
-    <div class="col-xl-6">
-        <h4 class="mb-3 text-white fw-bold">Transaction History</h4>
-        <div class="card border-secondary border-opacity-25 h-100">
+    <div class="col-xl-6 d-flex flex-column">
+        <h2 class="section-title mb-3">Your transactions</h2>
+        <div class="card flex-grow-1">
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -219,20 +217,20 @@
     </div>
     {% endif %}
 
-    <div class="{% if is_owned %}col-xl-6{% else %}col-xl-12{% endif %}">
+    <div class="{% if is_owned %}col-xl-6{% else %}col-xl-12{% endif %} d-flex flex-column">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="mb-0 text-white fw-bold">Market News</h4>
-            <span class="badge bg-secondary bg-opacity-25 text-muted">Auto-generated</span>
+            <h2 class="section-title">News</h2>
+            <span class="chip">From public feeds</span>
         </div>
 
-        <div class="card border-secondary border-opacity-25 h-100">
+        <div class="card flex-grow-1">
             <div class="card-body p-0">
                 <div class="list-group list-group-flush">
                     {% for n in news %}
                     <a href="{{ n.link }}" target="_blank" class="list-group-item list-group-item-action bg-transparent border-secondary border-opacity-25 py-3 px-4">
                         <div class="d-flex w-100 justify-content-between align-items-start mb-1">
                             <h6 class="mb-1 text-white fw-bold text-truncate-2 lh-14">{{ n.title }}</h6>
-                            <small class="{% if n.freshness == 0 %}text-success fw-bold{% elif n.freshness == 1 %}text-white{% else %}text-muted{% endif %} ms-2 text-nowrap u-fs-07">
+                            <small class="{% if n.freshness == 0 %}text-white fw-semibold{% elif n.freshness == 1 %}text-white{% else %}text-muted{% endif %} ms-2 text-nowrap u-fs-07">
                                 {{ n.date_label }}
                             </small>
                         </div>
