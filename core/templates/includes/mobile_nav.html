@@ -1,6 +1,8 @@
 {% load static %}
-{# Dolna nawigacja na telefonie (< 768 px), krok 7, makieta „Dashboard — mobile”: 5 pozycji, Import pośrodku.
-   Ustawienia portfela są w menu konta w górnym pasku (mobile_topbar.html). Style: css/layout.css (.bottom-nav) #}
+{% comment %}
+Dolna nawigacja na telefonie (< 768 px), krok 7, makieta „Dashboard — mobile”: 5 pozycji, Import pośrodku.
+   Ustawienia portfela są w menu konta w górnym pasku (mobile_topbar.html). Style: css/layout.css (.bottom-nav)
+{% endcomment %}
 {% static 'img/icons.svg' as icons %}
 <nav class="bottom-nav d-flex d-md-none" aria-label="Main">
     {% if user.is_authenticated %}
