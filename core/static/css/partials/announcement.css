@@ -47,8 +47,8 @@
 
 /* Centered Speech Bubble (Notification) */
 .announcement-speech-bubble {
-    background: rgba(30, 30, 30, 0.95);
-    border: 2px solid rgba(0, 255, 127, 0.3); /* Green Accent border matches dashboard */
+    background: rgba(var(--surface-2-rgb), 0.97);
+    border: 2px solid var(--gain-line);
     border-radius: 20px;
     padding: 30px;
     width: 380px;
@@ -82,7 +82,7 @@
     transform: translateY(-50%);
     border-width: 15px 0 15px 15px;
     border-style: solid;
-    border-color: transparent transparent transparent rgba(30, 30, 30, 0.95);
+    border-color: transparent transparent transparent rgba(var(--surface-2-rgb), 0.97);
     display: block;
     width: 0;
 }
@@ -96,7 +96,7 @@
     transform: translateY(-50%);
     border-width: 17px 0 17px 17px;
     border-style: solid;
-    border-color: transparent transparent transparent rgba(0, 255, 127, 0.3);
+    border-color: transparent transparent transparent var(--gain-line);
     display: block;
     width: 0;
     z-index: -1;
@@ -107,13 +107,13 @@
     font-weight: 700;
     color: var(--accent-green);
     margin-bottom: 15px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--line);
     padding-bottom: 8px;
 }
 
 .bubble-body {
     font-size: 1rem;
-    color: #e0e0e0;
+    color: var(--text);
     line-height: 1.6;
     margin-bottom: 25px;
 }
@@ -125,7 +125,7 @@
 }
 
 .bubble-body a:hover {
-    color: #00e676;
+    color: var(--gain-hover);
 }
 
 .bubble-footer {
@@ -202,7 +202,7 @@
         bottom: -15px !important;
         transform: translateX(50%) !important;
         border-width: 15px 15px 0 !important;
-        border-color: rgba(30, 30, 30, 0.95) transparent !important;
+        border-color: rgba(var(--surface-2-rgb), 0.97) transparent !important;
     }
 
     .announcement-speech-bubble::before {
@@ -212,7 +212,7 @@
         bottom: -17px !important;
         transform: translateX(50%) !important;
         border-width: 17px 17px 0 !important;
-        border-color: rgba(0, 255, 127, 0.3) transparent !important;
+        border-color: var(--gain-line) transparent !important;
     }
 
     @keyframes mascotPeepInMobile {

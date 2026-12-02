@@ -10,7 +10,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const masterDates = getData('c-dates');
     const masterPrices = getData('c-prices');
-    const masterColors = getData('c-colors');
+    // Znaczniki kupna/sprzedaży: backend (services/portfolio.py) wysyła stare kolory, tu mapujemy je na tokeny
+    const LEGACY_MARKERS = { '#00ff7f': Theme.color('--gain'), '#ff4d4d': Theme.color('--loss') };
+    const masterColors = getData('c-colors').map(c => LEGACY_MARKERS[c] || c);
     const masterRadius = getData('c-radius');
     const firstTradeDate = getData('first-trade-date');
     const valATH = getData('val-ath');
@@ -52,9 +54,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 ctx.fillText(text + ' (' + value.toFixed(2) + ')', chartArea.right - 80, y - 5);
             }
 
-            if (valATH) drawLine(valATH, '#00ff7f', 'ATH');
-            if (valATL) drawLine(valATL, '#ff4d4d', 'ATL');
-            if (currentStartPrice !== null) drawLine(currentStartPrice, '#888', 'Ref', false);
+            if (valATH) drawLine(valATH, Theme.color('--gain'), 'ATH');
+            if (valATL) drawLine(valATL, Theme.color('--loss'), 'ATL');
+            if (currentStartPrice !== null) drawLine(currentStartPrice, Theme.color('--muted'), 'Ref', false);
 
             ctx.restore();
         }
@@ -149,8 +151,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function initChart() {
         const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 450);
-        gradient.addColorStop(0, 'rgba(0, 255, 127, 0.2)');
-        gradient.addColorStop(1, 'rgba(0, 255, 127, 0.0)');
+        gradient.addColorStop(0, Theme.rgba('--gain-rgb', 0.2));
+        gradient.addColorStop(1, Theme.rgba('--gain-rgb', 0));
 
         const initialRange = 'SINCE_BUY';
         const chartStartIndex = getStartIndexForRange(initialRange);
@@ -170,11 +172,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 datasets: [{
                     label: 'Price (PLN)',
                     data: masterPrices.slice(chartStartIndex),
-                    borderColor: '#00ff7f',
+                    borderColor: Theme.color('--gain'),
                     backgroundColor: gradient,
                     borderWidth: 2,
                     pointBackgroundColor: masterColors.slice(chartStartIndex),
-                    pointBorderColor: '#fff',
+                    pointBorderColor: Theme.color('--text'),
                     pointRadius: masterRadius.slice(chartStartIndex),
                     pointHoverRadius: 8,
                     fill: true,
@@ -188,13 +190,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: 'rgba(30,30,30,0.95)',
-                        titleColor: '#fff', bodyColor: '#ccc', borderColor: '#444', borderWidth: 1, padding: 10, displayColors: false
+                        backgroundColor: Theme.color('--surface-2'),
+                        titleColor: Theme.color('--text'), bodyColor: Theme.color('--text-2'), borderColor: Theme.color('--line-strong'), borderWidth: 1, padding: 10, displayColors: false
                     }
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: '#666', maxTicksLimit: 8 } },
-                    y: { grid: { color: '#333', borderDash: [4, 4] }, ticks: { color: '#a0a0a0' } }
+                    x: { grid: { display: false }, ticks: { color: Theme.color('--muted'), maxTicksLimit: 8 } },
+                    y: { grid: { color: Theme.color('--line'), borderDash: [4, 4] }, ticks: { color: Theme.color('--muted') } }
                 }
             }
         });

@@ -1,12 +1,12 @@
 /* Centrum podatkowe (przeniesione z taxes.html). */
 /* Styling dla suwaczka */
 .custom-slider::-webkit-slider-runnable-track {
-    background: #2b3035;
+    background: var(--surface-3);
     border-radius: 5px;
     height: 6px;
 }
 .custom-slider::-webkit-slider-thumb {
-    background: #00ff7f;
+    background: var(--gain);
     border: none;
     width: 16px;
     height: 16px;
@@ -22,4 +22,4 @@
 /* Karta "Estimated Tax Shield".
    UWAGA: dziś ten kolor się nie wyświetla, bo .card w main.css ma background-color z !important.
    Zachowane 1:1 z dawnego inline style; do decyzji przy przejściu na Ledger Night. */
-.tax-shield-card { background: rgba(25, 135, 84, 0.1); }
+.tax-shield-card { background: rgba(var(--gain-rgb), 0.1); }

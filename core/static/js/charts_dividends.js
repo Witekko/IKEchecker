@@ -4,8 +4,8 @@ document.addEventListener('DOMContentLoaded', function() {
         catch (e) { return []; }
     }
 
-    const SOFT_BLUE = '#42a5f5';
-    const NEON_GREEN = '#00ff7f';
+    // Wszystko, co dotyczy dywidend, ma kolor --dividend (zasada z planu, sekcja 3.1)
+    const DIVIDEND = Theme.color('--dividend');
 
     // 1. ROCZNY WYKRES (Bar)
     const ctxYear = document.getElementById('yearlyChart');
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 datasets: [{
                     label: 'Net Dividends',
                     data: getData('d-years-val'),
-                    backgroundColor: NEON_GREEN,
+                    backgroundColor: DIVIDEND,
                     borderRadius: 4,
                     barPercentage: 0.5
                 }]
@@ -25,8 +25,8 @@ document.addEventListener('DOMContentLoaded', function() {
             options: {
                 responsive: true, maintainAspectRatio: false,
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: '#888' } },
-                    y: { grid: { color: '#333', borderDash: [4, 4] }, ticks: { color: '#888' } }
+                    x: { grid: { display: false }, ticks: { color: Theme.color('--muted') } },
+                    y: { grid: { color: Theme.color('--line'), borderDash: [4, 4] }, ticks: { color: Theme.color('--muted') } }
                 },
                 plugins: { legend: { display: false } }
             }
@@ -44,19 +44,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 datasets: [{
                     label: 'Monthly',
                     data: getData('d-months-val'), // Domyślnie ostatni rok
-                    borderColor: SOFT_BLUE,
-                    backgroundColor: 'rgba(66, 165, 245, 0.1)',
+                    borderColor: DIVIDEND,
+                    backgroundColor: Theme.rgba('--dividend-rgb', 0.1),
                     borderWidth: 2,
                     fill: true,
                     tension: 0.3,
                     pointRadius: 4,
-                    pointBackgroundColor: SOFT_BLUE
+                    pointBackgroundColor: DIVIDEND
                 }]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: '#888' } },
+                    x: { grid: { display: false }, ticks: { color: Theme.color('--muted') } },
                     y: { grid: { display: false } }
                 },
                 plugins: { legend: { display: false } }

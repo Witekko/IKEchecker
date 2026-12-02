@@ -1,45 +1,63 @@
 /*
  * Design tokens: IKE_TRACKER_REFRESH_PLAN.md, sekcja 3 ("Ledger Night").
  *
- * Etap 0: każda nazwa tokenu ma na razie STARĄ wartość, więc wygląd się nie zmienia.
- * Przełączenie na Ledger Night = podmiana wartości tylko w tym pliku
- * (docelowe wartości w komentarzach "LN:").
+ * Krok 2: wartości Ledger Night. Mapowanie na Bootstrapa: bootstrap-theme.css.
+ * Wykresy czytają te same tokeny przez js/theme.js.
  *
  * Uwaga: nie definiuj tu `--radius` (bez sufiksu). `.skeleton` w main.css
- * odwołuje się do niego i dziś dostaje wartość domyślną (0).
+ * odwołuje się do niego i dostaje wartość domyślną (0).
  */
 :root {
     /* --- tła --- */
-    --bg: #121212;                        /* LN: #0A0F0D */
-    --surface: #1e1e1e;                   /* LN: #111815 */
-    --surface-2: #1a1a1a;                 /* LN: #16201C */
-    --surface-3: #2c2c2c;                 /* LN: #1B2722 */
-    --line: rgba(255, 255, 255, 0.05);    /* LN: rgba(255,255,255,.07) */
+    --bg: #0A0F0D;                         /* strona */
+    --surface: #111815;                    /* karty */
+    --surface-2: #16201C;                  /* elementy w kartach */
+    --surface-3: #1B2722;                  /* tory wykresów, inputy */
+    --line: rgba(255, 255, 255, 0.07);
+    --line-strong: rgba(255, 255, 255, 0.12);
+
+    --bg-rgb: 10, 15, 13;
+    --surface-rgb: 17, 24, 21;
+    --surface-2-rgb: 22, 32, 28;
 
     /* --- tekst --- */
-    --text: #e0e0e0;                      /* LN: #E8EFEA */
-    --text-2: #adb5bd;                    /* LN: #A9BBB2 */
-    --muted: #a0a0a0;                     /* LN: #8FA39A */
+    --text: #E8EFEA;
+    --text-2: #A9BBB2;                     /* opisy */
+    --muted: #8FA39A;                      /* etykiety (6.8:1 na --surface) */
 
     /* --- akcenty --- */
-    --gain: #00ff7f;                      /* LN: #2EE88E */
-    --gain-soft: rgba(0, 255, 127, 0.1);  /* LN: rgba(46,232,142,.12) */
-    --gain-line: rgba(0, 255, 127, 0.3);  /* obramowania z akcentem */
-    --loss: #ef5350;                      /* LN: #FF7A7A */
-    --dividend: #ffc107;                  /* LN: #F2B84B */
-    --info: #0dcaf0;                      /* LN: #7FB2FF */
+    --gain: #2EE88E;                       /* zysk, CTA, aktywne */
+    --gain-hover: #7CF5B8;
+    --gain-press: #25C97A;
+    --gain-soft: rgba(46, 232, 142, 0.12);
+    --gain-line: rgba(46, 232, 142, 0.3);  /* obramowania z akcentem */
+    --on-gain: #06110C;                    /* tekst na zielonym przycisku */
+    --loss: #FF7A7A;                       /* strata */
+    --loss-soft: rgba(255, 122, 122, 0.12);
+    --dividend: #F2B84B;                   /* wszystko, co dotyczy dywidend */
+    --on-dividend: #1A1405;
+    --info: #7FB2FF;
 
-    /* --- mapa cieplna (nowe, jeszcze nieużywane) --- */
+    --gain-rgb: 46, 232, 142;
+    --loss-rgb: 255, 122, 122;
+    --dividend-rgb: 242, 184, 75;
+    --info-rgb: 127, 178, 255;
+
+    /* --- wykresy --- */
+    --chart-invested: #5B6F66;             /* linia wpłat (przerywana) */
+
+    /* --- mapa cieplna: 5 stopni --- */
     --heat-up-2: #1F7A4F;
     --heat-up-1: #22483A;
     --heat-0: #33413B;
     --heat-down-1: #5E2B2B;
     --heat-down-2: #7A2F2F;
 
-    /* --- typografia --- */
-    --font-ui: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;  /* LN: 'Inter', system-ui, sans-serif */
-    --font-display: var(--font-ui);                              /* LN: 'Space Grotesk', var(--font-ui) */
-    --font-num: var(--font-ui);                                  /* LN: 'JetBrains Mono', ui-monospace, monospace */
+    /* --- typografia (fonty: Fontsource przez jsDelivr, link w base*.html) --- */
+    --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Space Grotesk Variable', 'Space Grotesk', var(--font-ui);
+    --font-num: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    --font-size-base: 0.875rem;            /* 14 px */
 
     /* --- kształty --- */
     --radius-sm: 10px;    /* przyciski, pola */
