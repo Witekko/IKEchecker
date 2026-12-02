@@ -10,9 +10,14 @@
     <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Fonty Ledger Night (Fontsource przez jsDelivr, ten sam CDN co Bootstrap) -->
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.0/index.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5.3.0/index.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.0/index.css" rel="stylesheet">
 
     <link href="{% static 'css/tokens.css' %}" rel="stylesheet">
-    <link href="{% static 'css/main.css' %}?v=5" rel="stylesheet">
+    <link href="{% static 'css/bootstrap-theme.css' %}" rel="stylesheet">
+    <link href="{% static 'css/main.css' %}?v=6" rel="stylesheet">
     <link href="{% static 'css/components.css' %}" rel="stylesheet">
     {% if active_announcements %}<link href="{% static 'css/partials/announcement.css' %}" rel="stylesheet">{% endif %}
     <link href="{% static 'css/partials/cookie-banner.css' %}" rel="stylesheet">
@@ -20,11 +25,10 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/countup.js/2.8.0/countUp.umd.js"></script>
+    <script src="{% static 'js/theme.js' %}"></script>
 </head>
 <body>
     {% include 'includes/gtm_body.html' %}
-    <!-- Background Animated Canvas -->
-    <canvas id="bg-chart-canvas" class="bg-canvas"></canvas>
 
     <div id="page-loader" class="d-none">
         <div class="main-content placeholder-glow page-loader-inner">
@@ -134,23 +138,23 @@
                     <div class="announcement-mascot">
                         <svg class="helper-robot" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                             <!-- Body / Base -->
-                            <rect x="25" y="40" width="50" height="40" rx="15" fill="#1e1e1e" stroke="#2a2a2a" stroke-width="3" />
+                            <rect x="25" y="40" width="50" height="40" rx="15" fill="#16201C" stroke="#2A3832" stroke-width="3" />
                             <!-- Screen Face -->
-                            <rect x="32" y="47" width="36" height="26" rx="8" fill="#121212" stroke="#00ff7f" stroke-width="1.5" />
+                            <rect x="32" y="47" width="36" height="26" rx="8" fill="#0A0F0D" stroke="#2EE88E" stroke-width="1.5" />
                             <!-- Eyes -->
-                            <ellipse cx="43" cy="60" rx="3.5" ry="3.5" fill="#00ff7f">
+                            <ellipse cx="43" cy="60" rx="3.5" ry="3.5" fill="#2EE88E">
                                 <animate attributeName="ry" values="3.5;3.5;0.5;3.5;3.5" dur="3s" repeatCount="indefinite" />
                             </ellipse>
-                            <ellipse cx="57" cy="60" rx="3.5" ry="3.5" fill="#00ff7f">
+                            <ellipse cx="57" cy="60" rx="3.5" ry="3.5" fill="#2EE88E">
                                 <animate attributeName="ry" values="3.5;3.5;0.5;3.5;3.5" dur="3s" repeatCount="indefinite" />
                             </ellipse>
                             <!-- Antenna -->
-                            <line x1="50" y1="40" x2="50" y2="25" stroke="#2a2a2a" stroke-width="3" />
-                            <circle cx="50" cy="22" r="5" fill="#f59e0b">
-                                <animate attributeName="fill" values="#f59e0b;#00ff7f;#f59e0b" dur="1.5s" repeatCount="indefinite" />
+                            <line x1="50" y1="40" x2="50" y2="25" stroke="#2A3832" stroke-width="3" />
+                            <circle cx="50" cy="22" r="5" fill="#F2B84B">
+                                <animate attributeName="fill" values="#F2B84B;#2EE88E;#F2B84B" dur="1.5s" repeatCount="indefinite" />
                             </circle>
                             <!-- Hand -->
-                            <path d="M 75 55 C 82 50 85 42 82 35" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" fill="none">
+                            <path d="M 75 55 C 82 50 85 42 82 35" stroke="#2A3832" stroke-width="4" stroke-linecap="round" fill="none">
                                 <animateTransform attributeName="transform" type="rotate" values="0 75 55; 15 75 55; 0 75 55" dur="1s" repeatCount="indefinite" />
                             </path>
                         </svg>

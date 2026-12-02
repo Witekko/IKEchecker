@@ -6,8 +6,8 @@ document.addEventListener('DOMContentLoaded', function() {
             labels: 12
         },
         colors: {
-            text: '#e0e0e0',
-            grid: '#333'
+            text: Theme.color('--text-2'),
+            grid: Theme.color('--line')
         },
         layout: {
             padding: 25,
@@ -15,10 +15,10 @@ document.addEventListener('DOMContentLoaded', function() {
             boxSmall: 10
         },
         tooltip: {
-            backgroundColor: 'rgba(20, 20, 20, 0.95)',
-            titleColor: '#00ff7f',
-            bodyColor: '#e0e0e0',
-            borderColor: 'rgba(0, 255, 127, 0.2)',
+            backgroundColor: Theme.color('--surface-2'),
+            titleColor: Theme.color('--gain'),
+            bodyColor: Theme.color('--text'),
+            borderColor: Theme.rgba('--gain-rgb', 0.2),
             borderWidth: 1,
             padding: 12,
             cornerRadius: 8,
@@ -34,9 +34,9 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     const PIE_COLORS = ['#4DB6AC', '#7986CB', '#FFB74D', '#E0E0E0', '#BA68C8'];
-    const NEON_GREEN = '#00ff7f';
-    const SOFT_RED = '#ef5350';
-    const MAIN_COLOR = '#00ff7f';
+    const NEON_GREEN = Theme.color('--gain');
+    const SOFT_RED = Theme.color('--loss');
+    const MAIN_COLOR = Theme.color('--gain');
 
     // Fetch API URL (with current query string for range selection)
     const apiUrl = '/dashboard/api/data/' + window.location.search;
@@ -504,21 +504,21 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (mainChartInstance) mainChartInstance.destroy();
                     const ctx2d = ctxTimeline.getContext('2d');
                     const gradient = ctx2d.createLinearGradient(0, 0, 0, 400);
-                    gradient.addColorStop(0, 'rgba(0, 255, 127, 0.2)');
-                    gradient.addColorStop(1, 'rgba(0, 255, 127, 0.0)');
+                    gradient.addColorStop(0, Theme.rgba('--gain-rgb', 0.2));
+                    gradient.addColorStop(1, Theme.rgba('--gain-rgb', 0));
 
                     let datasets = [];
                     if (mode === 'value') {
                         datasets = [
-                            { label: 'Portfolio', data: chartData.value.user, borderColor: MAIN_COLOR, backgroundColor: gradient, borderWidth: 2, fill: true, pointRadius: chartData.value.points, pointBackgroundColor: '#fff' },
-                            { label: 'Invested', data: chartData.value.inv, borderColor: '#666', borderWidth: 2, borderDash: [4, 4], fill: false, pointRadius: 0 }
+                            { label: 'Portfolio', data: chartData.value.user, borderColor: MAIN_COLOR, backgroundColor: gradient, borderWidth: 2, fill: true, pointRadius: chartData.value.points, pointBackgroundColor: Theme.color('--text') },
+                            { label: 'Invested', data: chartData.value.inv, borderColor: Theme.color('--chart-invested'), borderWidth: 2, borderDash: [4, 4], fill: false, pointRadius: 0 }
                         ];
                     } else {
                         datasets = [
                             { label: 'Portfolio %', data: chartData.percent.user, borderColor: MAIN_COLOR, backgroundColor: gradient, borderWidth: 2, fill: true, pointRadius: 0 },
                             { label: 'S&P 500 ETF (SPY)', data: chartData.percent.sp500, borderColor: '#42A5F5', borderWidth: 2, borderDash: [3, 3], fill: false, pointRadius: 0, tension: 0.1 },
                             { label: 'Global ETF (ACWI)', data: chartData.percent.acwi, borderColor: '#AB47BC', borderWidth: 2, borderDash: [3, 3], fill: false, pointRadius: 0, tension: 0.1 },
-                            { label: 'Inflation', data: chartData.percent.inf, borderColor: '#ef5350', borderWidth: 2, borderDash: [2, 2], fill: false, pointRadius: 0, tension: 0.1 }
+                            { label: 'Inflation', data: chartData.percent.inf, borderColor: Theme.color('--loss'), borderWidth: 2, borderDash: [2, 2], fill: false, pointRadius: 0, tension: 0.1 }
                         ];
                     }
 

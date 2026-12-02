@@ -92,7 +92,7 @@
 .topbar-avatar {
     font-size: 0.9rem;
     font-weight: 600;
-    color: #fff;
+    color: var(--text);
     cursor: pointer;
 }
 
@@ -104,7 +104,7 @@
 .tile-toggle-label--xs { font-size: 0.65rem; }
 
 /* --- Pasek udziału pozycji w tabeli aktywów --- */
-.share-bar { height: 3px; width: 25px; background-color: #333; }
+.share-bar { height: 3px; width: 25px; background-color: var(--surface-3); }
 
 /* --- Ikona SVG w przycisku (np. Google) --- */
 .u-svg-11 { width: 1.1rem; height: 1.1rem; }
@@ -125,8 +125,8 @@
     border-color: rgba(var(--bs-secondary-rgb), 1);
 }
 .custom-switch .form-check-input:checked {
-    background-color: #198754;
-    border-color: #198754;
+    background-color: var(--gain);
+    border-color: var(--gain);
 }
 .custom-switch .form-check-label {
     font-weight: 500;

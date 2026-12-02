@@ -26,18 +26,18 @@ body {
 /* --- BOOTSTRAP OVERRIDES --- */
 /* !important zostaje: wiele kart ma w szablonach bg-dark / bg-transparent / border-*,
    które same są !important. Do usunięcia razem z tymi klasami przy przejściu na Ledger Night. */
-.card { background-color: var(--card-bg) !important; border-color: rgba(255,255,255,0.05) !important; color: #e0e0e0; }
-.table { --bs-table-bg: transparent; --bs-table-color: #e0e0e0; --bs-table-hover-bg: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.1); font-size: 0.9rem; }
+.card { background-color: var(--card-bg) !important; border-color: var(--line) !important; color: var(--text); }
+.table { --bs-table-bg: transparent; --bs-table-color: var(--text); --bs-table-hover-bg: rgba(255,255,255,0.03); --bs-table-border-color: var(--line); border-color: var(--line); font-size: 0.9rem; }
 
 /* Custom Premium Tooltips */
 .tooltip {
-    --bs-tooltip-bg: rgba(20, 20, 20, 0.98);
-    --bs-tooltip-color: #e0e0e0;
+    --bs-tooltip-bg: var(--surface-2);
+    --bs-tooltip-color: var(--text);
     --bs-tooltip-opacity: 1;
 }
 .tooltip-inner {
     background-color: var(--bs-tooltip-bg);
-    border: 1px solid rgba(0, 255, 127, 0.3);
+    border: 1px solid var(--gain-line);
     border-radius: 8px;
     padding: 10px 14px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
@@ -55,7 +55,7 @@ body {
 .card.card-hoverable:hover {
     transform: translateY(-5px) scale(1.03);
     /* !important: kafelki mają też .shadow-sm (Bootstrap, !important) */
-    box-shadow: 0 12px 24px rgba(0, 255, 127, 0.15) !important;
+    box-shadow: 0 12px 24px rgba(var(--gain-rgb), 0.12) !important;
     z-index: 10;
 }
 
@@ -73,9 +73,9 @@ body {
 /* Tabela - Nagłówki i Komórki */
 /* !important: nagłówki tabel mają w szablonach .text-muted (Bootstrap, !important) */
 .table thead th {
-    background-color: #1a1a1a !important; color: #adb5bd !important;
+    background-color: var(--surface-2) !important; color: var(--muted) !important;
     text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px;
-    padding: 14px 10px; border-bottom: 2px solid rgba(255,255,255,0.1); vertical-align: middle;
+    padding: 14px 10px; border-bottom: 1px solid var(--line-strong); vertical-align: middle;
     white-space: nowrap;
 }
 .table tbody td {
@@ -130,13 +130,13 @@ th.sortable.desc .sort-icon .fa-caret-down {
     opacity: 1;
 }
 
-h1, h2, h3, h4, h5, h6 { color: #fff; }
+h1, h2, h3, h4, h5, h6 { color: var(--text); }
 
 /* Formularze. !important: pola mają w szablonach bg-dark / text-white / border-secondary */
-.form-control, .form-select { background-color: #2c2c2c !important; border-color: #444 !important; color: #fff !important; }
+.form-control, .form-select { background-color: var(--surface-3) !important; border-color: var(--line-strong) !important; color: var(--text) !important; }
 .form-control:focus, .form-select:focus {
-    background-color: #333 !important; border-color: var(--accent-green) !important;
-    box-shadow: 0 0 0 0.25rem rgba(0, 255, 127, 0.25) !important;
+    background-color: var(--surface-3) !important; border-color: var(--accent-green) !important;
+    box-shadow: 0 0 0 0.25rem rgba(var(--gain-rgb), 0.2) !important;
 }
 
 /* --- UTILS --- */
@@ -157,8 +157,8 @@ h1, h2, h3, h4, h5, h6 { color: #fff; }
     padding: 0 15px; margin-bottom: 4px;
     transition: all 0.2s; white-space: nowrap;
 }
-.nav-link:hover { background-color: rgba(255,255,255,0.05); color: #fff; }
-.nav-link.active { background-color: rgba(0, 255, 127, 0.1); color: var(--accent-green); font-weight: bold; }
+.nav-link:hover { background-color: rgba(255,255,255,0.05); color: var(--text); }
+.nav-link.active { background-color: var(--gain-soft); color: var(--accent-green); font-weight: 600; }
 .nav-link i {
     width: 30px; text-align: center; margin-right: 15px;
     font-size: 1.2rem; flex-shrink: 0; transition: margin 0.3s;
@@ -180,7 +180,7 @@ h1, h2, h3, h4, h5, h6 { color: #fff; }
         position: fixed; top: 0; left: 0; bottom: 0;
         width: var(--sidebar-collapsed);
         background-color: var(--card-bg);
-        border-right: 1px solid rgba(255,255,255,0.05);
+        border-right: 1px solid var(--line);
         padding: 10px; /* Mniejszy padding góra/dół */
         display: flex; flex-direction: column; z-index: 1000;
         transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -213,7 +213,7 @@ h1, h2, h3, h4, h5, h6 { color: #fff; }
     /* User Profile (Dół) */
     .user-profile-wrapper {
         margin-top: auto; padding-top: 15px;
-        border-top: 1px solid rgba(255,255,255,0.05);
+        border-top: 1px solid var(--line);
         width: 100%; flex-shrink: 0;
         height: var(--profile-height); /* Sztywne miejsce na dole */
         display: flex; align-items: center;
@@ -268,7 +268,7 @@ h1, h2, h3, h4, h5, h6 { color: #fff; }
         position: fixed; bottom: 0; left: 0; right: 0;
         height: var(--bottom-nav-height);
         background-color: var(--card-bg);
-        border-top: 1px solid rgba(255,255,255,0.05);
+        border-top: 1px solid var(--line);
         display: flex; justify-content: space-around; align-items: center;
         z-index: 1000; box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
     }
@@ -298,13 +298,13 @@ h1, h2, h3, h4, h5, h6 { color: #fff; }
     }
 
     .bottom-link:hover {
-        color: #fff;
+        color: var(--text);
         background-color: rgba(255,255,255,0.05);
     }
     /* --- MOBILE ASSET CARDS (< 768px) --- */
     .asset-card {
         background-color: var(--card-bg);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--line);
         transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
         cursor: pointer;
     }
@@ -316,28 +316,28 @@ h1, h2, h3, h4, h5, h6 { color: #fff; }
 
     /* !important: lewa ramka ma przetrwać .asset-card:hover (zmienia border-color) */
     .border-success-subtle-left {
-        border-left: 3.5px solid #198754 !important;
+        border-left: 3.5px solid var(--gain) !important;
     }
 
     .border-danger-subtle-left {
-        border-left: 3.5px solid #dc3545 !important;
+        border-left: 3.5px solid var(--loss) !important;
     }
 
     /* !important: nadpisuje utility Bootstrapa o tej samej nazwie */
     .bg-success-subtle {
-        background-color: rgba(25, 135, 84, 0.18) !important;
+        background-color: var(--gain-soft) !important;
     }
 
     .bg-danger-subtle {
-        background-color: rgba(220, 53, 69, 0.18) !important;
+        background-color: var(--loss-soft) !important;
     }
 }
 
 /* Inne */
 /* Skeleton Loader z Shimmer */
 .skeleton {
-    background: #2a2a2a;
-    background-image: linear-gradient(90deg, #2a2a2a 0px, #3a3a3a 40px, #2a2a2a 80px);
+    background: var(--surface-2);
+    background-image: linear-gradient(90deg, var(--surface-2) 0px, var(--surface-3) 40px, var(--surface-2) 80px);
     background-size: 200px 100%;
     animation: shimmer 1.5s infinite linear;
     border-radius: var(--radius);
@@ -351,7 +351,7 @@ h1, h2, h3, h4, h5, h6 { color: #fff; }
 /* Fix Green Filters (!important: przyciski mają .text-muted / .btn-dark) */
 .btn-outline-secondary.active, .btn-check:checked + .btn-outline-secondary {
     background-color: var(--accent-green) !important;
-    color: #121212 !important; border-color: var(--accent-green) !important; font-weight: 700;
+    color: var(--on-gain) !important; border-color: var(--accent-green) !important; font-weight: 700;
 }
-.nav-pills .nav-link.active { background-color: var(--accent-green) !important; color: #121212 !important; font-weight: bold; }
+.nav-pills .nav-link.active { background-color: var(--accent-green) !important; color: var(--on-gain) !important; font-weight: bold; }
 

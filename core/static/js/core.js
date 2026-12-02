@@ -71,9 +71,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // 3 moving lines mimicking stock charts (Green, White, Red)
         const lines = [
-            { yBase: 0.65, amp: 120, freq: 0.0015, speed: 0.006, color: 'rgba(0, 255, 127, 0.12)', offset: 0 },
+            { yBase: 0.65, amp: 120, freq: 0.0015, speed: 0.006, color: Theme.rgba('--gain-rgb', 0.12), offset: 0 },
             { yBase: 0.50, amp:  90, freq: 0.0025, speed: 0.008, color: 'rgba(255, 255, 255, 0.05)', offset: 50 },
-            { yBase: 0.75, amp: 160, freq: 0.0010, speed: 0.004, color: 'rgba(239, 83, 80, 0.08)', offset: 120 }
+            { yBase: 0.75, amp: 160, freq: 0.0010, speed: 0.004, color: Theme.rgba('--loss-rgb', 0.08), offset: 120 }
         ];
 
         let time = 0;

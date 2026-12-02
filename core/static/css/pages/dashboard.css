@@ -34,28 +34,28 @@
 
 .btn-group .btn.active {
     background-color: var(--accent-green);
-    color: #121212 !important;
+    color: var(--on-gain) !important;
     border-color: var(--accent-green);
     font-weight: bold;
 }
 
 #txFilters .nav-link {
-    color: #aaa;
+    color: var(--muted);
     transition: all 0.2s;
 }
 
 #txFilters .nav-link.active {
     background-color: var(--accent-green);
-    color: #121212 !important;
+    color: var(--on-gain) !important;
 }
 
 #txFilters .nav-link:hover:not(.active) {
-    color: #fff;
-    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 .text-accent {
-    color: #00ff7f !important;
+    color: var(--accent-green) !important;
 }
 
 /* -- Ticker Carousel -- */
@@ -79,7 +79,7 @@
 .ticker-item {
     display: inline-block;
     padding: 0 1rem;
-    color: #ccc;
+    color: var(--text-2);
     font-size: 0.75rem;
 }
 
@@ -105,9 +105,9 @@
 /* Przycisk admina "Force Update": stała, przygaszona ramka we wszystkich stanach */
 .btn-force-refresh {
     --bs-btn-font-size: 0.75rem;
-    --bs-btn-border-color: rgba(13, 202, 240, 0.25);
-    --bs-btn-hover-border-color: rgba(13, 202, 240, 0.25);
-    --bs-btn-active-border-color: rgba(13, 202, 240, 0.25);
+    --bs-btn-border-color: rgba(var(--info-rgb), 0.25);
+    --bs-btn-hover-border-color: rgba(var(--info-rgb), 0.25);
+    --bs-btn-active-border-color: rgba(var(--info-rgb), 0.25);
 }
 
 .chart-title-overlay { pointer-events: none; z-index: 0; }
