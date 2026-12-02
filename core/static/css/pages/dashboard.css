@@ -39,9 +39,15 @@
     font-weight: bold;
 }
 
+/* Filtry transakcji: wysokość i układ wcześniej dawała globalna reguła .nav-link
+   ze starego sidebara (usunięta w kroku 3). */
 #txFilters .nav-link {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    white-space: nowrap;
     color: var(--muted);
-    transition: all 0.2s;
+    transition: background-color var(--dur-fast), color var(--dur-fast);
 }
 
 #txFilters .nav-link.active {
@@ -56,43 +62,6 @@
 
 .text-accent {
     color: var(--accent-green) !important;
-}
-
-/* -- Ticker Carousel -- */
-.ticker-wrap {
-    width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
-}
-
-.ticker {
-    display: inline-block;
-    animation: ticker 30s linear infinite;
-}
-
-.ticker:hover {
-    animation-play-state: paused;
-}
-
-.ticker-item {
-    display: inline-block;
-    padding: 0 1rem;
-    color: var(--text-2);
-    font-size: 0.75rem;
-}
-
-@keyframes ticker {
-    0% {
-        transform: translateX(0);
-    }
-
-    100% {
-        transform: translateX(-50%);
-    }
-
-    /* Przesuwamy o 50% bo duplikujemy zawartość */
 }
 
 /* --- Dawne inline style z dashboard.html --- */
