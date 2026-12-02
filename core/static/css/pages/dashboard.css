@@ -1,0 +1,121 @@
+/* Dashboard (przeniesione z dashboard.html). */
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-in-out forwards;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.ls-1 {
+    letter-spacing: 1px;
+}
+
+.chart-container-wide {
+    position: relative;
+    height: 500px;
+    width: 100%;
+}
+
+.chart-container {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .chart-container-wide {
+        height: 350px;
+    }
+
+    .chart-container {
+        height: 300px;
+    }
+}
+
+.btn-group .btn.active {
+    background-color: var(--accent-green);
+    color: #121212 !important;
+    border-color: var(--accent-green);
+    font-weight: bold;
+}
+
+#txFilters .nav-link {
+    color: #aaa;
+    transition: all 0.2s;
+}
+
+#txFilters .nav-link.active {
+    background-color: var(--accent-green);
+    color: #121212 !important;
+}
+
+#txFilters .nav-link:hover:not(.active) {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.text-accent {
+    color: #00ff7f !important;
+}
+
+/* -- Ticker Carousel -- */
+.ticker-wrap {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
+}
+
+.ticker {
+    display: inline-block;
+    animation: ticker 30s linear infinite;
+}
+
+.ticker:hover {
+    animation-play-state: paused;
+}
+
+.ticker-item {
+    display: inline-block;
+    padding: 0 1rem;
+    color: #ccc;
+    font-size: 0.75rem;
+}
+
+@keyframes ticker {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+
+    /* Przesuwamy o 50% bo duplikujemy zawartość */
+}
+
+/* --- Dawne inline style z dashboard.html --- */
+.welcome-screen { min-height: 60vh; }
+.welcome-lead { max-width: 500px; margin: 0 auto; }
+
+/* Po ID, nie klasą: charts_dashboard.js nadpisuje className spinnera. */
+#market-date-spinner { --bs-spinner-width: 0.9rem; --bs-spinner-height: 0.9rem; }
+
+/* Przycisk admina "Force Update": stała, przygaszona ramka we wszystkich stanach */
+.btn-force-refresh {
+    --bs-btn-font-size: 0.75rem;
+    --bs-btn-border-color: rgba(13, 202, 240, 0.25);
+    --bs-btn-hover-border-color: rgba(13, 202, 240, 0.25);
+    --bs-btn-active-border-color: rgba(13, 202, 240, 0.25);
+}
+
+.chart-title-overlay { pointer-events: none; z-index: 0; }
+.chart-toggle { z-index: 1; }
+
+.perf-skeleton { min-height: 250px; }
+.winrate-holder { height: 180px; }
+.winrate-center { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+.tx-table-scroll { max-height: 480px; overflow-y: auto; }
+.tx-thead { z-index: 5; }

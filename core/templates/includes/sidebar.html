@@ -6,7 +6,7 @@
             class="flex-shrink-0 shadow-lg rounded-circle me-3">
         <div class="brand-text">
             <div class="fw-bold ls-1 fs-5">IKE Tracker</div>
-            <div class="small text-muted" style="font-size: 0.65rem;">PRO DASHBOARD</div>
+            <div class="small text-muted u-fs-065">PRO DASHBOARD</div>
         </div>
     </a>
 
@@ -16,10 +16,10 @@
         <div class="dropdown w-100">
             <button class="btn btn-outline-secondary portfolio-btn dropdown-toggle text-white w-100 border-0"
                 type="button" data-bs-toggle="dropdown">
-                <i class="fas fa-wallet text-warning flex-shrink-0 me-3" style="font-size: 1.6rem;"></i>
+                <i class="fas fa-wallet text-warning flex-shrink-0 me-3 u-fs-16"></i>
                 <div class="portfolio-text-wrapper text-start overflow-hidden">
-                    <div class="small text-muted" style="font-size: 0.65rem; line-height: 1;">PORTFOLIO</div>
-                    <div class="fw-bold text-truncate" style="font-size: 0.85rem;">{{ active_portfolio.name }}</div>
+                    <div class="small text-muted u-fs-065 lh-1">PORTFOLIO</div>
+                    <div class="fw-bold text-truncate u-fs-085">{{ active_portfolio.name }}</div>
                 </div>
             </button>
             <ul class="dropdown-menu dropdown-menu-dark w-100 shadow-lg">
@@ -30,7 +30,7 @@
                         {% csrf_token %}
                         <button type="submit" class="dropdown-item d-flex justify-content-between align-items-center {% if p.id == active_portfolio.id %}active{% endif %}">
                         <span class="text-truncate me-2">{{ p.name }}</span>
-                        <span class="badge bg-secondary bg-opacity-25 text-secondary" style="font-size: 0.6rem;">{{ p.portfolio_type }}</span>
+                        <span class="badge bg-secondary bg-opacity-25 text-secondary u-fs-06">{{ p.portfolio_type }}</span>
                         </button>
                     </form>
                 </li>
@@ -40,7 +40,7 @@
                         {% csrf_token %}
                         <button type="submit" class="dropdown-item d-flex justify-content-between align-items-center {% if active_portfolio.portfolio_type == 'CONSOLIDATED' %}active{% endif %}">
                         <span class="text-truncate me-2">All portfolios</span>
-                        <span class="badge bg-info bg-opacity-25 text-info" style="font-size: 0.6rem;">ALL</span>
+                        <span class="badge bg-info bg-opacity-25 text-info u-fs-06">ALL</span>
                         </button>
                     </form>
                 </li>
@@ -54,7 +54,7 @@
         </div>
     </div>
 
-    <div class="flex-grow-1 w-100 overflow-auto" style="scrollbar-width: none;"> <a href="{% url 'dashboard' %}"
+    <div class="flex-grow-1 w-100 overflow-auto no-scrollbar"> <a href="{% url 'dashboard' %}"
             class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i
                 class="fas fa-home"></i> <span class="link-text">Dashboard</span></a>
         <a href="{% url 'assets_list' %}"
@@ -75,7 +75,7 @@
 
         {% if user.is_staff %}
         <div class="my-3 border-top border-secondary border-opacity-25 w-75 mx-auto"></div>
-        <div class="px-3 pb-2 small text-muted text-uppercase fw-bold" style="font-size: 0.65rem;">ADMIN AREA</div>
+        <div class="px-3 pb-2 small text-muted text-uppercase fw-bold u-fs-065">ADMIN AREA</div>
         <a href="{% url 'manage_assets' %}" class="nav-link text-info {% if request.resolver_match.url_name == 'manage_assets' %}active{% endif %}">
             <i class="fas fa-database"></i> <span class="link-text">Manage Assets</span>
         </a>
@@ -85,8 +85,7 @@
     <div class="user-profile-wrapper mt-auto">
         <div class="dropdown w-100">
             <a href="#" class="user-profile dropdown-toggle px-2" data-bs-toggle="dropdown">
-                <div class="rounded-circle bg-dark border border-secondary d-flex align-items-center justify-content-center flex-shrink-0 me-3"
-                    style="width: 38px; height: 38px;">
+                <div class="rounded-circle bg-dark border border-secondary d-flex align-items-center justify-content-center flex-shrink-0 me-3 avatar-38">
                     {{ user.username|slice:":1"|upper }}
                 </div>
                 <div class="user-info">
