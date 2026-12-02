@@ -49,6 +49,14 @@
     --chart-sp500: #7FB2FF;                /* porównania w trybie % */
     --chart-acwi: #B79CFF;
     --chart-inflation: #A9BBB2;
+    /* kategorie (alokacja): 4 odcienie bez zieleni zysku, czerwieni straty i bursztynu dywidend.
+       Sprawdzone walidatorem palety (skill dataviz) na --surface: wszystkie progi poza ostrzeżeniem
+       CVD 7.1 (dopuszczalne przy 2 px odstępie między wycinkami i legendzie). Więcej pozycji -> „Other”. */
+    --cat-1: #3D7FE6;
+    --cat-2: #00A8A8;
+    --cat-3: #9887EF;
+    --cat-4: #E24DBB;
+    --cat-other: #5B6F66;
 
     /* --- mapa cieplna: 5 stopni --- */
     --heat-up-2: #1F7A4F;

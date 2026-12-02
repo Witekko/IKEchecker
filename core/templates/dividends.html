@@ -1,83 +1,65 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block extra_css %}<link href="{% static 'css/pages/dividends.css' %}" rel="stylesheet">{% endblock %}
+
 
 {% block content %}
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    {% with cur=active_portfolio.currency %}
+    <header class="page-header">
         <div>
-            <h2 class="fw-bold mb-1 text-white">Dividend Center</h2>
-            <p class="text-muted mb-0">Your passive income source. Values in {{ active_portfolio.currency }}.</p>
+            <h1 class="page-header__title">Dividends</h1>
+            <div class="page-header__meta">Payouts from your holdings. Values in {{ cur }}.</div>
         </div>
-        <div>
-            <span class="badge bg-dark border px-3 py-2 rounded-pill badge-passive">
-                <i class="fas fa-coins me-2"></i>Passive Income
-            </span>
+    </header>
+
+    <div class="stat-tiles">
+        <div class="stat-tile">
+            <div class="stat-tile__label">Net dividends</div>
+            <div class="stat-tile__value num text-dividend">{{ total_net|default:"0.00" }} <span class="money-cur">{{ cur }}</span></div>
+            <div class="stat-tile__sub">After withholding tax</div>
+        </div>
+        <div class="stat-tile">
+            <div class="stat-tile__label">Gross total</div>
+            <div class="stat-tile__value num">{{ total_gross|default:"0.00" }} <span class="money-cur">{{ cur }}</span></div>
+            <div class="stat-tile__sub">Before tax</div>
+        </div>
+        <div class="stat-tile">
+            <div class="stat-tile__label">Tax withheld</div>
+            <div class="stat-tile__value num">{{ total_tax|default:"0.00" }} <span class="money-cur">{{ cur }}</span></div>
+            <div class="stat-tile__sub">Withholding tax</div>
+        </div>
+        <div class="stat-tile">
+            <div class="stat-tile__label">Top payer</div>
+            {% if top_payer %}
+                <div class="stat-tile__value">{{ top_payer.symbol }}</div>
+                <div class="stat-tile__sub num text-dividend">{{ top_payer.amount }} {{ cur }}</div>
+            {% else %}
+                <div class="stat-tile__value text-muted">–</div>
+                <div class="stat-tile__sub">No payouts yet</div>
+            {% endif %}
         </div>
     </div>
 
-    <div class="row g-3 mb-5">
-        <div class="col-md-3">
-            <div class="card h-100 shadow-sm border-secondary border-opacity-25 bg-dark">
-                <div class="card-body py-3">
-                    <div class="text-muted small fw-bold text-uppercase mb-1">Net Dividends</div>
-                    <h3 class="mb-0 fw-bold text-warning">{{ total_net }} <small class="fs-6 text-muted">{{ active_portfolio.currency }}</small></h3>
-                    <small class="text-muted">After tax</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card h-100 shadow-sm border-secondary border-opacity-25 bg-dark">
-                <div class="card-body py-3">
-                    <div class="text-muted small fw-bold text-uppercase mb-1">Gross Total</div>
-                    <h3 class="mb-0 fw-bold text-white">{{ total_gross }}</h3>
-                    <small class="text-muted">Before tax</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card h-100 shadow-sm border-secondary border-opacity-25 bg-dark">
-                <div class="card-body py-3">
-                    <div class="text-muted small fw-bold text-uppercase mb-1">Tax Paid</div>
-                    <h3 class="mb-0 fw-bold text-danger">{{ total_tax }}</h3>
-                    <small class="text-muted">Withholding tax</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card h-100 shadow-sm border-secondary border-opacity-25 bg-dark">
-                <div class="card-body py-3">
-                    <div class="text-muted small fw-bold text-uppercase mb-1">Top Payer</div>
-                    {% if top_payer %}
-                        <h3 class="mb-0 fw-bold text-warning">{{ top_payer.symbol }}</h3>
-                        <small class="text-muted">{{ top_payer.amount }} {{ active_portfolio.currency }}</small>
-                    {% else %}
-                        <h3 class="mb-0 fw-bold text-muted">-</h3>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-
+    {% if years_labels %}
     <div class="row g-4 mb-5">
         <div class="col-lg-6">
-            <div class="card h-100 border-secondary border-opacity-25 shadow-sm">
-                <div class="card-header bg-transparent border-0 pt-3">
-                    <h6 class="text-uppercase text-muted fw-bold mb-0 ls-1">Annual Growth</h6>
+            <section class="card h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h2 class="section-title">By year</h2>
                 </div>
                 <div class="card-body">
                     <div class="chart-container">
-                        <canvas id="yearlyChart"></canvas>
+                        <canvas id="yearlyChart" role="img" aria-label="Net dividends per year"></canvas>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
         <div class="col-lg-6">
-            <div class="card h-100 border-secondary border-opacity-25 shadow-sm">
-                <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between">
-                    <h6 class="text-uppercase text-muted fw-bold mb-0 ls-1">Seasonality</h6>
-                    <select id="yearSelector" class="form-select form-select-sm bg-dark text-white border-secondary w-100px">
+            <section class="card h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                    <h2 class="section-title">By month</h2>
+                    <select id="yearSelector" class="form-select form-select-sm w-100px" aria-label="Year">
                         {% for y in years_labels %}
                             <option value="{{ y }}" {% if forloop.last %}selected{% endif %}>{{ y }}</option>
                         {% endfor %}
@@ -85,24 +67,32 @@
                 </div>
                 <div class="card-body">
                     <div class="chart-container">
-                        <canvas id="monthlyChart"></canvas>
+                        <canvas id="monthlyChart" role="img" aria-label="Net dividends per month in the selected year"></canvas>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
+    {% else %}
+    <div class="empty-state mb-5">
+        <h2 class="section-title">No dividends yet</h2>
+        <p class="mb-0">Payouts and withholding tax appear here after you import an XTB report that contains them.</p>
+    </div>
+    {% endif %}
+    {% endwith %}
 
-    <div class="card border-secondary border-opacity-25 mb-5">
-        <div class="card-header bg-transparent border-0 pt-3">
-            <h5 class="fw-bold text-white mb-0">Payer Breakdown</h5>
+    {% if payers_list %}
+    <section class="card mb-5">
+        <div class="card-header bg-transparent border-0 pt-4 px-4">
+            <h2 class="section-title">By company</h2>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0" id="divTable">
-                    <thead class="bg-dark text-uppercase small">
+                    <thead>
                         <tr>
-                            <th class="ps-4 py-3 sortable" onclick="sortTable(0, 'divTable')">Asset</th>
-                            <th class="text-end sortable" onclick="sortTable(1, 'divTable')">Total Received ({{ active_portfolio.currency }})</th>
+                            <th class="ps-4 sortable" onclick="sortTable(0, 'divTable')">Asset</th>
+                            <th class="text-end pe-4 sortable" onclick="sortTable(1, 'divTable')">Total received ({{ active_portfolio.currency }})</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -118,7 +108,8 @@
                 </table>
             </div>
         </div>
-    </div>
+    </section>
+    {% endif %}
 
     {# --- DATA ISLANDS --- #}
     {{ years_labels|json_script:"d-years-lbl" }}

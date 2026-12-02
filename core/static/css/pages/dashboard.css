@@ -22,38 +22,6 @@
     }
 }
 
-.btn-group .btn.active {
-    background-color: var(--accent-green);
-    color: var(--on-gain) !important;
-    border-color: var(--accent-green);
-    font-weight: bold;
-}
-
-/* Filtry transakcji: wysokość i układ wcześniej dawała globalna reguła .nav-link
-   ze starego sidebara (usunięta w kroku 3). */
-#txFilters .nav-link {
-    display: flex;
-    align-items: center;
-    height: 36px;
-    white-space: nowrap;
-    color: var(--muted);
-    transition: background-color var(--dur-fast), color var(--dur-fast);
-}
-
-#txFilters .nav-link.active {
-    background-color: var(--accent-green);
-    color: var(--on-gain) !important;
-}
-
-#txFilters .nav-link:hover:not(.active) {
-    color: var(--text);
-    background-color: rgba(255, 255, 255, 0.06);
-}
-
-.text-accent {
-    color: var(--accent-green) !important;
-}
-
 /* --- Dawne inline style z dashboard.html --- */
 .welcome-screen { min-height: 60vh; }
 .welcome-lead { max-width: 500px; margin: 0 auto; }
@@ -72,6 +40,28 @@
 .perf-skeleton { min-height: 250px; }
 .winrate-holder { height: 180px; }
 .winrate-center { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.winrate-value { font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--text); }
+
+/* --- Alokacja: pierścień + legenda HTML (nazwa, udział) --- */
+.alloc-layout { display: flex; align-items: center; gap: 24px; min-height: 300px; }
+.alloc-layout__chart { position: relative; flex: 0 0 220px; height: 220px; }
+.alloc-legend { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.alloc-legend__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+}
+.alloc-legend__item:last-child { border-bottom: 0; }
+.alloc-legend__swatch { flex-shrink: 0; width: 10px; height: 10px; border-radius: 3px; }
+.alloc-legend__name { flex: 1; min-width: 0; overflow: hidden; color: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
+.alloc-legend__pct { color: var(--text); font-size: 12px; }
+@media (max-width: 575.98px) {
+    .alloc-layout { flex-direction: column; align-items: stretch; }
+    .alloc-layout__chart { flex-basis: auto; width: 200px; height: 200px; margin: 0 auto; }
+}
 
 .tx-table-scroll { max-height: 480px; overflow-y: auto; }
 .tx-thead { z-index: 5; }
