@@ -24,34 +24,37 @@ body {
 }
 
 /* --- BOOTSTRAP OVERRIDES --- */
+/* !important zostaje: wiele kart ma w szablonach bg-dark / bg-transparent / border-*,
+   które same są !important. Do usunięcia razem z tymi klasami przy przejściu na Ledger Night. */
 .card { background-color: var(--card-bg) !important; border-color: rgba(255,255,255,0.05) !important; color: #e0e0e0; }
 .table { --bs-table-bg: transparent; --bs-table-color: #e0e0e0; --bs-table-hover-bg: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.1); font-size: 0.9rem; }
 
 /* Custom Premium Tooltips */
 .tooltip {
-    --bs-tooltip-bg: rgba(20, 20, 20, 0.98) !important;
-    --bs-tooltip-color: #e0e0e0 !important;
-    --bs-tooltip-opacity: 1 !important;
+    --bs-tooltip-bg: rgba(20, 20, 20, 0.98);
+    --bs-tooltip-color: #e0e0e0;
+    --bs-tooltip-opacity: 1;
 }
 .tooltip-inner {
-    background-color: var(--bs-tooltip-bg) !important;
-    border: 1px solid rgba(0, 255, 127, 0.3) !important;
-    border-radius: 8px !important;
-    padding: 10px 14px !important;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8) !important;
-    font-size: 0.85rem !important;
-    color: var(--bs-tooltip-color) !important;
-    max-width: 250px !important;
+    background-color: var(--bs-tooltip-bg);
+    border: 1px solid rgba(0, 255, 127, 0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
+    font-size: 0.85rem;
+    color: var(--bs-tooltip-color);
+    max-width: 250px;
 }
-.tooltip .tooltip-arrow::before { display: none !important; /* Hide defaults to avoid bright arrows */ }
+.tooltip .tooltip-arrow::before { display: none; /* Hide defaults to avoid bright arrows */ }
 
 /* Interactive Cards */
 .card.card-hoverable {
-    transition: all 0.25s ease-out !important;
+    transition: all 0.25s ease-out;
     will-change: transform, box-shadow;
 }
 .card.card-hoverable:hover {
-    transform: translateY(-5px) scale(1.03) !important;
+    transform: translateY(-5px) scale(1.03);
+    /* !important: kafelki mają też .shadow-sm (Bootstrap, !important) */
     box-shadow: 0 12px 24px rgba(0, 255, 127, 0.15) !important;
     z-index: 10;
 }
@@ -68,6 +71,7 @@ body {
 }
 
 /* Tabela - Nagłówki i Komórki */
+/* !important: nagłówki tabel mają w szablonach .text-muted (Bootstrap, !important) */
 .table thead th {
     background-color: #1a1a1a !important; color: #adb5bd !important;
     text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px;
@@ -85,6 +89,7 @@ body {
     white-space: nowrap;
 }
 
+/* !important: celowo nadpisuje utility .ps-4 / .pe-4 w tabelach */
 .table thead th.ps-4, .table tbody td.ps-4, .table tfoot td.ps-4 {
     padding-left: 1.25rem !important;
 }
@@ -125,9 +130,9 @@ th.sortable.desc .sort-icon .fa-caret-down {
     opacity: 1;
 }
 
-h1, h2, h3, h4, h5, h6 { color: #fff !important; }
+h1, h2, h3, h4, h5, h6 { color: #fff; }
 
-/* Formularze */
+/* Formularze. !important: pola mają w szablonach bg-dark / text-white / border-secondary */
 .form-control, .form-select { background-color: #2c2c2c !important; border-color: #444 !important; color: #fff !important; }
 .form-control:focus, .form-select:focus {
     background-color: #333 !important; border-color: var(--accent-green) !important;
@@ -180,7 +185,7 @@ h1, h2, h3, h4, h5, h6 { color: #fff !important; }
         display: flex; flex-direction: column; z-index: 1000;
         transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         overflow: hidden; box-shadow: 5px 0 15px rgba(0,0,0,0.3);
-        white-space: nowrap !important;
+        white-space: nowrap;
     }
     .sidebar-desktop:hover { width: var(--sidebar-width); align-items: flex-start; }
 
@@ -238,7 +243,7 @@ h1, h2, h3, h4, h5, h6 { color: #fff !important; }
     .sidebar-desktop:not(:hover) .portfolio-btn { justify-content: center; padding: 0; }
     .sidebar-desktop:not(:hover) .user-profile { justify-content: center; padding: 0; }
 
-    /* 3. Reset marginesów ikon przy zwinięciu */
+    /* 3. Reset marginesów ikon przy zwinięciu (!important: ikony mają .me-3) */
     .sidebar-desktop:not(:hover) .nav-link i,
     .sidebar-desktop:not(:hover) .portfolio-btn i,
     .sidebar-desktop:not(:hover) .brand-logo img,
@@ -247,11 +252,12 @@ h1, h2, h3, h4, h5, h6 { color: #fff !important; }
     }
 
     /* Ukrywanie strzałek dropdown */
-    .sidebar-desktop:not(:hover) .dropdown-toggle::after { display: none !important; }
+    .sidebar-desktop:not(:hover) .dropdown-toggle::after { display: none; }
 }
 
 /* --- MOBILE --- */
 @media (max-width: 767px) {
+    /* !important: inaczej body { padding: 0 } ze strony startowej zmieniłoby jej dół na mobile */
     body { padding-bottom: calc(var(--bottom-nav-height) + 20px) !important; }
     .chart-container-wide { height: 300px; }
     .chart-container { height: 250px; }
@@ -308,6 +314,7 @@ h1, h2, h3, h4, h5, h6 { color: #fff !important; }
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     }
 
+    /* !important: lewa ramka ma przetrwać .asset-card:hover (zmienia border-color) */
     .border-success-subtle-left {
         border-left: 3.5px solid #198754 !important;
     }
@@ -316,6 +323,7 @@ h1, h2, h3, h4, h5, h6 { color: #fff !important; }
         border-left: 3.5px solid #dc3545 !important;
     }
 
+    /* !important: nadpisuje utility Bootstrapa o tej samej nazwie */
     .bg-success-subtle {
         background-color: rgba(25, 135, 84, 0.18) !important;
     }
@@ -340,7 +348,7 @@ h1, h2, h3, h4, h5, h6 { color: #fff !important; }
     display: none; /* Ukryty szkielet inicjalnie */
 }
 
-/* Fix Green Filters */
+/* Fix Green Filters (!important: przyciski mają .text-muted / .btn-dark) */
 .btn-outline-secondary.active, .btn-check:checked + .btn-outline-secondary {
     background-color: var(--accent-green) !important;
     color: #121212 !important; border-color: var(--accent-green) !important; font-weight: 700;
