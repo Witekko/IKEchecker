@@ -69,48 +69,49 @@
 
 <div class="row mb-5 g-4">
     <div class="col-md-6">
-        <div class="card h-100 border-secondary border-opacity-25">
-            <div
-                class="card-header border-0 pt-4 px-4 d-flex justify-content-between align-items-center bg-transparent">
-                <span class="text-muted text-uppercase fw-bold ls-1 small">Allocation</span>
-                <div class="btn-group btn-group-sm" role="group" id="alloc-btn-group">
-                    <button type="button" class="btn btn-outline-secondary active" data-mode="asset">Asset</button>
-                    <button type="button" class="btn btn-outline-secondary" data-mode="sector">Sector</button>
-                    <button type="button" class="btn btn-outline-secondary" data-mode="type">Type</button>
+        <section class="card h-100">
+            <div class="card-header border-0 pt-4 px-4 d-flex justify-content-between align-items-center gap-2 bg-transparent">
+                <h2 class="section-title">Allocation</h2>
+                <div class="segmented segmented--sm" role="group" aria-label="Group allocation by" id="alloc-btn-group">
+                    <button type="button" class="segmented__item is-active" aria-pressed="true" data-mode="asset">Asset</button>
+                    <button type="button" class="segmented__item" aria-pressed="false" data-mode="sector">Sector</button>
+                    <button type="button" class="segmented__item" aria-pressed="false" data-mode="type">Type</button>
                 </div>
             </div>
             <div class="card-body position-relative">
                 <div class="skeleton-loader chart-container">
                     <div class="skeleton rounded w-100 h-100"></div>
                 </div>
-                <div class="chart-wrapper d-none chart-container">
-                    <canvas id="allocationChart"></canvas>
+                <div class="chart-wrapper d-none alloc-layout">
+                    <div class="alloc-layout__chart"><canvas id="allocationChart" role="img" aria-label="Portfolio allocation"></canvas></div>
+                    <ul class="alloc-legend" id="alloc-legend" aria-label="Allocation"></ul>
                 </div>
             </div>
-        </div>
+        </section>
     </div>
     <div class="col-md-6">
-        <div class="card h-100 border-secondary border-opacity-25">
-            <div class="card-header border-0 pt-4 px-4 bg-transparent"><span
-                    class="text-muted text-uppercase fw-bold ls-1 small">Profit by Asset</span></div>
+        <section class="card h-100">
+            <div class="card-header border-0 pt-4 px-4 bg-transparent">
+                <h2 class="section-title">Profit by asset</h2>
+            </div>
             <div class="card-body position-relative">
                 <div class="skeleton-loader chart-container">
                     <div class="skeleton rounded w-100 h-100"></div>
                 </div>
                 <div class="chart-wrapper d-none chart-container">
-                    <canvas id="profitChart"></canvas>
+                    <canvas id="profitChart" role="img" aria-label="Profit or loss per asset"></canvas>
                 </div>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
 <div class="row g-4">
     <div class="col-xl-4">
-        <div class="card h-100 border-secondary border-opacity-25">
+        <section class="card h-100">
             <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-                <h5 class="fw-bold text-white mb-0"><i class="fas fa-trophy text-muted me-2"></i>Performance</h5>
-                <p class="text-muted small mb-0">Closed positions stats</p>
+                <h2 class="section-title">Closed positions</h2>
+                <p class="section-sub">Win rate and results of sold positions</p>
             </div>
             <div class="card-body p-4 d-flex flex-column position-relative animate-fade-in" id="perf-card-body">
                 <!-- Skeleton Loader -->
@@ -119,78 +120,69 @@
                     <div class="skeleton rounded w-75 mx-auto sk-h-15"></div>
                     <div class="skeleton rounded w-50 mx-auto sk-h-12"></div>
                 </div>
-                
+
                 <!-- Content: Has closed positions (Initially hidden) -->
                 <div id="perf-content" class="d-none w-100 h-100 flex-column">
                     <div class="d-flex align-items-center justify-content-center mb-4 position-relative winrate-holder">
-                        <canvas id="winRateChart"></canvas>
+                        <canvas id="winRateChart" role="img" aria-label="Share of closed positions with a profit"></canvas>
                         <div class="position-absolute text-center winrate-center">
-                            <div class="h3 fw-bold text-white mb-0"><span id="perf-win-rate">0</span>%</div>
-                            <div class="small text-muted text-uppercase u-fs-06">Win Rate</div>
+                            <div class="winrate-value num"><span id="perf-win-rate">0</span>%</div>
+                            <div class="stat-tile__label">Win rate</div>
                         </div>
                     </div>
                     <div class="row g-3 mb-4">
                         <div class="col-6">
-                            <div class="p-3 bg-dark rounded border border-secondary border-opacity-25 text-center">
-                                <div class="small text-muted text-uppercase mb-1">Realized</div>
-                                <div id="perf-total-realized" class="fw-bold">0.00 PLN</div>
+                            <div class="stat-tile h-100">
+                                <div class="stat-tile__label">Realized</div>
+                                <div id="perf-total-realized" class="stat-tile__value num delta">0.00</div>
                             </div>
                         </div>
                         <div class="col-6">
-                            <div class="p-3 bg-dark rounded border border-secondary border-opacity-25 text-center">
-                                <div class="small text-muted text-uppercase mb-1">Count</div>
-                                <div class="fw-bold text-white"><span class="text-success" id="perf-wins">0W</span> - <span class="text-danger" id="perf-losses">0L</span></div>
+                            <div class="stat-tile h-100">
+                                <div class="stat-tile__label">Won / lost</div>
+                                <div class="stat-tile__value num"><span class="delta is-up" id="perf-wins">0</span> <span class="text-muted">/</span> <span class="delta is-down" id="perf-losses">0</span></div>
                             </div>
                         </div>
                     </div>
-                    <div class="border-top border-secondary border-opacity-25 pt-3" id="perf-trades-list">
+                    <div class="border-top pt-3" id="perf-trades-list">
                         <div class="d-flex justify-content-between align-items-center mb-2" id="perf-best-row">
-                            <span class="small text-muted text-uppercase fw-bold"><i class="fas fa-arrow-up text-success me-2"></i>Best Trade</span>
+                            <span class="stat-tile__label">Best trade</span>
                             <div class="text-end">
-                                <div class="fw-bold text-white" id="perf-best-symbol">--</div>
-                                <div class="small text-success" id="perf-best-gain">+0.00 PLN (0%)</div>
+                                <div class="fw-semibold" id="perf-best-symbol">--</div>
+                                <div class="small num delta" id="perf-best-gain">0.00</div>
                             </div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center" id="perf-worst-row">
-                            <span class="small text-muted text-uppercase fw-bold"><i class="fas fa-arrow-down text-danger me-2"></i>Worst Trade</span>
+                            <span class="stat-tile__label">Worst trade</span>
                             <div class="text-end">
-                                <div class="fw-bold text-white" id="perf-worst-symbol">--</div>
-                                <div class="small text-danger" id="perf-worst-gain">-0.00 PLN (0%)</div>
+                                <div class="fw-semibold" id="perf-worst-symbol">--</div>
+                                <div class="small num delta" id="perf-worst-gain">0.00</div>
                             </div>
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Content: Empty state (Initially hidden) -->
                 <div id="perf-empty" class="d-none text-center py-5 my-auto">
-                    <i class="fas fa-ghost fa-3x text-muted opacity-25 mb-3"></i>
-                    <p class="text-muted">No closed positions yet.</p>
+                    <p class="text-muted mb-0">No closed positions yet.</p>
                 </div>
             </div>
-        </div>
+        </section>
     </div>
 
     <div class="col-xl-8">
-        <div class="card h-100 border-secondary border-opacity-25">
-            <div
-                class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div class="d-flex align-items-center">
-                    <h5 class="fw-bold text-white mb-0"><i class="fas fa-list text-info me-2"></i>Last Transactions</h5>
-                    <span
-                        class="d-none d-sm-inline text-muted small border-start border-secondary border-opacity-25 ps-3 ms-3 py-1">Last
-                        20</span>
+        <section class="card h-100">
+            <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h2 class="section-title">Recent transactions</h2>
+                    <p class="section-sub">Last 20</p>
                 </div>
-                <ul class="nav nav-pills card-header-pills bg-dark rounded-pill p-1 border border-secondary border-opacity-25 m-0"
-                    id="txFilters">
-                    <li class="nav-item"><button class="nav-link active rounded-pill py-1 px-3 small fw-bold"
-                            onclick="filterTx('ALL', this)">All</button></li>
-                    <li class="nav-item"><button class="nav-link rounded-pill py-1 px-3 small fw-bold text-muted"
-                            onclick="filterTx('BUY', this)">Buys</button></li>
-                    <li class="nav-item"><button class="nav-link rounded-pill py-1 px-3 small fw-bold text-muted"
-                            onclick="filterTx('SELL', this)">Sells</button></li>
-                    <li class="nav-item"><button class="nav-link rounded-pill py-1 px-3 small fw-bold text-muted"
-                            onclick="filterTx('DIVIDEND', this)">Divs</button></li>
-                </ul>
+                <div class="segmented segmented--sm" role="group" aria-label="Filter transactions" id="txFilters">
+                    <button type="button" class="segmented__item is-active" aria-pressed="true" onclick="filterTx('ALL', this)">All</button>
+                    <button type="button" class="segmented__item" aria-pressed="false" onclick="filterTx('BUY', this)">Buys</button>
+                    <button type="button" class="segmented__item" aria-pressed="false" onclick="filterTx('SELL', this)">Sells</button>
+                    <button type="button" class="segmented__item" aria-pressed="false" onclick="filterTx('DIVIDEND', this)">Dividends</button>
+                </div>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive tx-table-scroll">
@@ -226,7 +218,7 @@
                     </table>
                 </div>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
