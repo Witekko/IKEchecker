@@ -2,20 +2,21 @@
 {% load static %}
 {% load humanize %}
 
+{% block extra_css %}<link href="{% static 'css/pages/dashboard.css' %}" rel="stylesheet">{% endblock %}
+
 {% block content %}
 
 {# --- WELCOME SCREEN (If no transactions) --- #}
 {% if not has_transactions %}
-<div class="d-flex flex-column align-items-center justify-content-center" style="min-height: 60vh;">
+<div class="d-flex flex-column align-items-center justify-content-center welcome-screen">
     <div class="text-center">
         <div class="mb-4">
-            <div class="rounded-circle bg-dark d-inline-flex align-items-center justify-content-center border border-secondary border-opacity-25"
-                style="width: 100px; height: 100px;">
+            <div class="rounded-circle bg-dark d-inline-flex align-items-center justify-content-center border border-secondary border-opacity-25 avatar-100">
                 <i class="fas fa-rocket fa-3x text-success animate-pulse"></i>
             </div>
         </div>
         <h2 class="fw-bold text-white mb-3">Welcome to IKE Tracker!</h2>
-        <p class="text-muted mb-4" style="max-width: 500px; margin: 0 auto;">Upload your XTB history to start.</p>
+        <p class="text-muted mb-4 welcome-lead">Upload your XTB history to start.</p>
         <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
             <a href="{% url 'upload' %}" class="btn btn-success btn-lg px-5 rounded-pill fw-bold shadow-sm"><i
                     class="fas fa-file-upload me-2"></i> Import XTB Excel</a>
@@ -46,8 +47,7 @@
                         {# RIGHT: Price & Change #}
                         <div class="d-flex flex-column align-items-end lh-1">
                             <span class="fw-bold text-light fs-5 mb-1">{{ item.price|floatformat:2 }}</span>
-                            <span class="{% if item.is_up %}text-success{% else %}text-danger{% endif %}"
-                                style="font-size: 1.05rem;">
+                            <span class="{% if item.is_up %}text-success{% else %}text-danger{% endif %} u-fs-105">
                                 {% if item.is_up %}▲{% else %}▼{% endif %} {{ item.change_pct|floatformat:2 }}%
                             </span>
                         </div>
@@ -62,17 +62,17 @@
     <div class="d-flex flex-column flex-md-row align-items-end align-items-md-center flex-shrink-0">
         <div class="d-flex align-items-center">
             <div id="market-date-spinner" class="spinner-grow text-warning me-2"
-                role="status" style="width: 0.9rem; height: 0.9rem;"></div>
+                role="status"></div>
             <div class="text-end lh-1">
-                <div class="text-muted small fw-bold" style="font-size: 1.0rem;">UPDATED</div>
-                <div class="text-white small" style="font-size: 1.15rem;" id="last-market-date-val">
-                    <div class="skeleton d-inline-block rounded" style="width: 100px; height: 1.15rem;"></div>
+                <div class="text-muted small fw-bold u-fs-1">UPDATED</div>
+                <div class="text-white small u-fs-115" id="last-market-date-val">
+                    <div class="skeleton d-inline-block rounded sk-w-100 sk-h-115"></div>
                 </div>
             </div>
         </div>
         {% if user.is_staff %}
-            <button id="admin-force-refresh-btn" class="btn btn-sm btn-outline-info rounded-pill mt-2 mt-md-0 ms-md-3 py-1 px-2 d-flex align-items-center bg-dark bg-opacity-50" 
-                    title="Force Refresh cache & prices" onclick="forceRefreshCache()" style="font-size: 0.75rem; border-color: rgba(13, 202, 240, 0.25);">
+            <button id="admin-force-refresh-btn" class="btn btn-sm btn-outline-info rounded-pill mt-2 mt-md-0 ms-md-3 py-1 px-2 d-flex align-items-center bg-dark bg-opacity-50 btn-force-refresh" 
+                    title="Force Refresh cache & prices" onclick="forceRefreshCache()">
                 <i class="fas fa-sync-alt me-1"></i> Force Update
             </button>
         {% endif %}
@@ -88,12 +88,12 @@
 <div class="card mb-5 border-secondary border-opacity-25">
     <div class="card-header border-0 pb-0 pt-4 px-4 bg-transparent position-relative d-flex justify-content-end align-items-center">
         <!-- Centered Title -->
-        <div class="position-absolute w-100 text-center start-0 top-0 pt-4" style="pointer-events: none; z-index: 0;">
+        <div class="position-absolute w-100 text-center start-0 top-0 pt-4 chart-title-overlay">
             <h5 class="fw-bold text-white mb-0 text-uppercase ls-1"><span id="chart-title">Portfolio Value vs Invested Capital</span></h5>
         </div>
         
         <!-- Buttons -->
-        <div class="btn-group position-relative" role="group" style="z-index: 1;">
+        <div class="btn-group position-relative chart-toggle" role="group">
             <button type="button" class="btn btn-sm btn-dark text-muted active rounded-start-pill px-3" id="btn-val"
                 onclick="switchMainChart('value')">{{ active_portfolio.currency }}</button>
             <button type="button" class="btn btn-sm btn-dark text-muted rounded-end-pill px-3" id="btn-pct"
@@ -157,19 +157,19 @@
             </div>
             <div class="card-body p-4 d-flex flex-column position-relative animate-fade-in" id="perf-card-body">
                 <!-- Skeleton Loader -->
-                <div class="skeleton-loader d-flex flex-column gap-3 w-100 h-100" style="min-height: 250px;">
-                    <div class="skeleton rounded-circle mx-auto" style="width: 140px; height: 140px;"></div>
-                    <div class="skeleton rounded w-75 mx-auto" style="height: 1.5rem;"></div>
-                    <div class="skeleton rounded w-50 mx-auto" style="height: 1.2rem;"></div>
+                <div class="skeleton-loader d-flex flex-column gap-3 w-100 h-100 perf-skeleton">
+                    <div class="skeleton rounded-circle mx-auto sk-w-140 sk-h-140px"></div>
+                    <div class="skeleton rounded w-75 mx-auto sk-h-15"></div>
+                    <div class="skeleton rounded w-50 mx-auto sk-h-12"></div>
                 </div>
                 
                 <!-- Content: Has closed positions (Initially hidden) -->
                 <div id="perf-content" class="d-none w-100 h-100 flex-column">
-                    <div class="d-flex align-items-center justify-content-center mb-4 position-relative" style="height: 180px;">
+                    <div class="d-flex align-items-center justify-content-center mb-4 position-relative winrate-holder">
                         <canvas id="winRateChart"></canvas>
-                        <div class="position-absolute text-center" style="top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                        <div class="position-absolute text-center winrate-center">
                             <div class="h3 fw-bold text-white mb-0"><span id="perf-win-rate">0</span>%</div>
-                            <div class="small text-muted text-uppercase" style="font-size: 0.6rem;">Win Rate</div>
+                            <div class="small text-muted text-uppercase u-fs-06">Win Rate</div>
                         </div>
                     </div>
                     <div class="row g-3 mb-4">
@@ -236,9 +236,9 @@
                 </ul>
             </div>
             <div class="card-body p-0">
-                <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+                <div class="table-responsive tx-table-scroll">
                     <table class="table table-dark table-hover mb-0 align-middle text-nowrap" id="txTable">
-                        <thead class="bg-dark sticky-top" style="z-index: 5;">
+                        <thead class="bg-dark sticky-top tx-thead">
                             <tr>
                                 <th class="text-muted small ps-4">Date</th>
                                 <th class="text-muted small">Type</th>
@@ -248,22 +248,22 @@
                         </thead>
                         <tbody id="tx-tbody">
                             <tr class="tx-skeleton-row">
-                                <td class="ps-4"><div class="skeleton rounded" style="width: 130px; height: 1.2rem;"></div></td>
-                                <td><div class="skeleton rounded" style="width: 55px; height: 1.2rem;"></div></td>
-                                <td><div class="skeleton rounded" style="width: 100px; height: 1.2rem;"></div></td>
-                                <td class="pe-4"><div class="skeleton rounded ms-auto" style="width: 80px; height: 1.2rem;"></div></td>
+                                <td class="ps-4"><div class="skeleton rounded sk-w-130 sk-h-12"></div></td>
+                                <td><div class="skeleton rounded sk-w-55 sk-h-12"></div></td>
+                                <td><div class="skeleton rounded sk-w-100 sk-h-12"></div></td>
+                                <td class="pe-4"><div class="skeleton rounded ms-auto sk-w-80 sk-h-12"></div></td>
                             </tr>
                             <tr class="tx-skeleton-row">
-                                <td class="ps-4"><div class="skeleton rounded" style="width: 130px; height: 1.2rem;"></div></td>
-                                <td><div class="skeleton rounded" style="width: 55px; height: 1.2rem;"></div></td>
-                                <td><div class="skeleton rounded" style="width: 100px; height: 1.2rem;"></div></td>
-                                <td class="pe-4"><div class="skeleton rounded ms-auto" style="width: 80px; height: 1.2rem;"></div></td>
+                                <td class="ps-4"><div class="skeleton rounded sk-w-130 sk-h-12"></div></td>
+                                <td><div class="skeleton rounded sk-w-55 sk-h-12"></div></td>
+                                <td><div class="skeleton rounded sk-w-100 sk-h-12"></div></td>
+                                <td class="pe-4"><div class="skeleton rounded ms-auto sk-w-80 sk-h-12"></div></td>
                             </tr>
                             <tr class="tx-skeleton-row">
-                                <td class="ps-4"><div class="skeleton rounded" style="width: 130px; height: 1.2rem;"></div></td>
-                                <td><div class="skeleton rounded" style="width: 55px; height: 1.2rem;"></div></td>
-                                <td><div class="skeleton rounded" style="width: 100px; height: 1.2rem;"></div></td>
-                                <td class="pe-4"><div class="skeleton rounded ms-auto" style="width: 80px; height: 1.2rem;"></div></td>
+                                <td class="ps-4"><div class="skeleton rounded sk-w-130 sk-h-12"></div></td>
+                                <td><div class="skeleton rounded sk-w-55 sk-h-12"></div></td>
+                                <td><div class="skeleton rounded sk-w-100 sk-h-12"></div></td>
+                                <td class="pe-4"><div class="skeleton rounded ms-auto sk-w-80 sk-h-12"></div></td>
                             </tr>
                         </tbody>
                     </table>
@@ -273,103 +273,7 @@
     </div>
 </div>
 
-{% endif %}<style>
-    .animate-fade-in {
-        animation: fadeIn 0.4s ease-in-out forwards;
-    }
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .ls-1 {
-        letter-spacing: 1px;
-    }
-
-    .chart-container-wide {
-        position: relative;
-        height: 500px;
-        width: 100%;
-    }
-
-    .chart-container {
-        position: relative;
-        height: 350px;
-        width: 100%;
-    }
-
-    @media (max-width: 768px) {
-        .chart-container-wide {
-            height: 350px;
-        }
-
-        .chart-container {
-            height: 300px;
-        }
-    }
-
-    .btn-group .btn.active {
-        background-color: var(--accent-green);
-        color: #121212 !important;
-        border-color: var(--accent-green);
-        font-weight: bold;
-    }
-
-    #txFilters .nav-link {
-        color: #aaa;
-        transition: all 0.2s;
-    }
-
-    #txFilters .nav-link.active {
-        background-color: var(--accent-green);
-        color: #121212 !important;
-    }
-
-    #txFilters .nav-link:hover:not(.active) {
-        color: #fff;
-        background-color: rgba(255, 255, 255, 0.1);
-    }
-
-    .text-accent {
-        color: #00ff7f !important;
-    }
-
-    /* -- Ticker Carousel -- */
-    .ticker-wrap {
-        width: 100%;
-        overflow: hidden;
-        white-space: nowrap;
-        mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
-        -webkit-mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
-    }
-
-    .ticker {
-        display: inline-block;
-        animation: ticker 30s linear infinite;
-    }
-
-    .ticker:hover {
-        animation-play-state: paused;
-    }
-
-    .ticker-item {
-        display: inline-block;
-        padding: 0 1rem;
-        color: #ccc;
-        font-size: 0.75rem;
-    }
-
-    @keyframes ticker {
-        0% {
-            transform: translateX(0);
-        }
-
-        100% {
-            transform: translateX(-50%);
-        }
-
-        /* Przesuwamy o 50% bo duplikujemy zawartość */
-    }
-</style>
+{% endif %}
 
 <script src="{% static 'js/charts_dashboard.js' %}?v=2"></script>
 

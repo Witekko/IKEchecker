@@ -99,12 +99,6 @@
 /* --- Stopka --- */
 .footer-link { letter-spacing: 0.5px; }
 
-/* --- Sidebar --- */
-.sidebar-brand-sub { font-size: 0.65rem; }
-.portfolio-btn-icon { font-size: 1.6rem; }
-.portfolio-btn-label { font-size: 0.65rem; line-height: 1; }
-.portfolio-btn-name { font-size: 0.85rem; }
-
 /* --- Przełączniki etykiet w kafelkach (TWR | MWR, Unrealized | Realized | Divs) --- */
 .tile-toggle-label.is-active { border-bottom: 2px solid var(--gain); }
 .tile-toggle-label--xs { font-size: 0.65rem; }

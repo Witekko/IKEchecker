@@ -8,7 +8,7 @@
             <div class="card-body d-flex flex-column justify-content-center py-3 text-center">
                 <div class="text-muted text-uppercase small fw-bold mb-1">Total Value</div>
                 <h3 class="mb-0 fw-bold text-white text-truncate">
-                    <span id="cu-total-value">{% if tile_value_raw is not None and tile_value_str %}{{ tile_value_str }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 90px; height: 2rem;"></div>{% endif %}</span> <span class="fs-6 text-muted fw-normal">{{ active_portfolio.currency }}</span>
+                    <span id="cu-total-value">{% if tile_value_raw is not None and tile_value_str %}{{ tile_value_str }}{% else %}<div class="skeleton d-inline-block rounded sk-w-90 sk-h-2"></div>{% endif %}</span> <span class="fs-6 text-muted fw-normal">{{ active_portfolio.currency }}</span>
                 </h3>
             </div>
         </div>
@@ -19,7 +19,7 @@
             <div class="card-body d-flex flex-column justify-content-center py-3 text-center">
                 <div class="text-muted small text-uppercase fw-bold mb-1">Total Profit</div>
                 <h4 class="mb-0 fw-bold {% if tile_total_profit_raw is not None %}{% if tile_total_profit_raw >= 0 %}text-success{% else %}text-danger{% endif %}{% else %}text-success{% endif %}" id="val-total-profit-container">
-                    <span id="cu-total-profit">{% if tile_total_profit_raw is not None %}{% if tile_total_profit_raw > 0 %}+{% endif %}{{ tile_total_profit_str }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 80px; height: 1.8rem;"></div>{% endif %}</span>
+                    <span id="cu-total-profit">{% if tile_total_profit_raw is not None %}{% if tile_total_profit_raw > 0 %}+{% endif %}{{ tile_total_profit_str }}{% else %}<div class="skeleton d-inline-block rounded sk-w-80 sk-h-18"></div>{% endif %}</span>
                     <small class="fs-6 opacity-50 d-none d-lg-inline text-muted">{{ active_portfolio.currency }}</small>
                 </h4>
             </div>
@@ -31,50 +31,50 @@
             <div class="card-body d-flex flex-column justify-content-center py-3 text-center">
                 <div class="text-muted small text-uppercase fw-bold mb-1">Return</div>
                 <h4 class="mb-0 fw-bold {% if tile_return_pct_raw is not None %}{% if tile_return_pct_raw >= 0 %}text-success{% else %}text-danger{% endif %}{% else %}text-success{% endif %}" id="val-return-pct-container">
-                    <span id="cu-return-pct">{% if tile_return_pct_raw is not None %}{% if tile_return_pct_raw > 0 %}+{% endif %}{{ tile_return_pct_str }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 60px; height: 1.8rem;"></div>{% endif %}</span>%
+                    <span id="cu-return-pct">{% if tile_return_pct_raw is not None %}{% if tile_return_pct_raw > 0 %}+{% endif %}{{ tile_return_pct_str }}{% else %}<div class="skeleton d-inline-block rounded sk-w-60 sk-h-18"></div>{% endif %}</span>%
                 </h4>
             </div>
         </div>
     </div>
 
     <div class="col-6 col-md-3 col-xl-2">
-        <div class="card h-100 border-secondary border-opacity-25 shadow-sm card-hoverable"
-             style="cursor: pointer;" onclick="togglePerf()">
+        <div class="card h-100 border-secondary border-opacity-25 shadow-sm card-hoverable cursor-pointer"
+             onclick="togglePerf()">
             <div class="card-body d-flex flex-column justify-content-center py-3 text-center">
                 <div class="d-flex justify-content-center gap-2 mb-1">
-                    <span id="lbl-twr" class="small fw-bold text-white text-uppercase" style="border-bottom: 2px solid #00ff7f;">TWR</span>
+                    <span id="lbl-twr" class="small fw-bold text-white text-uppercase tile-toggle-label is-active">TWR</span>
                     <span class="text-muted small">|</span>
-                    <span id="lbl-mwr" class="small fw-bold text-muted text-uppercase">MWR</span>
+                    <span id="lbl-mwr" class="small fw-bold text-muted text-uppercase tile-toggle-label">MWR</span>
                 </div>
                 <h4 id="val-twr" class="mb-0 fw-bold {% if tile_twr is not None %}{% if tile_twr|floatformat:2 >= '0' %}text-success{% else %}text-danger{% endif %}{% else %}text-success{% endif %}">
-                    <span id="cu-twr">{% if tile_twr is not None %}{{ tile_twr }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 55px; height: 1.8rem;"></div>{% endif %}</span>%
+                    <span id="cu-twr">{% if tile_twr is not None %}{{ tile_twr }}{% else %}<div class="skeleton d-inline-block rounded sk-w-55 sk-h-18"></div>{% endif %}</span>%
                 </h4>
-                <h4 id="val-mwr" class="mb-0 fw-bold {% if tile_mwr is not None %}{% if tile_mwr|floatformat:2 >= '0' %}text-success{% else %}text-danger{% endif %}{% else %}text-success{% endif %}" style="display: none;">
-                    <span id="cu-mwr">{% if tile_mwr is not None %}{{ tile_mwr }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 55px; height: 1.8rem;"></div>{% endif %}</span>%
+                <h4 id="val-mwr" class="mb-0 fw-bold {% if tile_mwr is not None %}{% if tile_mwr|floatformat:2 >= '0' %}text-success{% else %}text-danger{% endif %}{% else %}text-success{% endif %}" hidden>
+                    <span id="cu-mwr">{% if tile_mwr is not None %}{{ tile_mwr }}{% else %}<div class="skeleton d-inline-block rounded sk-w-55 sk-h-18"></div>{% endif %}</span>%
                 </h4>
             </div>
         </div>
     </div>
 
     <div class="col-6 col-md-3 col-xl-2">
-        <div class="card h-100 border-secondary border-opacity-25 shadow-sm bg-dark card-hoverable"
-             style="cursor: pointer;" onclick="toggleProfitBreakdown()" id="tile-breakdown-card">
+        <div class="card h-100 border-secondary border-opacity-25 shadow-sm bg-dark card-hoverable cursor-pointer"
+             onclick="toggleProfitBreakdown()" id="tile-breakdown-card">
             <div class="card-body d-flex flex-column justify-content-center py-3 text-center">
                 <div class="d-flex justify-content-center gap-2 mb-1">
-                    <span id="lbl-unrealized" class="small fw-bold text-white text-uppercase" style="border-bottom: 2px solid #00ff7f; font-size: 0.65rem;">Unrealized</span>
+                    <span id="lbl-unrealized" class="small fw-bold text-white text-uppercase tile-toggle-label tile-toggle-label--xs is-active">Unrealized</span>
                     <span class="text-muted small">|</span>
-                    <span id="lbl-realized" class="small fw-bold text-muted text-uppercase" style="font-size: 0.65rem;">Realized</span>
+                    <span id="lbl-realized" class="small fw-bold text-muted text-uppercase tile-toggle-label tile-toggle-label--xs">Realized</span>
                     <span class="text-muted small">|</span>
-                    <span id="lbl-dividends" class="small fw-bold text-muted text-uppercase" style="font-size: 0.65rem;">Divs</span>
+                    <span id="lbl-dividends" class="small fw-bold text-muted text-uppercase tile-toggle-label tile-toggle-label--xs">Divs</span>
                 </div>
                 <h5 id="val-unrealized" class="mb-0 fw-bold {% if tile_current_profit_raw is not None %}{% if tile_current_profit_raw >= 0 %}text-success{% else %}text-danger{% endif %}{% else %}text-success{% endif %}">
-                    <span id="cu-unrealized">{% if tile_current_profit_raw is not None %}{% if tile_current_profit_raw > 0 %}+{% endif %}{{ tile_current_profit_str }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 60px; height: 1.6rem;"></div>{% endif %}</span> <span class="small opacity-50 d-none d-lg-inline text-muted">{{ active_portfolio.currency }}</span>
+                    <span id="cu-unrealized">{% if tile_current_profit_raw is not None %}{% if tile_current_profit_raw > 0 %}+{% endif %}{{ tile_current_profit_str }}{% else %}<div class="skeleton d-inline-block rounded sk-w-60 sk-h-16"></div>{% endif %}</span> <span class="small opacity-50 d-none d-lg-inline text-muted">{{ active_portfolio.currency }}</span>
                 </h5>
-                <h5 id="val-realized" class="mb-0 fw-bold {% if tile_realized_raw is not None %}{% if tile_realized_raw >= 0 %}text-success{% else %}text-danger{% endif %}{% else %}text-success{% endif %}" style="display: none;">
-                    <span id="cu-realized">{% if tile_realized_raw is not None %}{% if tile_realized_raw > 0 %}+{% endif %}{{ tile_realized_str }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 60px; height: 1.6rem;"></div>{% endif %}</span> <span class="small opacity-50 d-none d-lg-inline text-muted">{{ active_portfolio.currency }}</span>
+                <h5 id="val-realized" class="mb-0 fw-bold {% if tile_realized_raw is not None %}{% if tile_realized_raw >= 0 %}text-success{% else %}text-danger{% endif %}{% else %}text-success{% endif %}" hidden>
+                    <span id="cu-realized">{% if tile_realized_raw is not None %}{% if tile_realized_raw > 0 %}+{% endif %}{{ tile_realized_str }}{% else %}<div class="skeleton d-inline-block rounded sk-w-60 sk-h-16"></div>{% endif %}</span> <span class="small opacity-50 d-none d-lg-inline text-muted">{{ active_portfolio.currency }}</span>
                 </h5>
-                <h5 id="val-dividends" class="mb-0 fw-bold {% if tile_dividends_raw is not None %}{% if tile_dividends_raw >= 0 %}text-success{% else %}text-danger{% endif %}{% else %}text-success{% endif %}" style="display: none;">
-                    <span id="cu-dividends">{% if tile_dividends_raw is not None %}{% if tile_dividends_raw > 0 %}+{% endif %}{{ tile_dividends_str }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 60px; height: 1.6rem;"></div>{% endif %}</span> <span class="small opacity-50 d-none d-lg-inline text-muted">{{ active_portfolio.currency }}</span>
+                <h5 id="val-dividends" class="mb-0 fw-bold {% if tile_dividends_raw is not None %}{% if tile_dividends_raw >= 0 %}text-success{% else %}text-danger{% endif %}{% else %}text-success{% endif %}" hidden>
+                    <span id="cu-dividends">{% if tile_dividends_raw is not None %}{% if tile_dividends_raw > 0 %}+{% endif %}{{ tile_dividends_str }}{% else %}<div class="skeleton d-inline-block rounded sk-w-60 sk-h-16"></div>{% endif %}</span> <span class="small opacity-50 d-none d-lg-inline text-muted">{{ active_portfolio.currency }}</span>
                 </h5>
             </div>
         </div>
@@ -88,7 +88,7 @@
             <div class="card-body py-2">
                 <div class="text-muted small text-uppercase mb-1">1D Change</div>
                 <div class="fw-bold fs-5 {% if tile_day_pct_raw is not None %}{% if tile_day_pct_raw > 0 %}text-success{% elif tile_day_pct_raw < 0 %}text-danger{% else %}text-muted{% endif %}{% else %}text-muted{% endif %}" id="val-day-pct-container">
-                    <span id="cu-day-pct">{% if tile_day_pct_raw is not None %}{% if tile_day_pct_raw > 0 %}+{% endif %}{{ tile_day_pct_str }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 50px; height: 1.4rem;"></div>{% endif %}</span>%
+                    <span id="cu-day-pct">{% if tile_day_pct_raw is not None %}{% if tile_day_pct_raw > 0 %}+{% endif %}{{ tile_day_pct_str }}{% else %}<div class="skeleton d-inline-block rounded sk-w-50 sk-h-14"></div>{% endif %}</span>%
                 </div>
             </div>
         </div>
@@ -98,7 +98,7 @@
             <div class="card-body py-2">
                 <div class="text-muted small text-uppercase mb-1">1D Gain</div>
                 <div class="fw-bold fs-5 {% if tile_day_pln_raw is not None %}{% if tile_day_pln_raw > 0 %}text-success{% elif tile_day_pln_raw < 0 %}text-danger{% else %}text-muted{% endif %}{% else %}text-muted{% endif %}" id="val-day-pln-container">
-                    <span id="cu-day-pln">{% if tile_day_pln_raw is not None %}{% if tile_day_pln_raw > 0 %}+{% endif %}{{ tile_day_pln_str }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 60px; height: 1.4rem;"></div>{% endif %}</span> <span class="small text-muted">{{ active_portfolio.currency }}</span>
+                    <span id="cu-day-pln">{% if tile_day_pln_raw is not None %}{% if tile_day_pln_raw > 0 %}+{% endif %}{{ tile_day_pln_str }}{% else %}<div class="skeleton d-inline-block rounded sk-w-60 sk-h-14"></div>{% endif %}</span> <span class="small text-muted">{{ active_portfolio.currency }}</span>
                 </div>
             </div>
         </div>
@@ -108,7 +108,7 @@
             <div class="card-body py-2">
                 <div class="text-muted small text-uppercase mb-1"><i class="fas fa-arrow-up text-accent me-1"></i>Gainers</div>
                 <div class="fw-bold fs-5 text-white" id="val-gainers-container">
-                    <span id="cu-gainers">{% if tile_gainers is not None %}{{ tile_gainers }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 25px; height: 1.4rem;"></div>{% endif %}</span>
+                    <span id="cu-gainers">{% if tile_gainers is not None %}{{ tile_gainers }}{% else %}<div class="skeleton d-inline-block rounded sk-w-25 sk-h-14"></div>{% endif %}</span>
                 </div>
             </div>
         </div>
@@ -118,52 +118,11 @@
             <div class="card-body py-2">
                 <div class="text-muted small text-uppercase mb-1"><i class="fas fa-arrow-down text-danger me-1"></i>Losers</div>
                 <div class="fw-bold fs-5 text-white" id="val-losers-container">
-                    <span id="cu-losers">{% if tile_losers is not None %}{{ tile_losers }}{% else %}<div class="skeleton d-inline-block rounded" style="width: 25px; height: 1.4rem;"></div>{% endif %}</span>
+                    <span id="cu-losers">{% if tile_losers is not None %}{{ tile_losers }}{% else %}<div class="skeleton d-inline-block rounded sk-w-25 sk-h-14"></div>{% endif %}</span>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<script>
-    function togglePerf() {
-        const vMwr = document.getElementById('val-mwr');
-        const vTwr = document.getElementById('val-twr');
-        const lMwr = document.getElementById('lbl-mwr');
-        const lTwr = document.getElementById('lbl-twr');
-
-        if (vTwr.style.display !== 'none') {
-            // Pokaż MWR
-            vMwr.style.display = 'block'; vTwr.style.display = 'none';
-            lTwr.style.borderBottom = 'none'; lTwr.classList.replace('text-white', 'text-muted');
-            lMwr.style.borderBottom = '2px solid #00ff7f'; lMwr.classList.replace('text-muted', 'text-white');
-        } else {
-            // Pokaż TWR
-            vMwr.style.display = 'none'; vTwr.style.display = 'block';
-            lMwr.style.borderBottom = 'none'; lMwr.classList.replace('text-white', 'text-muted');
-            lTwr.style.borderBottom = '2px solid #00ff7f'; lTwr.classList.replace('text-muted', 'text-white');
-        }
-    }
-</script>
-
-<script>
-    let profitBreakdownState = 0; // 0=Unrealized, 1=Realized, 2=Dividends
-    function toggleProfitBreakdown() {
-        profitBreakdownState = (profitBreakdownState + 1) % 3;
-        const ids = ['unrealized', 'realized', 'dividends'];
-        ids.forEach((id, i) => {
-            const val = document.getElementById('val-' + id);
-            const lbl = document.getElementById('lbl-' + id);
-            if (i === profitBreakdownState) {
-                val.style.display = 'block';
-                lbl.style.borderBottom = '2px solid #00ff7f';
-                lbl.classList.replace('text-muted', 'text-white');
-            } else {
-                val.style.display = 'none';
-                lbl.style.borderBottom = 'none';
-                lbl.classList.replace('text-white', 'text-muted');
-            }
-        });
-    }
-</script>
-
+<script src="{% static 'js/summary_tiles.js' %}"></script>
