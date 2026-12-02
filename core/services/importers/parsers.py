@@ -1,6 +1,53 @@
 import re
+from datetime import datetime
+
 import pandas as pd
 from django.utils import timezone
+
+# Formats tried in order. ISO first: pandas/dateutil with dayfirst=True would read
+# "2026-12-01" as 12 January. Day-first after that: XTB writes "01.12.2026", which
+# pd.to_datetime() alone reads as 12 January (month first when the day is <= 12).
+_DATE_FORMATS = (
+    "%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d",
+    "%d.%m.%Y %H:%M:%S.%f", "%d.%m.%Y %H:%M:%S", "%d.%m.%Y %H:%M", "%d.%m.%Y",
+    "%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M", "%d/%m/%Y",
+)
+_YEAR_FIRST = re.compile(r"^\d{4}[-/.]")
+
+
+def parse_xtb_datetime(value):
+    """Turn an XTB "Time" cell (datetime from Excel or text from CSV) into an aware datetime, or None."""
+    if value is None:
+        return None
+    try:
+        if pd.isna(value):
+            return None
+    except (TypeError, ValueError):
+        pass
+
+    if isinstance(value, pd.Timestamp):
+        dt = value.to_pydatetime()
+    elif isinstance(value, datetime):
+        dt = value
+    else:
+        text = str(value).strip()
+        if not text:
+            return None
+        dt = None
+        for fmt in _DATE_FORMATS:
+            try:
+                dt = datetime.strptime(text, fmt)
+                break
+            except ValueError:
+                continue
+        if dt is None:
+            ts = pd.to_datetime(text, dayfirst=not _YEAR_FIRST.match(text), errors="coerce")
+            if pd.isna(ts):
+                return None
+            dt = ts.to_pydatetime()
+
+    return timezone.make_aware(dt) if timezone.is_naive(dt) else dt
+
 
 class BaseParser:
     """Base class for row parsers."""
@@ -23,11 +70,8 @@ class BaseParser:
 
     def _parse_date(self, val_time):
         try:
-            if pd.isna(val_time) or str(val_time).strip() == '': return None
-            dt = pd.to_datetime(val_time)
-            if pd.isna(dt): return None
-            return timezone.make_aware(dt) if dt.tzinfo is None else dt
-        except:
+            return parse_xtb_datetime(val_time)
+        except (TypeError, ValueError, OverflowError):
             return None
 
     def _parse_quantity(self, trans_type, comment):
