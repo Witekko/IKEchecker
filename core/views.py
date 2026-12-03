@@ -671,3 +671,32 @@ def dismiss_announcement_api(request, announcement_id):
     announcement = get_object_or_404(Announcement, id=announcement_id, is_active=True)
     UserAnnouncementRead.objects.get_or_create(user=request.user, announcement=announcement)
     return JsonResponse({'success': True})
+
+
+# --- Wyszukiwarka tickera (services/search.py, js/search.js) ---
+
+@login_required
+def search_index_api(request):
+    """Spółki użytkownika z pozycjami aktywnego portfela; pobierane przy pierwszym otwarciu wyszukiwarki."""
+    from .services.search import build_search_index
+    return JsonResponse(build_search_index(request.user, get_active_portfolio(request)))
+
+
+@login_required
+def search_asset_api(request, symbol):
+    """Dywidendy jednej spółki (z Yahoo najwyżej raz na dobę) i suma otrzymanych z niej wypłat."""
+    from .services.search import asset_brief
+    data = asset_brief(request.user, get_active_portfolio(request), symbol)
+    if data is None:
+        return JsonResponse({'error': 'not found'}, status=404)
+    return JsonResponse(data)
+
+
+@login_required
+@require_POST
+def watchlist_toggle_api(request, symbol):
+    from .services.search import toggle_watchlist
+    watched = toggle_watchlist(request.user, symbol)
+    if watched is None:
+        return JsonResponse({'error': 'not found'}, status=404)
+    return JsonResponse({'symbol': symbol, 'watched': watched})
