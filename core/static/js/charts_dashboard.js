@@ -144,6 +144,9 @@ document.addEventListener('DOMContentLoaded', function() {
             // 2. Kafelek „Today's movers” (js/movers.js)
             if (window.Movers) Movers.render(data.tile_gainers_list, data.tile_losers_list);
 
+            // 2b. Mapa cieplna pozycji (js/heatmap.js, includes/heatmap.html)
+            if (window.Heatmap) Heatmap.render(data.holdings_map);
+
             // 3. Render Transactions Table
             const tbody = document.getElementById('tx-tbody');
             if (tbody) {
