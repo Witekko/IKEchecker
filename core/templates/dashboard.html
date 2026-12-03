@@ -63,7 +63,7 @@
 
 {% include 'includes/consolidated_selector.html' %}
 
-{% include 'includes/summary_tiles.html' %}
+{% include 'includes/summary_tiles.html' with next_dividend=True %}
 
 {% comment %}Wykres i mapa cieplna: na komputerze obok siebie (2/3 + 1/3), węziej jedno pod drugim.{% endcomment %}
 <div class="dash-top">
@@ -230,5 +230,6 @@
 
 <script src="{% static 'js/heatmap.js' %}?v=1"></script>
 <script src="{% static 'js/charts_dashboard.js' %}?v=5"></script>
+<script src="{% static 'js/dividend_calendar.js' %}?v=1"></script>
 
 {% endblock %}

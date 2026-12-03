@@ -26,8 +26,8 @@ def _day_change_pct(asset):
     return round((price - prev) / prev * 100, 2) if price > 0 and prev > 0 else 0.0
 
 
-def _positions(user, portfolio):
-    """Otwarte pozycje aktywnego portfela: symbol -> liczby do karty wyszukiwarki."""
+def open_positions(user, portfolio):
+    """Otwarte pozycje aktywnego portfela: symbol -> liczby (karta wyszukiwarki, kalendarz dywidend)."""
     transactions = get_transactions(user, portfolio.id)
     if not transactions.exists():
         return {}
@@ -51,7 +51,7 @@ def _positions(user, portfolio):
 
 def build_search_index(user, portfolio):
     """Lista do wyszukiwania po stronie przeglądarki: najpierw posiadane (od największej), potem reszta."""
-    positions = _positions(user, portfolio)
+    positions = open_positions(user, portfolio)
     watched = set(Watchlist.objects.filter(user=user).values_list('asset__symbol', flat=True))
     items = []
     for asset in user_assets(user):

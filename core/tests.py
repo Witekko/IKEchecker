@@ -1014,3 +1014,117 @@ class TickerSearchApiTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 405)
         self.assertTrue(self.client.post(url).json()["watched"])
         self.assertFalse(self.client.post(url).json()["watched"])
+
+
+class DividendCalendarTests(TestCase):
+    """Kalendarz dywidend: ogłoszone, przewidywane (zeszły rok + 1 rok), oczekujące na wypłatę, kwoty i podatek."""
+
+    def setUp(self):
+        from datetime import timedelta
+        from core.models import DividendEvent
+        self.today = timezone.localdate()
+        self.user = User.objects.create_user(username="divcal", password="pw-divcal-1")
+        self.portfolio = Portfolio.objects.create(user=self.user, name="IKE", portfolio_type=PortfolioType.IKE)
+        self.asset = Asset.objects.create(symbol="PAY.PL", name="Pay_Co", currency="PLN", yahoo_ticker="PAY.WA",
+                                          last_price=Decimal("50"), previous_close=Decimal("50"),
+                                          dividends_checked_at=timezone.now())
+        Transaction.objects.create(portfolio=self.portfolio, asset=self.asset, date=timezone.now() - timedelta(days=400),
+                                   type="BUY", amount=Decimal("-500.00"), quantity=Decimal("10"))
+        # rok temu (za 30 dni minie rocznica) i dawniej niż rok (nie powinna się powtórzyć)
+        DividendEvent.objects.create(asset=self.asset, ex_date=self.today - timedelta(days=335), amount=Decimal("2.00"))
+        DividendEvent.objects.create(asset=self.asset, ex_date=self.today - timedelta(days=400), amount=Decimal("9.00"))
+        self.client.login(username="divcal", password="pw-divcal-1")
+
+    def _get(self):
+        from unittest.mock import patch
+        with patch("core.services.dividend_calendar.refresh_many") as refresh:
+            data = self.client.get(reverse("dividend_calendar_api")).json()
+        refresh.assert_called_once()
+        return data
+
+    def test_expected_from_last_year(self):
+        from datetime import timedelta
+        data = self._get()
+        self.assertEqual(len(data["events"]), 1)
+        e = data["events"][0]
+        self.assertEqual(e["status"], "expected")
+        from core.services.dividend_calendar import _plus_year
+        self.assertEqual(e["ex_date"], _plus_year(self.today - timedelta(days=335)).isoformat())
+        self.assertEqual(e["amount"], 20.0)   # 2.00 zł * 10 akcji
+        self.assertEqual(e["net"], 20.0)      # IKE: bez podatku
+        self.assertEqual(data["tax"], "tax_free")
+        self.assertEqual(len(data["months"]), 12)
+        self.assertEqual(sum(m["count"] for m in data["months"]), 1)
+        self.assertEqual(data["total"], 20.0)
+
+    def test_standard_account_net_after_19_percent(self):
+        self.portfolio.portfolio_type = PortfolioType.STANDARD
+        self.portfolio.save()
+        e = self._get()["events"][0]
+        self.assertEqual(e["amount"], 20.0)
+        self.assertEqual(e["net"], 16.2)
+
+    def test_announced_replaces_expected(self):
+        from datetime import timedelta
+        from core.models import DividendEvent
+        DividendEvent.objects.create(asset=self.asset, ex_date=self.today + timedelta(days=40), amount=Decimal("2.50"))
+        events = self._get()["events"]
+        self.assertEqual([(e["status"], e["dps"]) for e in events], [("announced", 2.5)])
+
+    def test_upcoming_events_rules(self):
+        from datetime import date
+        from types import SimpleNamespace as E
+        from core.services.dividend_calendar import _horizon_end, _month_keys, upcoming_events
+        today = date(2026, 12, 3)
+        horizon = _horizon_end(today)
+        self.assertEqual(horizon, date(2027, 11, 30))
+        self.assertEqual(_month_keys(today)[0], "2026-12")
+        self.assertEqual(_month_keys(today)[-1], "2027-11")
+        events = [
+            E(ex_date=date(2026, 6, 17), amount=Decimal("8"), pay_date=None),            # -> expected 2027-06-17
+            E(ex_date=date(2025, 12, 21), amount=Decimal("1"), pay_date=None),           # zastąpiona przez ogłoszoną
+            E(ex_date=date(2026, 12, 21), amount=Decimal("1.2"), pay_date=None),         # ogłoszona
+            E(ex_date=date(2026, 11, 20), amount=Decimal("3"), pay_date=date(2026, 12, 10)),  # wypłata przed nami
+            E(ex_date=date(2025, 11, 1), amount=Decimal("5"), pay_date=None),            # ponad rok temu: pomijana
+            E(ex_date=date(2024, 2, 29), amount=Decimal("5"), pay_date=None),            # stara, pomijana
+        ]
+        got = sorted((ex.isoformat(), status) for ex, _, _, status in upcoming_events(events, today, horizon))
+        self.assertEqual(got, [
+            ("2026-11-20", "pending"),
+            ("2026-12-21", "announced"),
+            ("2027-06-17", "expected"),
+            ("2027-11-20", "expected"),
+        ])
+
+    def test_leap_day_projection(self):
+        from datetime import date
+        from core.services.dividend_calendar import _plus_year
+        self.assertEqual(_plus_year(date(2028, 2, 29)), date(2029, 2, 28))
+
+    def test_refresh_many_fetches_in_parallel_and_backs_off_on_error(self):
+        from datetime import date
+        from unittest.mock import patch
+        from django.core.cache import cache
+        from core.services.dividend_data import refresh_many
+        cache.clear()
+        ok = Asset.objects.create(symbol="OK.PL", currency="PLN", yahoo_ticker="OK.WA")
+        bad = Asset.objects.create(symbol="BAD.PL", currency="PLN", yahoo_ticker="BAD.WA")
+        fresh = self.asset  # sprawdzone przed chwilą: bez zapytania
+
+        def fake_fetch(ticker, today=None):
+            if ticker == "BAD.WA":
+                raise ConnectionError("offline")
+            return [(date(2026, 6, 1), Decimal("1.5"), None)]
+
+        with patch("core.services.dividend_data.fetch_dividend_events", side_effect=fake_fetch) as fetch:
+            self.assertEqual(refresh_many([ok, bad, fresh]), 1)
+            self.assertEqual(fetch.call_count, 2)
+            self.assertEqual(refresh_many([ok, bad, fresh]), 0)  # OK sprawdzone, BAD w blokadzie po błędzie
+            self.assertEqual(fetch.call_count, 2)
+        ok.refresh_from_db()
+        self.assertIsNotNone(ok.dividends_checked_at)
+        self.assertEqual(ok.dividend_events.count(), 1)
+
+    def test_requires_login(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("dividend_calendar_api")).status_code, 302)

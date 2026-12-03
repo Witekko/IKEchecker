@@ -39,6 +39,7 @@ urlpatterns = [
     path('watchlist/add/', views.add_to_watchlist_view, name='add_to_watchlist'),
     path('watchlist/remove/<str:symbol>/', views.remove_from_watchlist_view, name='remove_from_watchlist'),
     path('api/search/', views.search_index_api, name='search_index_api'),
+    path('api/dividends/calendar/', views.dividend_calendar_api, name='dividend_calendar_api'),
     path('api/search/<str:symbol>/', views.search_asset_api, name='search_asset_api'),
     path('api/watchlist/<str:symbol>/toggle/', views.watchlist_toggle_api, name='watchlist_toggle_api'),
     path('taxes/', views.taxes_view, name='taxes'),

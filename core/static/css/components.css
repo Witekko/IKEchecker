@@ -187,6 +187,8 @@
     text-overflow: ellipsis;
 }
 .stat-tile--movers { cursor: help; }
+.stat-tile__link { white-space: normal; text-decoration: none; }  /* na wąskim kafelku w dwóch liniach zamiast ucięcia */
+.stat-tile__link:hover { color: var(--text); text-decoration: underline; }
 .stat-tile--movers:focus-visible { outline: 2px solid var(--gain); outline-offset: 2px; }
 .movers-tip .tooltip-inner { min-width: 190px; text-align: left; }
 .movers-tip__title { margin-bottom: 4px; font-weight: 600; color: var(--text); }
