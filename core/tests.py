@@ -882,3 +882,19 @@ class ResetDemoDataTests(TestCase):
             if t.date.year < 2026:  # wyciąg 1:1 z 2025 ma grosze rozbieżności XTB
                 continue
             self.assertGreaterEqual(cash, Decimal("-0.01"), f"gotówka ujemna po {t.date} {t.type}")
+
+
+class HoldingsSnapshotTests(SimpleTestCase):
+    """Paczka pozycji dla mapy cieplnej: tylko otwarte, od największej, krótkie klucze."""
+
+    def test_open_positions_sorted_by_value(self):
+        from core.services.portfolio import holdings_snapshot
+
+        def asset(symbol, value, closed=False):
+            return {'symbol': symbol, 'name': symbol + ' SA', 'value_pln': value, 'share_pct': 10.0,
+                    'day_change_pct': -1.234, 'gain_percent': 5.0, 'is_closed': closed}
+
+        rows = holdings_snapshot([asset('A.PL', 100.0), asset('B.PL', 300.0),
+                                  asset('C.PL', 0.0, closed=True), asset('D.PL', 0.0)])
+        self.assertEqual([r['s'] for r in rows], ['B.PL', 'A.PL'])
+        self.assertEqual(rows[0], {'s': 'B.PL', 'n': 'B.PL SA', 'v': 300.0, 'w': 10.0, 'd': -1.23, 'r': 5.0})

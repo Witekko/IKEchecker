@@ -105,7 +105,7 @@ def dashboard_data_api(request):
         'timeline_dates', 'timeline_total_value', 'timeline_invested', 'timeline_deposit_points',
         'timeline_val_wig', 'timeline_val_sp500', 'timeline_val_acwi',
         'timeline_pct_user', 'timeline_pct_wig', 'timeline_pct_sp500', 'timeline_pct_acwi', 'timeline_pct_inflation',
-        'last_market_date'
+        'last_market_date', 'holdings_map'
     ]
 
     for k in allowed_keys:

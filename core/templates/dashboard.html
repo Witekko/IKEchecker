@@ -2,7 +2,7 @@
 {% load static %}
 {% load humanize %}
 
-{% block extra_css %}<link href="{% static 'css/pages/dashboard.css' %}" rel="stylesheet">{% endblock %}
+{% block extra_css %}<link href="{% static 'css/pages/dashboard.css' %}?v=2" rel="stylesheet">{% endblock %}
 
 {% block content %}
 
@@ -66,6 +66,8 @@
 {% include 'includes/summary_tiles.html' %}
 
 {% include 'includes/value_chart.html' %}
+
+{% include 'includes/heatmap.html' %}
 
 <div class="row mb-5 g-4">
     <div class="col-md-6">
@@ -224,6 +226,7 @@
 
 {% endif %}
 
-<script src="{% static 'js/charts_dashboard.js' %}?v=4"></script>
+<script src="{% static 'js/heatmap.js' %}?v=1"></script>
+<script src="{% static 'js/charts_dashboard.js' %}?v=5"></script>
 
 {% endblock %}
