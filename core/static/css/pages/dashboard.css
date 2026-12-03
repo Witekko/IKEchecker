@@ -1,0 +1,124 @@
+/* Dashboard (przeniesione z dashboard.html). */
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-in-out forwards;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.ls-1 {
+    letter-spacing: 1px;
+}
+
+.chart-container {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .chart-container {
+        height: 300px;
+    }
+}
+
+/* --- Dawne inline style z dashboard.html --- */
+.welcome-screen { min-height: 60vh; }
+.welcome-lead { max-width: 500px; margin: 0 auto; }
+
+/* Po ID, nie klasą: charts_dashboard.js nadpisuje className spinnera. */
+#market-date-spinner { --bs-spinner-width: 0.9rem; --bs-spinner-height: 0.9rem; }
+
+/* Przycisk admina "Force Update": stała, przygaszona ramka we wszystkich stanach */
+.btn-force-refresh {
+    --bs-btn-font-size: 0.75rem;
+    --bs-btn-border-color: rgba(var(--info-rgb), 0.25);
+    --bs-btn-hover-border-color: rgba(var(--info-rgb), 0.25);
+    --bs-btn-active-border-color: rgba(var(--info-rgb), 0.25);
+}
+
+.perf-skeleton { min-height: 250px; }
+.winrate-holder { height: 180px; }
+.winrate-center { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.winrate-value { font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--text); }
+
+/* --- Alokacja: pierścień + legenda HTML (nazwa, udział) --- */
+.alloc-layout { display: flex; align-items: center; gap: 24px; min-height: 300px; }
+.alloc-layout__chart { position: relative; flex: 0 0 220px; height: 220px; }
+.alloc-legend { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.alloc-legend__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+}
+.alloc-legend__item:last-child { border-bottom: 0; }
+.alloc-legend__swatch { flex-shrink: 0; width: 10px; height: 10px; border-radius: 3px; }
+.alloc-legend__name { flex: 1; min-width: 0; overflow: hidden; color: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
+.alloc-legend__pct { color: var(--text); font-size: 12px; }
+@media (max-width: 575.98px) {
+    .alloc-layout { flex-direction: column; align-items: stretch; }
+    .alloc-layout__chart { flex-basis: auto; width: 200px; height: 200px; margin: 0 auto; }
+}
+
+.tx-table-scroll { max-height: 480px; overflow-y: auto; }
+.tx-thead { z-index: 5; }
+
+/* --- Karta wykresu wartości (includes/value_chart.html, krok 5) --- */
+.chart-card {
+    margin-bottom: 2.5rem;
+    padding: 22px 24px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+}
+.chart-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.chart-card__title { margin: 0; font-size: 18px; font-weight: 600; }
+.value-chart__canvas { position: relative; width: 100%; height: 360px; }
+
+.chart-legend { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 12px; }
+.chart-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+}
+button.chart-legend__item:hover { background-color: rgba(255, 255, 255, 0.04); color: var(--text-2); }
+button.chart-legend__item:focus-visible { outline: 2px solid var(--gain); outline-offset: 1px; }
+.chart-legend__item[aria-pressed="false"] { opacity: 0.45; }
+.chart-legend__item[aria-pressed="false"] .chart-legend__label { text-decoration: line-through; }
+
+/* Próbka linii: kolor serii z tokenów, styl (ciągła / przerywana / kropkowana) jak na wykresie */
+.chart-legend__swatch { width: 16px; height: 0; border-top: 2.5px solid var(--muted); }
+.chart-legend__swatch--portfolio { border-top-color: var(--gain); }
+.chart-legend__swatch--invested { border-top: 2px dashed var(--chart-invested); }
+.chart-legend__swatch--sp500 { border-top: 2px dashed var(--chart-sp500); }
+.chart-legend__swatch--acwi { border-top: 2px dashed var(--chart-acwi); }
+.chart-legend__swatch--inflation { border-top: 2px dotted var(--chart-inflation); }
+.chart-legend__dot {
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--gain);
+    border-radius: 50%;
+    background-color: var(--surface);
+}
+
+@media (max-width: 767.98px) {
+    .chart-card { padding: 18px 16px 12px; }
+    .chart-card__title { font-size: 16px; }
+    .value-chart__canvas { height: 260px; }
+}

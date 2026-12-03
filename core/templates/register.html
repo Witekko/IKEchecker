@@ -1,23 +1,38 @@
 {% extends 'base_landing.html' %}
+{% load static %}
 
 {% block auth_content %}
 <div class="text-center mb-4">
-    <i class="fas fa-rocket fa-3x text-primary mb-3"></i>
-    <h2 class="fw-bold text-white ls-1">Create Account</h2>
-    <p class="text-muted small">Join us and streamline your portfolio tracking.</p>
+    <img src="{% static 'img/logo.svg' %}" alt="" width="44" height="44" class="mb-3">
+    <h2 class="fw-bold text-white">Create account</h2>
+    <p class="text-muted small">Track your IKE and brokerage portfolios in one place.</p>
 </div>
 
-<form method="post" action="{% url 'register' %}">
+<form method="post" action="{% url 'register' %}" class="auth-form">
     {% csrf_token %}
-    {{ form.as_p }}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2 small border-0 bg-danger bg-opacity-10 text-danger mb-3">
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% for field in form %}
+    <div class="mb-3">
+        <label for="{{ field.id_for_label }}" class="auth-form__label">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="auth-form__error">{{ error }}</div>{% endfor %}
+        {% if field.help_text %}<div class="auth-form__help">{{ field.help_text|safe }}</div>{% endif %}
+    </div>
+    {% endfor %}
 
     <div class="d-grid gap-2 mt-4">
-        <button type="submit" class="btn btn-primary fw-bold py-2">Sign in</button>
+        <button type="submit" class="btn btn-success fw-bold py-2">Create account</button>
     </div>
 </form>
 
 <div class="text-center mt-5">
     <span class="text-muted small">Already have an account?</span>
-    <a href="{% url 'login' %}" class="text-primary fw-bold text-decoration-none ms-1">Log in</a>
+    <a href="{% url 'login' %}" class="text-success fw-bold text-decoration-none ms-1">Log in</a>
 </div>
 {% endblock %}

@@ -1,0 +1,11 @@
+/* Szczegóły aktywa (przeniesione z asset_details.html). */
+.text-truncate-2 { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
+
+/* Wykres ceny: 450 px na desktopie, 320 px na telefonie (nadpisuje 300 px z main.css) */
+.asset-chart { height: 450px; }
+
+/* Kafelki u góry: liczby w JetBrains Mono jak w kafelkach dashboardu (krok 8) */
+.asset-kpis .card h4 { font-family: var(--font-num); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.asset-kpis .card h4 small { font-family: var(--font-ui); }
+.asset-kpis .card .small:not(.text-uppercase) { font-family: var(--font-num); }
+@media (max-width: 767.98px) { .asset-chart { height: 320px; } }

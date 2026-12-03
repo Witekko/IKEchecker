@@ -1,0 +1,31 @@
+{% comment %}
+Pozycje menu portfela (przełączanie, wszystkie, nowy). Używają: sidebar.html i mobile_topbar.html.
+   Wymaga w kontekście: icons (ścieżka do img/icons.svg), ptype (typ aktywnego portfela).
+{% endcomment %}
+<li class="dropdown-header">Switch portfolio</li>
+{% for p in all_portfolios %}
+<li>
+    <form method="post" action="{% url 'switch_portfolio' p.id %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="dropdown-item justify-content-between{% if p.id == active_portfolio.id %} active{% endif %}">
+            <span class="text-truncate">{{ p.name }}</span>
+            <span class="badge bg-secondary bg-opacity-25 text-secondary u-fs-06">{{ p.portfolio_type }}</span>
+        </button>
+    </form>
+</li>
+{% endfor %}
+<li>
+    <form method="post" action="{% url 'switch_portfolio' 0 %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="dropdown-item justify-content-between{% if ptype == 'CONSOLIDATED' %} active{% endif %}">
+            <span class="text-truncate">All portfolios</span>
+            <span class="badge bg-info bg-opacity-25 text-info u-fs-06">ALL</span>
+        </button>
+    </form>
+</li>
+<li><hr class="dropdown-divider"></li>
+<li>
+    <a class="dropdown-item text-success" href="#" data-bs-toggle="modal" data-bs-target="#createPortfolioModal">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="{{ icons }}#plus"></use></svg>Create new portfolio
+    </a>
+</li>

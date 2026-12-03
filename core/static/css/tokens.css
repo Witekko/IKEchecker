@@ -1,0 +1,93 @@
+/*
+ * Design tokens: IKE_TRACKER_REFRESH_PLAN.md, sekcja 3 ("Ledger Night").
+ *
+ * Krok 2: wartości Ledger Night. Mapowanie na Bootstrapa: bootstrap-theme.css.
+ * Wykresy czytają te same tokeny przez js/theme.js.
+ *
+ * Uwaga: nie definiuj tu `--radius` (bez sufiksu). `.skeleton` w main.css
+ * odwołuje się do niego i dostaje wartość domyślną (0).
+ */
+:root {
+    /* --- tła --- */
+    --bg: #0A0F0D;                         /* strona */
+    --surface: #111815;                    /* karty */
+    --bg-raised: #0C1310;                  /* sidebar */
+    --surface-2: #16201C;                  /* elementy w kartach */
+    --surface-3: #1B2722;                  /* tory wykresów, inputy */
+    --line: rgba(255, 255, 255, 0.07);
+    --line-strong: rgba(255, 255, 255, 0.12);
+
+    --bg-rgb: 10, 15, 13;
+    --surface-rgb: 17, 24, 21;
+    --surface-2-rgb: 22, 32, 28;
+
+    /* --- tekst --- */
+    --text: #E8EFEA;
+    --text-2: #A9BBB2;                     /* opisy */
+    --muted: #8FA39A;                      /* etykiety (6.8:1 na --surface) */
+
+    /* --- akcenty --- */
+    --gain: #2EE88E;                       /* zysk, CTA, aktywne */
+    --gain-hover: #7CF5B8;
+    --gain-press: #25C97A;
+    --gain-soft: rgba(46, 232, 142, 0.12);
+    --gain-line: rgba(46, 232, 142, 0.3);  /* obramowania z akcentem */
+    --on-gain: #06110C;                    /* tekst na zielonym przycisku */
+    --loss: #FF7A7A;                       /* strata */
+    --loss-soft: rgba(255, 122, 122, 0.12);
+    --dividend: #F2B84B;                   /* wszystko, co dotyczy dywidend */
+    --on-dividend: #1A1405;
+    --info: #7FB2FF;
+
+    --gain-rgb: 46, 232, 142;
+    --loss-rgb: 255, 122, 122;
+    --dividend-rgb: 242, 184, 75;
+    --info-rgb: 127, 178, 255;
+
+    /* --- wykresy --- */
+    --chart-invested: #5B6F66;             /* linia wpłat (przerywana) */
+    --chart-sp500: #7FB2FF;                /* porównania w trybie % */
+    --chart-acwi: #B79CFF;
+    --chart-inflation: #A9BBB2;
+    /* kategorie (alokacja): 4 odcienie bez zieleni zysku, czerwieni straty i bursztynu dywidend.
+       Sprawdzone walidatorem palety (skill dataviz) na --surface: wszystkie progi poza ostrzeżeniem
+       CVD 7.1 (dopuszczalne przy 2 px odstępie między wycinkami i legendzie). Więcej pozycji -> „Other”. */
+    --cat-1: #3D7FE6;
+    --cat-2: #00A8A8;
+    --cat-3: #9887EF;
+    --cat-4: #E24DBB;
+    --cat-other: #5B6F66;
+
+    /* --- mapa cieplna: 5 stopni --- */
+    --heat-up-2: #1F7A4F;
+    --heat-up-1: #22483A;
+    --heat-0: #33413B;
+    --heat-down-1: #5E2B2B;
+    --heat-down-2: #7A2F2F;
+
+    /* --- typografia (fonty: Fontsource przez jsDelivr, link w base*.html) --- */
+    --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Space Grotesk Variable', 'Space Grotesk', var(--font-ui);
+    --font-num: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    --font-size-base: 0.875rem;            /* 14 px */
+
+    /* --- kształty --- */
+    --radius-sm: 10px;    /* przyciski, pola */
+    --radius-md: 14px;    /* kafelki */
+    --radius-lg: 20px;    /* karty */
+    --radius-pill: 999px;
+
+    /* --- odstępy (siatka 4 px) --- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --card-gap: 20px;
+
+    /* --- ruch --- */
+    --dur-fast: 150ms;
+    --dur-base: 250ms;
+    --dur-countup: 800ms;
+}
