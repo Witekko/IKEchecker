@@ -9,6 +9,7 @@ Każda spółka jest odświeżana najwyżej raz na dobę (Asset.dividends_checke
 sieci kolejna próba najwcześniej za godzinę, żeby nie zasypywać Yahoo zapytaniami.
 """
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone as dt_timezone
 from decimal import Decimal, InvalidOperation
 
@@ -76,28 +77,70 @@ def fetch_dividend_events(yahoo_ticker, today=None):
     return [(ex, amt, pay) for ex, (amt, pay) in sorted(events.items())]
 
 
+def _backoff_key(asset):
+    return f'dividends_backoff:{asset.pk}'
+
+
+def _is_due(asset, now, force=False):
+    """Czy pytać Yahoo: aktywo z tickerem, ostatnie sprawdzenie starsze niż doba, brak blokady po błędzie."""
+    if not asset.yahoo_ticker or asset.symbol == 'CASH':
+        return False
+    if force:
+        return True
+    if asset.dividends_checked_at and now - asset.dividends_checked_at < REFRESH_AFTER:
+        return False
+    return not cache.get(_backoff_key(asset))
+
+
+def _fetch_failed(asset, exc):
+    logger.warning("Dividend fetch failed for %s: %s", asset.symbol, exc)
+    cache.set(_backoff_key(asset), True, RETRY_AFTER_ERROR)
+
+
 def refresh_dividends(asset, force=False):
     """Pobiera dywidendy aktywa z Yahoo, jeśli ostatnie sprawdzenie jest starsze niż doba.
 
     Zwraca True, gdy dane zostały pobrane. Błąd sieci nie przerywa strony: zostają stare dane.
     """
-    if not asset.yahoo_ticker or asset.symbol == 'CASH':
-        return False
     now = timezone.now()
-    if not force and asset.dividends_checked_at and now - asset.dividends_checked_at < REFRESH_AFTER:
+    if not _is_due(asset, now, force):
         return False
-    backoff_key = f'dividends_backoff:{asset.pk}'
-    if not force and cache.get(backoff_key):
-        return False
-
     today = timezone.localdate()
     try:
         events = fetch_dividend_events(asset.yahoo_ticker, today=today)
     except Exception as exc:  # noqa: BLE001
-        logger.warning("Dividend fetch failed for %s: %s", asset.symbol, exc)
-        cache.set(backoff_key, True, RETRY_AFTER_ERROR)
+        _fetch_failed(asset, exc)
         return False
+    _store(asset, events, today, now)
+    return True
 
+
+def refresh_many(assets, max_workers=6):
+    """Jak refresh_dividends dla wielu aktywów naraz: Yahoo pytane równolegle, zapis do bazy w tym wątku.
+
+    Zwraca liczbę aktywów, dla których dane zostały pobrane.
+    """
+    now = timezone.now()
+    due = [a for a in assets if _is_due(a, now)]
+    if not due:
+        return 0
+    today = timezone.localdate()
+    fetched = 0
+    with ThreadPoolExecutor(max_workers=min(max_workers, len(due))) as pool:
+        futures = [(a, pool.submit(fetch_dividend_events, a.yahoo_ticker, today)) for a in due]
+        for asset, future in futures:
+            try:
+                events = future.result()
+            except Exception as exc:  # noqa: BLE001
+                _fetch_failed(asset, exc)
+                continue
+            _store(asset, events, today, now)
+            fetched += 1
+    return fetched
+
+
+def _store(asset, events, today, now):
+    """Zapisuje pobrane zdarzenia i znacznik sprawdzenia."""
     for ex_date, amount, pay_date in events:
         DividendEvent.objects.update_or_create(
             asset=asset, ex_date=ex_date, defaults={'amount': amount, 'pay_date': pay_date})
@@ -107,7 +150,6 @@ def refresh_dividends(asset, force=False):
 
     asset.dividends_checked_at = now
     asset.save(update_fields=['dividends_checked_at'])
-    return True
 
 
 def dividend_summary(asset, today=None):

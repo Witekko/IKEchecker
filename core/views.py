@@ -700,3 +700,12 @@ def watchlist_toggle_api(request, symbol):
     if watched is None:
         return JsonResponse({'error': 'not found'}, status=404)
     return JsonResponse({'symbol': symbol, 'watched': watched})
+
+
+# --- Kalendarz dywidend (services/dividend_calendar.py, js/dividend_calendar.js) ---
+
+@login_required
+def dividend_calendar_api(request):
+    """Nadchodzące dywidendy z akcji aktywnego portfela na 12 miesięcy (strona Dividends i kafelek na dashboardzie)."""
+    from .services.dividend_calendar import build_calendar
+    return JsonResponse(build_calendar(request.user, get_active_portfolio(request)))

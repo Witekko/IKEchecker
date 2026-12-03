@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_css %}<link href="{% static 'css/pages/dividends.css' %}?v=1" rel="stylesheet">{% endblock %}
+
 
 
 {% block content %}
@@ -40,6 +42,8 @@
             {% endif %}
         </div>
     </div>
+
+    {% include 'includes/dividend_calendar.html' %}
 
     {% if years_labels %}
     <div class="row g-4 mb-5">
@@ -118,6 +122,7 @@
     {{ all_monthly_data|json_script:"d-all-months" }}
 
     <script src="{% static 'js/charts_dividends.js' %}?v=2"></script>
+    <script src="{% static 'js/dividend_calendar.js' %}?v=1"></script>
     <script src="{% static 'js/tables.js' %}"></script>
 
 {% endblock %}
