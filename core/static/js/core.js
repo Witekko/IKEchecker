@@ -107,3 +107,31 @@ document.addEventListener('DOMContentLoaded', function() {
 window.addEventListener('pageshow', (e) => {
     if(e.persisted) document.getElementById('page-loader').style.display = 'none';
 });
+
+// Poświata pod kursorem na kartach (components.css: .has-glow). Tylko mysz, na dotyku nic się nie dzieje.
+(function () {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const CARDS = '.card, .chart-card, .value-card, .stat-tile';
+    let current = null, x = 0, y = 0, queued = false;
+
+    function place() {
+        queued = false;
+        if (!current) return;
+        const r = current.getBoundingClientRect();
+        current.style.setProperty('--glow-x', (x - r.left) + 'px');
+        current.style.setProperty('--glow-y', (y - r.top) + 'px');
+    }
+    function setCard(card) {
+        if (card === current) return;
+        if (current) current.classList.remove('has-glow');
+        current = card;
+        if (current) current.classList.add('has-glow');
+    }
+    document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        setCard(e.target.closest ? e.target.closest(CARDS) : null);
+        x = e.clientX; y = e.clientY;
+        if (current && !queued) { queued = true; requestAnimationFrame(place); }
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => setCard(null));
+})();
