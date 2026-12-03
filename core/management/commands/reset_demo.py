@@ -6,7 +6,7 @@ from decimal import Decimal
 from core.models import Portfolio, Transaction, Asset
 
 class Command(BaseCommand):
-    help = 'Laduje dane 1:1 z Twojego JSON (bez NVIDIA)'
+    help = 'Odtwarza portfel demo: prawdziwe konto IKE z XTB do 13.01.2026 (bez NVIDIA), dalej 2026 na prawdziwych cenach'
 
     def handle(self, *args, **kwargs):
         # ========================================================
@@ -29,15 +29,15 @@ class Command(BaseCommand):
         # 4. Nowy Portfel
         portfolio = Portfolio.objects.create(
             user=user,
-            name="IKE Demo (Real Data 1:1)",
+            name="IKE Demo",
             portfolio_type='IKE',
             currency='PLN'
         )
 
-        self.stdout.write("--- IMPORT DANYCH 1:1 (START) ---")
+        self.stdout.write("--- IMPORT DANYCH DEMO (START) ---")
 
         # =======================================================
-        # DANE SUROWE (Twoje dane 1:1)
+        # DANE SUROWE: do 13.01.2026 wyciąg 1:1 z prawdziwego konta, od 15.01.2026 dopisany rok 2026
         # =======================================================
         RAW_DATA = [
             # --- AKTYWA ---
@@ -138,6 +138,67 @@ class Command(BaseCommand):
             {"model": "core.transaction", "pk": 446, "fields": {"asset": 1, "date": "2026-01-13T11:41:41.890Z", "type": "CLOSE", "amount": "0.32", "quantity": "0.0000", "price": null, "comment": "Profit of position"}},
             {"model": "core.transaction", "pk": 447, "fields": {"asset": 1, "date": "2026-01-13T11:41:41.890Z", "type": "SELL", "amount": "100.43", "quantity": "0.4006", "price": null, "comment": "CLOSE BUY"}},
             {"model": "core.transaction", "pk": 448, "fields": {"asset": 14, "date": "2026-01-13T11:57:46.757Z", "type": "BUY", "amount": "-101.70", "quantity": "0.7478", "price": null, "comment": "OPEN BUY"}},
+
+            # --- 2026 (dopisane do demo, plan 7.2 pkt 2) ---
+            # Wpłaty: 1 500 zł w styczniu i 2 000 zł co miesiąc od lutego do listopada = 21 500 zł (76% limitu IKE 2026).
+            # Zakupy po cenie zamknięcia z dnia transakcji (Yahoo); ETF-y w EUR przeliczone kursem EURPLN z tego dnia.
+            # Dywidendy: kwota brutto na akcję z Yahoo x akcje posiadane przed dniem ex-dividend; data = dzień ex-dividend
+            # (XTB księguje w dniu wypłaty, zwykle kilka dni później). Na IKE bez podatku od dywidend z GPW.
+            # Sprzedaże w formacie XTB: SELL = koszt FIFO, CLOSE = wynik. PAS.PL ze stratą, część XTB.PL z zyskiem.
+            {"model": "core.transaction", "pk": 1001, "fields": {"asset": 18, "date": "2026-01-15T12:10:00.000Z", "type": "DEPOSIT", "amount": "1500.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1002, "fields": {"asset": 3, "date": "2026-01-15T12:12:00.000Z", "type": "BUY", "amount": "-699.99", "quantity": "4.0434", "price": "41.12", "comment": "OPEN BUY 4.0434 @ 41.12"}},
+            {"model": "core.transaction", "pk": 1003, "fields": {"asset": 6, "date": "2026-01-15T12:13:00.000Z", "type": "BUY", "amount": "-500.00", "quantity": "6.7385", "price": "74.20", "comment": "OPEN BUY 6.7385 @ 74.20"}},
+            {"model": "core.transaction", "pk": 1004, "fields": {"asset": 7, "date": "2026-01-15T12:14:00.000Z", "type": "BUY", "amount": "-279.99", "quantity": "0.9517", "price": "294.20", "comment": "OPEN BUY 0.9517 @ 294.20"}},
+            {"model": "core.transaction", "pk": 1005, "fields": {"asset": 7, "date": "2026-01-28T10:00:00.000Z", "type": "DIVIDEND", "amount": "42.49", "quantity": "0.0000", "price": null, "comment": "SNT.PL PLN 10.7500/ SHR"}},
+            {"model": "core.transaction", "pk": 1006, "fields": {"asset": 18, "date": "2026-02-10T12:10:00.000Z", "type": "DEPOSIT", "amount": "2000.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1007, "fields": {"asset": 5, "date": "2026-02-10T12:12:00.000Z", "type": "BUY", "amount": "-899.54", "quantity": "0.1757", "price": "1217.40", "comment": "OPEN BUY 0.1757 @ 1217.40"}},
+            {"model": "core.transaction", "pk": 1008, "fields": {"asset": 2, "date": "2026-02-10T12:13:00.000Z", "type": "BUY", "amount": "-600.00", "quantity": "5.4965", "price": "109.16", "comment": "OPEN BUY 5.4965 @ 109.16"}},
+            {"model": "core.transaction", "pk": 1009, "fields": {"asset": 14, "date": "2026-02-10T12:14:00.000Z", "type": "BUY", "amount": "-499.99", "quantity": "3.4013", "price": "147.00", "comment": "OPEN BUY 3.4013 @ 147.00"}},
+            {"model": "core.transaction", "pk": 1010, "fields": {"asset": 18, "date": "2026-03-10T12:10:00.000Z", "type": "DEPOSIT", "amount": "2000.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1011, "fields": {"asset": 16, "date": "2026-03-10T12:12:00.000Z", "type": "BUY", "amount": "-1249.90", "quantity": "0.4684", "price": "628.80", "comment": "OPEN BUY 0.4684 @ 628.80"}},
+            {"model": "core.transaction", "pk": 1012, "fields": {"asset": 4, "date": "2026-03-10T12:13:00.000Z", "type": "BUY", "amount": "-750.00", "quantity": "11.6027", "price": "64.64", "comment": "OPEN BUY 11.6027 @ 64.64"}},
+            {"model": "core.transaction", "pk": 1013, "fields": {"asset": 18, "date": "2026-04-10T12:10:00.000Z", "type": "DEPOSIT", "amount": "2000.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1014, "fields": {"asset": 3, "date": "2026-04-10T12:12:00.000Z", "type": "BUY", "amount": "-800.00", "quantity": "4.4587", "price": "42.30", "comment": "OPEN BUY 4.4587 @ 42.30"}},
+            {"model": "core.transaction", "pk": 1015, "fields": {"asset": 9, "date": "2026-04-10T12:13:00.000Z", "type": "BUY", "amount": "-700.00", "quantity": "3.9548", "price": "177.00", "comment": "OPEN BUY 3.9548 @ 177.00"}},
+            {"model": "core.transaction", "pk": 1016, "fields": {"asset": 13, "date": "2026-04-10T12:14:00.000Z", "type": "BUY", "amount": "-499.99", "quantity": "1.4684", "price": "340.50", "comment": "OPEN BUY 1.4684 @ 340.50"}},
+            {"model": "core.transaction", "pk": 1017, "fields": {"asset": 18, "date": "2026-05-11T12:10:00.000Z", "type": "DEPOSIT", "amount": "2000.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1018, "fields": {"asset": 5, "date": "2026-05-11T12:12:00.000Z", "type": "BUY", "amount": "-999.53", "quantity": "0.1652", "price": "1428.00", "comment": "OPEN BUY 0.1652 @ 1428.00"}},
+            {"model": "core.transaction", "pk": 1019, "fields": {"asset": 6, "date": "2026-05-11T12:13:00.000Z", "type": "BUY", "amount": "-599.99", "quantity": "5.6011", "price": "107.12", "comment": "OPEN BUY 5.6011 @ 107.12"}},
+            {"model": "core.transaction", "pk": 1020, "fields": {"asset": 8, "date": "2026-05-11T12:14:00.000Z", "type": "BUY", "amount": "-400.00", "quantity": "2.0010", "price": "199.90", "comment": "OPEN BUY 2.0010 @ 199.90"}},
+            {"model": "core.transaction", "pk": 1021, "fields": {"asset": 18, "date": "2026-06-10T12:10:00.000Z", "type": "DEPOSIT", "amount": "2000.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1022, "fields": {"asset": 16, "date": "2026-06-10T12:12:00.000Z", "type": "BUY", "amount": "-999.74", "quantity": "0.3458", "price": "681.70", "comment": "OPEN BUY 0.3458 @ 681.70"}},
+            {"model": "core.transaction", "pk": 1023, "fields": {"asset": 2, "date": "2026-06-10T12:13:00.000Z", "type": "BUY", "amount": "-599.99", "quantity": "4.1637", "price": "144.10", "comment": "OPEN BUY 4.1637 @ 144.10"}},
+            {"model": "core.transaction", "pk": 1024, "fields": {"asset": 9, "date": "2026-06-10T12:14:00.000Z", "type": "BUY", "amount": "-399.99", "quantity": "2.1276", "price": "188.00", "comment": "OPEN BUY 2.1276 @ 188.00"}},
+            {"model": "core.transaction", "pk": 1025, "fields": {"asset": 6, "date": "2026-06-12T10:00:00.000Z", "type": "DIVIDEND", "amount": "58.36", "quantity": "0.0000", "price": null, "comment": "XTB.PL PLN 4.0700/ SHR"}},
+            {"model": "core.transaction", "pk": 1026, "fields": {"asset": 2, "date": "2026-06-17T10:00:00.000Z", "type": "DIVIDEND", "amount": "77.28", "quantity": "0.0000", "price": null, "comment": "PKN.PL PLN 8.0000/ SHR"}},
+            {"model": "core.transaction", "pk": 1027, "fields": {"asset": 14, "date": "2026-06-24T10:00:00.000Z", "type": "DIVIDEND", "amount": "10.37", "quantity": "0.0000", "price": null, "comment": "PAS.PL PLN 2.5000/ SHR"}},
+            {"model": "core.transaction", "pk": 1028, "fields": {"asset": 9, "date": "2026-06-30T10:00:00.000Z", "type": "DIVIDEND", "amount": "24.17", "quantity": "0.0000", "price": null, "comment": "CBF.PL PLN 2.5000/ SHR"}},
+            {"model": "core.transaction", "pk": 1029, "fields": {"asset": 14, "date": "2026-07-01T12:10:00.000Z", "type": "CLOSE", "amount": "-100.48", "quantity": "0.0000", "price": null, "comment": "Profit of position"}},
+            {"model": "core.transaction", "pk": 1030, "fields": {"asset": 14, "date": "2026-07-01T12:10:00.000Z", "type": "SELL", "amount": "601.69", "quantity": "4.1491", "price": "120.80", "comment": "CLOSE BUY"}},
+            {"model": "core.transaction", "pk": 1031, "fields": {"asset": 18, "date": "2026-07-10T12:10:00.000Z", "type": "DEPOSIT", "amount": "2000.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1032, "fields": {"asset": 3, "date": "2026-07-10T12:12:00.000Z", "type": "BUY", "amount": "-999.99", "quantity": "4.8322", "price": "47.82", "comment": "OPEN BUY 4.8322 @ 47.82"}},
+            {"model": "core.transaction", "pk": 1033, "fields": {"asset": 13, "date": "2026-07-10T12:13:00.000Z", "type": "BUY", "amount": "-499.97", "quantity": "1.3386", "price": "373.50", "comment": "OPEN BUY 1.3386 @ 373.50"}},
+            {"model": "core.transaction", "pk": 1034, "fields": {"asset": 4, "date": "2026-07-10T12:14:00.000Z", "type": "BUY", "amount": "-800.00", "quantity": "11.5240", "price": "69.42", "comment": "OPEN BUY 11.5240 @ 69.42"}},
+            {"model": "core.transaction", "pk": 1035, "fields": {"asset": 13, "date": "2026-07-29T10:00:00.000Z", "type": "DIVIDEND", "amount": "57.98", "quantity": "0.0000", "price": null, "comment": "MBR.PL PLN 15.2300/ SHR"}},
+            {"model": "core.transaction", "pk": 1036, "fields": {"asset": 18, "date": "2026-08-10T12:10:00.000Z", "type": "DEPOSIT", "amount": "2000.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1037, "fields": {"asset": 5, "date": "2026-08-10T12:12:00.000Z", "type": "BUY", "amount": "-999.82", "quantity": "0.1578", "price": "1475.00", "comment": "OPEN BUY 0.1578 @ 1475.00"}},
+            {"model": "core.transaction", "pk": 1038, "fields": {"asset": 8, "date": "2026-08-10T12:13:00.000Z", "type": "BUY", "amount": "-499.98", "quantity": "1.6286", "price": "307.00", "comment": "OPEN BUY 1.6286 @ 307.00"}},
+            {"model": "core.transaction", "pk": 1039, "fields": {"asset": 4, "date": "2026-08-10T12:14:00.000Z", "type": "BUY", "amount": "-499.99", "quantity": "6.8436", "price": "73.06", "comment": "OPEN BUY 6.8436 @ 73.06"}},
+            {"model": "core.transaction", "pk": 1040, "fields": {"asset": 8, "date": "2026-08-28T10:00:00.000Z", "type": "DIVIDEND", "amount": "32.29", "quantity": "0.0000", "price": null, "comment": "DIG.PL PLN 5.0000/ SHR"}},
+            {"model": "core.transaction", "pk": 1041, "fields": {"asset": 6, "date": "2026-09-14T12:10:00.000Z", "type": "CLOSE", "amount": "515.78", "quantity": "0.0000", "price": null, "comment": "Profit of position"}},
+            {"model": "core.transaction", "pk": 1042, "fields": {"asset": 6, "date": "2026-09-14T12:10:00.000Z", "type": "SELL", "amount": "506.92", "quantity": "7.0000", "price": "146.10", "comment": "CLOSE BUY"}},
+            {"model": "core.transaction", "pk": 1043, "fields": {"asset": 18, "date": "2026-09-15T12:10:00.000Z", "type": "DEPOSIT", "amount": "2000.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1044, "fields": {"asset": 16, "date": "2026-09-15T12:12:00.000Z", "type": "BUY", "amount": "-1599.98", "quantity": "0.5203", "price": "708.78", "comment": "OPEN BUY 0.5203 @ 708.78"}},
+            {"model": "core.transaction", "pk": 1045, "fields": {"asset": 9, "date": "2026-09-15T12:13:00.000Z", "type": "BUY", "amount": "-799.98", "quantity": "4.0526", "price": "197.40", "comment": "OPEN BUY 4.0526 @ 197.40"}},
+            {"model": "core.transaction", "pk": 1046, "fields": {"asset": 3, "date": "2026-09-15T12:14:00.000Z", "type": "BUY", "amount": "-800.00", "quantity": "3.9496", "price": "46.69", "comment": "OPEN BUY 3.9496 @ 46.69"}},
+            {"model": "core.transaction", "pk": 1047, "fields": {"asset": 4, "date": "2026-09-16T10:00:00.000Z", "type": "DIVIDEND", "amount": "143.86", "quantity": "0.0000", "price": null, "comment": "PZU.PL PLN 4.8000/ SHR"}},
+            {"model": "core.transaction", "pk": 1048, "fields": {"asset": 18, "date": "2026-10-12T12:10:00.000Z", "type": "DEPOSIT", "amount": "2000.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1049, "fields": {"asset": 3, "date": "2026-10-12T12:12:00.000Z", "type": "BUY", "amount": "-1000.00", "quantity": "4.6854", "price": "48.75", "comment": "OPEN BUY 4.6854 @ 48.75"}},
+            {"model": "core.transaction", "pk": 1050, "fields": {"asset": 7, "date": "2026-10-12T12:13:00.000Z", "type": "BUY", "amount": "-499.98", "quantity": "1.4084", "price": "355.00", "comment": "OPEN BUY 1.4084 @ 355.00"}},
+            {"model": "core.transaction", "pk": 1051, "fields": {"asset": 2, "date": "2026-10-12T12:14:00.000Z", "type": "BUY", "amount": "-499.99", "quantity": "3.2492", "price": "153.88", "comment": "OPEN BUY 3.2492 @ 153.88"}},
+            {"model": "core.transaction", "pk": 1052, "fields": {"asset": 18, "date": "2026-11-10T12:10:00.000Z", "type": "DEPOSIT", "amount": "2000.00", "quantity": "0.0000", "price": null, "comment": "Transfer in"}},
+            {"model": "core.transaction", "pk": 1053, "fields": {"asset": 5, "date": "2026-11-10T12:12:00.000Z", "type": "BUY", "amount": "-999.70", "quantity": "0.1599", "price": "1426.20", "comment": "OPEN BUY 0.1599 @ 1426.20"}},
+            {"model": "core.transaction", "pk": 1054, "fields": {"asset": 16, "date": "2026-11-10T12:13:00.000Z", "type": "BUY", "amount": "-999.73", "quantity": "0.3141", "price": "726.06", "comment": "OPEN BUY 0.3141 @ 726.06"}},
         ]
 
         # 4. Import Aktywow (Z mapowaniem PK)

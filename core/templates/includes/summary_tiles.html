@@ -27,15 +27,15 @@ Karta wartości portfela + kafelki wyników (krok 4, makieta „Dashboard — de
     </div>
 
     <div class="value-card__kpis">
-        <div class="kpi" title="Time-weighted return: how the investments performed, ignoring when and how much you deposited.">
+        <div class="kpi" tabindex="0" title="Time-weighted return: how the investments performed, ignoring when and how much you deposited.">
             <div class="kpi__label">TWR{% if rs != 'MAX' %} · {{ rs }}{% endif %}</div>
             <div id="val-twr" class="kpi__value num delta {{ tile_twr|tone }}"><span id="cu-twr">{% if tile_twr is not None %}{{ tile_twr|signed }}{% else %}<span class="skeleton d-inline-block rounded sk-w-55 sk-h-18"></span>{% endif %}</span>%</div>
         </div>
-        <div class="kpi" title="Money-weighted return (XIRR): your annualised result, including the timing and size of your deposits.">
+        <div class="kpi" tabindex="0" title="Money-weighted return (XIRR): your annualised result, including the timing and size of your deposits.">
             <div class="kpi__label">MWR{% if rs != 'MAX' %} · {{ rs }}{% endif %}</div>
             <div id="val-mwr" class="kpi__value num delta {{ tile_mwr|tone }}"><span id="cu-mwr">{% if tile_mwr is not None %}{{ tile_mwr|signed }}{% else %}<span class="skeleton d-inline-block rounded sk-w-55 sk-h-18"></span>{% endif %}</span>%</div>
         </div>
-        <div class="kpi" title="Highest total value the portfolio has reached.">
+        <div class="kpi" tabindex="0" title="Highest total value the portfolio has reached.">
             <div class="kpi__label">All-time high</div>
             <div class="kpi__value num"><span id="val-ath">{% if tile_ath_str %}{{ tile_ath_str|money_int }}{% else %}<span class="skeleton d-inline-block rounded sk-w-80 sk-h-18"></span>{% endif %}</span><span class="money-cur"> {{ cur }}</span></div>
         </div>
@@ -54,6 +54,11 @@ Karta wartości portfela + kafelki wyników (krok 4, makieta „Dashboard — de
     <div class="stat-tile">
         <div class="stat-tile__label">Dividends</div>
         <div id="val-dividends" class="stat-tile__value num text-dividend"><span id="cu-dividends">{% if tile_dividends_raw is not None %}{{ tile_dividends_str|signed }}{% else %}<span class="skeleton d-inline-block rounded sk-w-80 sk-h-16"></span>{% endif %}</span> <span class="money-cur">{{ cur }}</span></div>
+        {% if next_dividend %}
+        {# Najbliższa wypłata z kalendarza dywidend (js/dividend_calendar.js) #}
+        <a class="stat-tile__sub stat-tile__link d-block" id="div-next" href="{% url 'dividends' %}#calendar"
+           data-api="{% url 'dividend_calendar_api' %}"><span class="skeleton d-inline-block rounded sk-w-80 sk-h-14"></span></a>
+        {% endif %}
     </div>
     <div class="stat-tile stat-tile--movers" id="tile-movers" tabindex="0">
         <div class="stat-tile__label">Today's movers</div>

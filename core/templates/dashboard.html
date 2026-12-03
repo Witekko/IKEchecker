@@ -2,7 +2,7 @@
 {% load static %}
 {% load humanize %}
 
-{% block extra_css %}<link href="{% static 'css/pages/dashboard.css' %}" rel="stylesheet">{% endblock %}
+{% block extra_css %}<link href="{% static 'css/pages/dashboard.css' %}?v=3" rel="stylesheet">{% endblock %}
 
 {% block content %}
 
@@ -63,9 +63,13 @@
 
 {% include 'includes/consolidated_selector.html' %}
 
-{% include 'includes/summary_tiles.html' %}
+{% include 'includes/summary_tiles.html' with next_dividend=True %}
 
-{% include 'includes/value_chart.html' %}
+{% comment %}Wykres i mapa cieplna: na komputerze obok siebie (2/3 + 1/3), węziej jedno pod drugim.{% endcomment %}
+<div class="dash-top">
+    {% include 'includes/value_chart.html' %}
+    {% include 'includes/heatmap.html' %}
+</div>
 
 <div class="row mb-5 g-4">
     <div class="col-md-6">
@@ -224,6 +228,8 @@
 
 {% endif %}
 
-<script src="{% static 'js/charts_dashboard.js' %}?v=4"></script>
+<script src="{% static 'js/heatmap.js' %}?v=1"></script>
+<script src="{% static 'js/charts_dashboard.js' %}?v=5"></script>
+<script src="{% static 'js/dividend_calendar.js' %}?v=1"></script>
 
 {% endblock %}

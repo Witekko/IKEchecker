@@ -1,0 +1,24 @@
+{% comment %}
+Kalendarz dywidend (plan, pkt 6) na stronie Dividends. Dane: /api/dividends/calendar/ (services/dividend_calendar.py),
+rysuje js/dividend_calendar.js, style: css/pages/dividends.css. Do czasu odpowiedzi szkielety.
+{% endcomment %}
+<section class="card mb-5 div-cal" id="calendar" aria-labelledby="cal-title" aria-busy="true"
+         data-api="{% url 'dividend_calendar_api' %}">
+    <div class="div-cal__head">
+        <div>
+            <h2 class="section-title" id="cal-title">Upcoming dividends</h2>
+            <p class="section-sub">Next 12 months, from the shares you hold today.</p>
+        </div>
+        <div class="div-cal__total">
+            <div class="div-cal__total-label">Expected in 12 months</div>
+            <div class="div-cal__total-value num text-dividend" id="cal-total">
+                <span class="skeleton d-inline-block rounded sk-w-80 sk-h-18"></span>
+            </div>
+        </div>
+    </div>
+    <ol class="div-cal__months" id="cal-months" aria-label="Expected dividends per month">
+        {% for _ in "123456789012" %}<li class="div-cal__month"><span class="skeleton div-cal__bar"></span></li>{% endfor %}
+    </ol>
+    <div id="cal-list"></div>
+    <p class="div-cal__note" id="cal-note"></p>
+</section>

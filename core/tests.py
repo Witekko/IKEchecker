@@ -1,3 +1,4 @@
+import io
 from django.test import TestCase
 from django.utils import timezone
 from decimal import Decimal
@@ -673,6 +674,141 @@ class LowercaseEmailsMigrationTests(TestCase):
         self.assertEqual(no_email.email, "")
 
 
+class XtbImportMatchingTests(TestCase):
+    """Matching imported rows to existing transactions (base_importer._process_row)."""
+
+    def setUp(self):
+        from core.services.importers.base_importer import BaseImporter
+
+        class FrameImporter(BaseImporter):
+            def __init__(self, rows, portfolio):
+                super().__init__(file=None, portfolio=portfolio)
+                self.rows = rows
+
+            def load_dataframe(self):
+                return pd.DataFrame(self.rows)
+
+        self.FrameImporter = FrameImporter
+        user = User.objects.create_user(username="importuser", password="importpassword")
+        self.portfolio = Portfolio.objects.create(user=user, name="Import", portfolio_type=PortfolioType.STANDARD)
+        # Existing asset: the importer finds it by symbol, so there is no network lookup
+        self.pkn = Asset.objects.create(symbol="PKN.PL", yahoo_ticker="PKN.WA", currency="PLN", name="Orlen")
+
+    # Real rows from an XTB export (1.12.2026): one order for 2.2644 shares filled as 1 + 1 + 0.2644.
+    # The two 1-share parts are identical and their IDs differ by exactly 1.
+    PKN_ORDER = [
+        {'ID': 1547847612, 'Type': 'Stock purchase', 'Ticker': 'PKN.PL', 'Time': pd.Timestamp('2026-12-01 12:31:30.887'),
+         'Amount': -126.06, 'Comment': 'OPEN BUY PKN.PL 1/2.2644 @ 126.06'},
+        {'ID': 1547847611, 'Type': 'Stock purchase', 'Ticker': 'PKN.PL', 'Time': pd.Timestamp('2026-12-01 12:31:30.878'),
+         'Amount': -126.06, 'Comment': 'OPEN BUY PKN.PL 1/2.2644 @ 126.06'},
+        {'ID': 1547847610, 'Type': 'Stock purchase', 'Ticker': 'PKN.PL', 'Time': pd.Timestamp('2026-12-01 12:31:30.860'),
+         'Amount': -33.33, 'Comment': 'OPEN BUY PKN.PL 0.2644/2.2644 @ 126.06'},
+    ]
+
+    def run_import(self, rows):
+        return self.FrameImporter(rows, self.portfolio).process()
+
+    def xtb_ids(self):
+        return sorted(Transaction.objects.filter(portfolio=self.portfolio).values_list('xtb_id', flat=True))
+
+    def buggy_state(self):
+        """What the old importer left behind: the 611 part merged into the 612 one."""
+        Transaction.objects.filter(portfolio=self.portfolio).delete()
+        Transaction.objects.create(
+            portfolio=self.portfolio, asset=self.pkn, xtb_id="1547847612",
+            date=timezone.make_aware(pd.Timestamp('2026-12-01 12:31:30.887').to_pydatetime()),
+            type=TransactionType.BUY, amount=Decimal('-126.06'), quantity=Decimal('1'),
+            comment='OPEN BUY PKN.PL 1/2.2644 @ 126.06')
+
+    def test_identical_parts_of_one_order_are_separate_transactions(self):
+        stats = self.run_import(self.PKN_ORDER)
+        self.assertEqual(stats['added'], 3)
+        self.assertEqual(self.xtb_ids(), ['1547847610', '1547847611', '1547847612'])
+        total_qty = sum(t.quantity for t in Transaction.objects.filter(portfolio=self.portfolio))
+        self.assertEqual(total_qty, Decimal('2.2644'))
+
+    def test_importing_the_same_file_twice_adds_nothing(self):
+        self.run_import(self.PKN_ORDER)
+        stats = self.run_import(self.PKN_ORDER)
+        self.assertEqual((stats['added'], stats['updated']), (0, 3))
+        self.assertEqual(len(self.xtb_ids()), 3)
+
+    def test_reimport_restores_the_part_lost_by_the_old_matching(self):
+        for name, rows in (("file order", self.PKN_ORDER), ("reversed", list(reversed(self.PKN_ORDER)))):
+            with self.subTest(order=name):
+                self.buggy_state()
+                self.run_import(rows)
+                self.assertEqual(self.xtb_ids(), ['1547847610', '1547847611', '1547847612'])
+
+    def test_same_transaction_from_another_format_with_id_off_by_one_is_not_duplicated(self):
+        # Imported earlier from CSV, where XTB's ID was 1 higher than in the Excel export
+        row = dict(self.PKN_ORDER[2])
+        self.run_import([dict(row, ID=1547847611)])
+        stats = self.run_import([row])
+        self.assertEqual((stats['added'], stats['updated']), (0, 1))
+        self.assertEqual(self.xtb_ids(), ['1547847610'])
+
+    def test_manual_entry_without_id_does_not_break_the_row(self):
+        row = self.PKN_ORDER[2]
+        Transaction.objects.create(
+            portfolio=self.portfolio, asset=self.pkn, xtb_id=None,
+            date=timezone.make_aware(row['Time'].to_pydatetime()), type=TransactionType.BUY,
+            amount=Decimal('-33.33'), quantity=Decimal('0.2644'))
+        stats = self.run_import([row])
+        self.assertEqual((stats['added'], stats['skipped']), (1, 0))
+
+    def test_rows_that_cannot_be_imported_are_counted_but_the_total_line_is_not(self):
+        import numpy as np
+        rows = [
+            self.PKN_ORDER[2],
+            {'ID': np.nan, 'Type': 'Stock purchase', 'Ticker': 'PKN.PL', 'Time': pd.Timestamp('2026-12-01 13:00'),
+             'Amount': -10.0, 'Comment': 'OPEN BUY PKN.PL 0.1 @ 100'},
+            {'ID': np.nan, 'Type': 'Total', 'Ticker': np.nan, 'Time': np.nan, 'Amount': -169.39, 'Comment': np.nan},
+        ]
+        stats = self.run_import(rows)
+        self.assertEqual((stats['added'], stats['skipped']), (1, 1))
+        self.assertIn("missing ID", stats['skipped_details'][0])
+
+
+class XtbDateParsingTests(TestCase):
+    def test_xtb_time_values(self):
+        from core.services.importers.parsers import parse_xtb_datetime
+        cases = [
+            ('01.12.2026 12:31:30', (2026, 12, 1, 12, 31)),   # CSV, day first (pandas alone: 12 January)
+            ('02.12.2026 09:00', (2026, 12, 2, 9, 0)),
+            ('13.11.2026 08:00:00', (2026, 11, 13, 8, 0)),
+            ('01/12/2026 12:31:30', (2026, 12, 1, 12, 31)),
+            ('2026-12-01 12:31:30', (2026, 12, 1, 12, 31)),   # ISO stays ISO (dayfirst would break it)
+            ('2026-12-01 12:31:30.887', (2026, 12, 1, 12, 31)),
+            (pd.Timestamp('2026-12-01 12:31:30.887'), (2026, 12, 1, 12, 31)),  # Excel cell
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                dt = parse_xtb_datetime(raw)
+                self.assertEqual((dt.year, dt.month, dt.day, dt.hour, dt.minute), expected)
+                self.assertTrue(timezone.is_aware(dt))
+        for empty in (None, '', '   ', float('nan'), pd.NaT):
+            with self.subTest(raw=repr(empty)):
+                self.assertIsNone(parse_xtb_datetime(empty))
+
+
+class UploadMessagesTests(TestCase):
+    def setUp(self):
+        User.objects.create_user(username="msguser", password="msgpassword")
+        self.client.login(username="msguser", password="msgpassword")
+
+    @patch('core.views.process_xtb_file', return_value={
+        'added': 2, 'updated': 5, 'skipped': 1,
+        'skipped_details': ['Stock purchase 2026-12-01 13:00:00: missing ID']})
+    def test_skipped_rows_are_reported(self, mock_process):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        upload = SimpleUploadedFile("report.csv", b"ID;Type\n1;x\n", content_type="text/csv")
+        response = self.client.post(reverse('upload'), {'file': upload}, follow=True)
+        shown = [str(m) for m in response.context['messages']]
+        self.assertIn("Success! Added: 2 transactions, already imported: 5.", shown)
+        self.assertTrue(any("1 row(s) could not be imported" in m and "missing ID" in m for m in shown), shown)
+
+
 from django.test import SimpleTestCase
 from core.templatetags import ui_format
 
@@ -721,3 +857,274 @@ class TemplateCommentTests(SimpleTestCase):
                 if re.search(r"\{#(?!.*#\})", line):
                     offenders.append(f"{path.relative_to(root)}:{no}")
         self.assertEqual(offenders, [], "use {% comment %} for multi-line comments")
+
+
+class ResetDemoDataTests(TestCase):
+    """Demo ma pokazywać 2026: wpłaty pod limitem IKE, dywidendy i gotówkę, która nigdy nie jest ujemna."""
+
+    def test_demo_covers_2026_without_negative_cash(self):
+        from django.core.management import call_command
+        from django.db.models import Sum
+
+        call_command("reset_demo", stdout=io.StringIO())
+        txs = Transaction.objects.filter(portfolio__user__username="demo_user")
+        year = txs.filter(date__year=2026)
+
+        deposits = year.filter(type="DEPOSIT").aggregate(s=Sum("amount"))["s"]
+        self.assertEqual(deposits, Decimal("21500.00"))
+        self.assertLessEqual(deposits, Decimal("28260"))  # limit IKE 2026
+        self.assertEqual(year.filter(type="DIVIDEND").count(), 8)
+        self.assertEqual(year.filter(type="SELL", date__month__gte=2).count(), 2)
+
+        cash = Decimal("0")
+        for t in txs.order_by("date", "pk"):
+            cash += t.amount
+            if t.date.year < 2026:  # wyciąg 1:1 z 2025 ma grosze rozbieżności XTB
+                continue
+            self.assertGreaterEqual(cash, Decimal("-0.01"), f"gotówka ujemna po {t.date} {t.type}")
+
+
+class HoldingsSnapshotTests(SimpleTestCase):
+    """Paczka pozycji dla mapy cieplnej: tylko otwarte, od największej, krótkie klucze."""
+
+    def test_open_positions_sorted_by_value(self):
+        from core.services.portfolio import holdings_snapshot
+
+        def asset(symbol, value, closed=False):
+            return {'symbol': symbol, 'name': symbol + ' SA', 'value_pln': value, 'share_pct': 10.0,
+                    'day_change_pct': -1.234, 'gain_percent': 5.0, 'is_closed': closed}
+
+        rows = holdings_snapshot([asset('A.PL', 100.0), asset('B.PL', 300.0),
+                                  asset('C.PL', 0.0, closed=True), asset('D.PL', 0.0)])
+        self.assertEqual([r['s'] for r in rows], ['B.PL', 'A.PL'])
+        self.assertEqual(rows[0], {'s': 'B.PL', 'n': 'B.PL SA', 'v': 300.0, 'w': 10.0, 'd': -1.23, 'r': 5.0})
+
+
+class DividendDataTests(TestCase):
+    """Dywidendy spółek z Yahoo: zapis, odświeżanie raz na dobę, stopa liczona z historii."""
+
+    def setUp(self):
+        self.asset = Asset.objects.create(symbol="CDR.PL", yahoo_ticker="CDR.WA", currency="PLN",
+                                          name="CD Projekt", last_price=Decimal("250.00"))
+        from django.core.cache import cache
+        cache.clear()  # blokada po błędzie sieci jest w cache, a pk aktywa się powtarza
+
+    def _fake_ticker(self, info=None, info_error=None):
+        from unittest.mock import MagicMock
+        tk = MagicMock()
+        tk.dividends = pd.Series([1.0, 2.5], index=pd.to_datetime(["2025-06-27", "2026-06-20"]))
+        if info_error:
+            type(tk).info = property(lambda self: (_ for _ in ()).throw(info_error))
+        else:
+            tk.info = info or {}
+        return tk
+
+    def test_refresh_saves_history_and_announced_dividend(self):
+        from unittest.mock import patch
+        from datetime import date
+        from core.models import DividendEvent
+        from core.services import dividend_data
+
+        announced = int(timezone.datetime(2026, 12, 21, tzinfo=timezone.UTC).timestamp())
+        tk = self._fake_ticker(info={"exDividendDate": announced, "lastDividendDate": announced,
+                                     "lastDividendValue": 1.2})
+        with patch.object(dividend_data.yf, "Ticker", return_value=tk),                 patch.object(dividend_data.timezone, "localdate", return_value=date(2026, 12, 3)):
+            self.assertTrue(dividend_data.refresh_dividends(self.asset))
+            self.assertFalse(dividend_data.refresh_dividends(self.asset))  # druga próba tego samego dnia
+            summary = dividend_data.dividend_summary(self.asset, today=date(2026, 12, 3))
+
+        self.assertEqual(DividendEvent.objects.filter(asset=self.asset).count(), 3)
+        self.assertEqual(summary["ttm_dps"], 2.5)
+        self.assertEqual(summary["yield_pct"], 1.0)  # 2.50 / 250.00
+        self.assertEqual(summary["last"]["ex_date"], "2026-06-20")
+        self.assertEqual(summary["next"], {"ex_date": "2026-12-21", "amount": 1.2, "pay_date": None})
+
+    def test_missing_fundamentals_keeps_history(self):
+        from unittest.mock import patch
+        from core.services import dividend_data
+
+        tk = self._fake_ticker(info_error=Exception("404 No fundamentals data found"))
+        with patch.object(dividend_data.yf, "Ticker", return_value=tk):
+            self.assertTrue(dividend_data.refresh_dividends(self.asset))
+        self.assertEqual(self.asset.dividend_events.count(), 2)
+
+    def test_network_error_backs_off(self):
+        from unittest.mock import patch
+        from django.core.cache import cache
+        from core.services import dividend_data
+
+        cache.clear()
+        with patch.object(dividend_data.yf, "Ticker", side_effect=ConnectionError("offline")) as ticker:
+            self.assertFalse(dividend_data.refresh_dividends(self.asset))
+            self.assertFalse(dividend_data.refresh_dividends(self.asset))
+        self.assertEqual(ticker.call_count, 1)  # po błędzie nie pytamy Yahoo przez godzinę
+        self.assertIsNone(self.asset.dividends_checked_at)
+        self.assertIsNone(dividend_data.dividend_summary(self.asset)["yield_pct"])
+
+
+class TickerSearchApiTests(TestCase):
+    """Wyszukiwarka: tylko spółki użytkownika (transakcje + watchlista), dywidendy, gwiazdka."""
+
+    def setUp(self):
+        from core.models import Watchlist
+        self.user = User.objects.create_user(username="searcher", password="pw-search-1")
+        other = User.objects.create_user(username="other", password="pw-other-1")
+        self.portfolio = Portfolio.objects.create(user=self.user, name="IKE", portfolio_type=PortfolioType.IKE)
+        other_portfolio = Portfolio.objects.create(user=other, name="Other", portfolio_type=PortfolioType.IKE)
+        self.held = Asset.objects.create(symbol="HELD.PL", name="Held_Co", currency="PLN", last_price=Decimal("50"))
+        self.watched = Asset.objects.create(symbol="WATCH.PL", name="Watched", currency="PLN")
+        self.foreign = Asset.objects.create(symbol="SECRET.PL", name="Someone else's", currency="PLN")
+        for portfolio, asset, kind, amount, qty in [
+            (self.portfolio, self.held, "BUY", "-100.00", "2"),
+            (self.portfolio, self.held, "DIVIDEND", "3.50", "0"),
+            (other_portfolio, self.foreign, "BUY", "-10.00", "1"),
+        ]:
+            Transaction.objects.create(portfolio=portfolio, asset=asset, date=timezone.now(), type=kind,
+                                       amount=Decimal(amount), quantity=Decimal(qty))
+        Watchlist.objects.create(user=self.user, asset=self.watched)
+        self.client.login(username="searcher", password="pw-search-1")
+
+    def test_index_lists_only_own_assets(self):
+        data = self.client.get(reverse("search_index_api")).json()
+        items = {it["s"]: it for it in data["items"]}
+        self.assertEqual(set(items), {"HELD.PL", "WATCH.PL"})
+        self.assertEqual(data["items"][0]["s"], "HELD.PL")  # posiadane najpierw
+        self.assertEqual(items["HELD.PL"]["n"], "Held Co")
+        self.assertIsNotNone(items["HELD.PL"]["pos"])
+        self.assertTrue(items["WATCH.PL"]["watch"])
+        self.assertIsNone(items["WATCH.PL"]["pos"])
+
+    def test_asset_card_with_dividends_received(self):
+        from unittest.mock import patch
+        with patch("core.services.search.refresh_dividends") as refresh:
+            data = self.client.get(reverse("search_asset_api", args=["HELD.PL"])).json()
+        refresh.assert_called_once()
+        self.assertEqual(data["received"], 3.5)
+        self.assertEqual(data["url"], "/asset/HELD.PL/")
+        self.assertIn("yield_pct", data["dividends"])
+
+    def test_other_users_asset_is_not_found(self):
+        from unittest.mock import patch
+        with patch("core.services.search.refresh_dividends"):
+            self.assertEqual(self.client.get(reverse("search_asset_api", args=["SECRET.PL"])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("watchlist_toggle_api", args=["SECRET.PL"])).status_code, 404)
+
+    def test_watchlist_toggle(self):
+        url = reverse("watchlist_toggle_api", args=["HELD.PL"])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertTrue(self.client.post(url).json()["watched"])
+        self.assertFalse(self.client.post(url).json()["watched"])
+
+
+class DividendCalendarTests(TestCase):
+    """Kalendarz dywidend: ogłoszone, przewidywane (zeszły rok + 1 rok), oczekujące na wypłatę, kwoty i podatek."""
+
+    def setUp(self):
+        from datetime import timedelta
+        from core.models import DividendEvent
+        self.today = timezone.localdate()
+        self.user = User.objects.create_user(username="divcal", password="pw-divcal-1")
+        self.portfolio = Portfolio.objects.create(user=self.user, name="IKE", portfolio_type=PortfolioType.IKE)
+        self.asset = Asset.objects.create(symbol="PAY.PL", name="Pay_Co", currency="PLN", yahoo_ticker="PAY.WA",
+                                          last_price=Decimal("50"), previous_close=Decimal("50"),
+                                          dividends_checked_at=timezone.now())
+        Transaction.objects.create(portfolio=self.portfolio, asset=self.asset, date=timezone.now() - timedelta(days=400),
+                                   type="BUY", amount=Decimal("-500.00"), quantity=Decimal("10"))
+        # rok temu (za 30 dni minie rocznica) i dawniej niż rok (nie powinna się powtórzyć)
+        DividendEvent.objects.create(asset=self.asset, ex_date=self.today - timedelta(days=335), amount=Decimal("2.00"))
+        DividendEvent.objects.create(asset=self.asset, ex_date=self.today - timedelta(days=400), amount=Decimal("9.00"))
+        self.client.login(username="divcal", password="pw-divcal-1")
+
+    def _get(self):
+        from unittest.mock import patch
+        with patch("core.services.dividend_calendar.refresh_many") as refresh:
+            data = self.client.get(reverse("dividend_calendar_api")).json()
+        refresh.assert_called_once()
+        return data
+
+    def test_expected_from_last_year(self):
+        from datetime import timedelta
+        data = self._get()
+        self.assertEqual(len(data["events"]), 1)
+        e = data["events"][0]
+        self.assertEqual(e["status"], "expected")
+        from core.services.dividend_calendar import _plus_year
+        self.assertEqual(e["ex_date"], _plus_year(self.today - timedelta(days=335)).isoformat())
+        self.assertEqual(e["amount"], 20.0)   # 2.00 zł * 10 akcji
+        self.assertEqual(e["net"], 20.0)      # IKE: bez podatku
+        self.assertEqual(data["tax"], "tax_free")
+        self.assertEqual(len(data["months"]), 12)
+        self.assertEqual(sum(m["count"] for m in data["months"]), 1)
+        self.assertEqual(data["total"], 20.0)
+
+    def test_standard_account_net_after_19_percent(self):
+        self.portfolio.portfolio_type = PortfolioType.STANDARD
+        self.portfolio.save()
+        e = self._get()["events"][0]
+        self.assertEqual(e["amount"], 20.0)
+        self.assertEqual(e["net"], 16.2)
+
+    def test_announced_replaces_expected(self):
+        from datetime import timedelta
+        from core.models import DividendEvent
+        DividendEvent.objects.create(asset=self.asset, ex_date=self.today + timedelta(days=40), amount=Decimal("2.50"))
+        events = self._get()["events"]
+        self.assertEqual([(e["status"], e["dps"]) for e in events], [("announced", 2.5)])
+
+    def test_upcoming_events_rules(self):
+        from datetime import date
+        from types import SimpleNamespace as E
+        from core.services.dividend_calendar import _horizon_end, _month_keys, upcoming_events
+        today = date(2026, 12, 3)
+        horizon = _horizon_end(today)
+        self.assertEqual(horizon, date(2027, 11, 30))
+        self.assertEqual(_month_keys(today)[0], "2026-12")
+        self.assertEqual(_month_keys(today)[-1], "2027-11")
+        events = [
+            E(ex_date=date(2026, 6, 17), amount=Decimal("8"), pay_date=None),            # -> expected 2027-06-17
+            E(ex_date=date(2025, 12, 21), amount=Decimal("1"), pay_date=None),           # zastąpiona przez ogłoszoną
+            E(ex_date=date(2026, 12, 21), amount=Decimal("1.2"), pay_date=None),         # ogłoszona
+            E(ex_date=date(2026, 11, 20), amount=Decimal("3"), pay_date=date(2026, 12, 10)),  # wypłata przed nami
+            E(ex_date=date(2025, 11, 1), amount=Decimal("5"), pay_date=None),            # ponad rok temu: pomijana
+            E(ex_date=date(2024, 2, 29), amount=Decimal("5"), pay_date=None),            # stara, pomijana
+        ]
+        got = sorted((ex.isoformat(), status) for ex, _, _, status in upcoming_events(events, today, horizon))
+        self.assertEqual(got, [
+            ("2026-11-20", "pending"),
+            ("2026-12-21", "announced"),
+            ("2027-06-17", "expected"),
+            ("2027-11-20", "expected"),
+        ])
+
+    def test_leap_day_projection(self):
+        from datetime import date
+        from core.services.dividend_calendar import _plus_year
+        self.assertEqual(_plus_year(date(2028, 2, 29)), date(2029, 2, 28))
+
+    def test_refresh_many_fetches_in_parallel_and_backs_off_on_error(self):
+        from datetime import date
+        from unittest.mock import patch
+        from django.core.cache import cache
+        from core.services.dividend_data import refresh_many
+        cache.clear()
+        ok = Asset.objects.create(symbol="OK.PL", currency="PLN", yahoo_ticker="OK.WA")
+        bad = Asset.objects.create(symbol="BAD.PL", currency="PLN", yahoo_ticker="BAD.WA")
+        fresh = self.asset  # sprawdzone przed chwilą: bez zapytania
+
+        def fake_fetch(ticker, today=None):
+            if ticker == "BAD.WA":
+                raise ConnectionError("offline")
+            return [(date(2026, 6, 1), Decimal("1.5"), None)]
+
+        with patch("core.services.dividend_data.fetch_dividend_events", side_effect=fake_fetch) as fetch:
+            self.assertEqual(refresh_many([ok, bad, fresh]), 1)
+            self.assertEqual(fetch.call_count, 2)
+            self.assertEqual(refresh_many([ok, bad, fresh]), 0)  # OK sprawdzone, BAD w blokadzie po błędzie
+            self.assertEqual(fetch.call_count, 2)
+        ok.refresh_from_db()
+        self.assertIsNotNone(ok.dividends_checked_at)
+        self.assertEqual(ok.dividend_events.count(), 1)
+
+    def test_requires_login(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("dividend_calendar_api")).status_code, 302)

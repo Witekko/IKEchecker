@@ -127,10 +127,32 @@ def get_dashboard_context(user, portfolio_id=None):
         'timeline_pct_sp500': timeline['pct_sp'], 'timeline_pct_inflation': timeline['pct_inf'],
         'timeline_pct_acwi': timeline.get('pct_acwi', []),
         'last_market_date': timeline['last_market_date'], 'rates': rates,
-        'market_summary': market_data['summary']
+        'market_summary': market_data['summary'],
+        'holdings_map': holdings_snapshot(stats['assets']),
     }
     enrich_assets_context(context, stats['assets'], stats['total_value'])
     return context
+
+
+def holdings_snapshot(assets):
+    """Otwarte pozycje w małej paczce dla przeglądarki (mapa cieplna, wyszukiwarka tickera).
+
+    s: symbol, n: nazwa, v: wartość w walucie portfela, w: udział w akcjach/ETF-ach (%),
+    d: zmiana 1D (%), r: zwrot od początku (%). Posortowane od największej pozycji.
+    """
+    rows = [
+        {
+            's': a['symbol'],
+            'n': a.get('name') or a['symbol'],
+            'v': round(a['value_pln'], 2),
+            'w': round(a['share_pct'], 2),
+            'd': round(a['day_change_pct'], 2),
+            'r': round(a['gain_percent'], 2),
+        }
+        for a in assets
+        if not a.get('is_closed') and a.get('value_pln', 0) > 0
+    ]
+    return sorted(rows, key=lambda row: row['v'], reverse=True)
 
 
 def _prepare_dashboard_charts(assets, cash):

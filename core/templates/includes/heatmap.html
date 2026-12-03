@@ -1,0 +1,27 @@
+{% comment %}
+Mapa cieplna pozycji (plan #5), Dashboard pod wykresem wartości.
+Wielkość kafelka = udział w portfelu, kolor = zmiana dzisiaj albo zwrot od początku.
+Kafelki układa js/heatmap.js z holdings_map z /dashboard/api/data/.
+{% endcomment %}
+<section class="chart-card heatmap-card d-none" id="heatmap-card" aria-labelledby="heatmap-title">
+    <div class="chart-card__head">
+        <div>
+            <h2 class="chart-card__title" id="heatmap-title">Holdings map</h2>
+            <p class="section-sub mb-0">Size: share of portfolio. Colour: change.</p>
+        </div>
+        <div class="segmented segmented--sm" role="group" aria-label="Colour tiles by" id="heatmap-mode">
+            <button type="button" class="segmented__item is-active" aria-pressed="true" data-mode="d">Today</button>
+            <button type="button" class="segmented__item" aria-pressed="false" data-mode="r">Total return</button>
+        </div>
+    </div>
+    <div class="heatmap" id="heatmap" role="list" aria-label="Holdings by share of portfolio"></div>
+    <div class="heatmap-scale" id="heatmap-scale" aria-hidden="true">
+        <span class="heatmap-scale__label num" data-end="low"></span>
+        <span class="heatmap-scale__swatch heat-down-2"></span>
+        <span class="heatmap-scale__swatch heat-down-1"></span>
+        <span class="heatmap-scale__swatch heat-0"></span>
+        <span class="heatmap-scale__swatch heat-up-1"></span>
+        <span class="heatmap-scale__swatch heat-up-2"></span>
+        <span class="heatmap-scale__label num" data-end="high"></span>
+    </div>
+</section>
