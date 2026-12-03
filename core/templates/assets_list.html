@@ -1,44 +1,48 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_css %}<link href="{% static 'css/pages/assets.css' %}" rel="stylesheet">{% endblock %}
+
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<header class="page-header">
     <div>
-        <h2 class="fw-bold text-white mb-0">Portfolio Holdings</h2>
-        <p class="text-muted mb-0">Detailed breakdown by market</p>
+        <h1 class="page-header__title">Portfolio Holdings</h1>
+        <div class="page-header__meta">Detailed breakdown by market</div>
     </div>
-    {% include 'includes/time_filters.html' %}
-</div>
+    <div class="page-header__actions">
+        {% include 'includes/time_filters.html' %}
+    </div>
+</header>
 
 {% include 'includes/consolidated_selector.html' %}
 
 {% include 'includes/summary_tiles.html' %}
 
 {# --- SEKCJA 1.1: GPW STOCKS --- #}
-{% include 'includes/asset_table.html' with assets=pln_stocks title="GPW Stocks" icon="🇵🇱" table_id="table-pln-stocks" stats=pln_stocks_stats %}
+{% include 'includes/asset_table.html' with assets=pln_stocks title="GPW Stocks" table_id="table-pln-stocks" stats=pln_stocks_stats %}
 
 {# --- SEKCJA 1.2: GPW ETFs --- #}
-{% include 'includes/asset_table.html' with assets=pln_etfs title="GPW ETFs" icon="🇵🇱" table_id="table-pln-etfs" stats=pln_etfs_stats %}
+{% include 'includes/asset_table.html' with assets=pln_etfs title="GPW ETFs" table_id="table-pln-etfs" stats=pln_etfs_stats %}
 
 {# --- SEKCJA 2.1: GLOBAL STOCKS --- #}
-{% include 'includes/asset_table.html' with assets=foreign_stocks title="Global Stocks" icon="🌍" table_id="table-foreign-stocks" stats=foreign_stocks_stats %}
+{% include 'includes/asset_table.html' with assets=foreign_stocks title="Global Stocks" table_id="table-foreign-stocks" stats=foreign_stocks_stats %}
 
 {# --- SEKCJA 2.2: GLOBAL ETFs --- #}
-{% include 'includes/asset_table.html' with assets=foreign_etfs title="Global ETFs" icon="🌍" table_id="table-foreign-etfs" stats=foreign_etfs_stats %}
+{% include 'includes/asset_table.html' with assets=foreign_etfs title="Global ETFs" table_id="table-foreign-etfs" stats=foreign_etfs_stats %}
 
 {# --- SEKCJA 3: ZAMKNIĘTE (CLOSED) --- #}
-{% include 'includes/asset_table.html' with assets=closed_items title="Closed Positions" icon="🔒" table_id="table-closed" is_closed=True %}
+{% include 'includes/asset_table.html' with assets=closed_items title="Closed Positions" table_id="table-closed" is_closed=True %}
 
 {# --- SEKCJA 4: WATCHLIST --- #}
 <div class="card mb-4 border-secondary border-opacity-25 shadow-lg bg-dark">
     <div class="card-header border-bottom border-secondary border-opacity-25 py-0 d-flex justify-content-between align-items-stretch">
         <div class="d-flex align-items-center flex-grow-1 cursor-pointer py-3" 
              data-bs-toggle="collapse" data-bs-target="#watchlistCollapse" aria-expanded="false" aria-controls="watchlistCollapse">
-            <h5 class="fw-bold text-white mb-0 d-flex align-items-center">
-                <span class="fs-4 me-3">⭐</span> My Watchlist
-                <span class="badge bg-secondary ms-3 rounded-pill">{{ watchlist_items|length }}</span>
-            </h5>
+            <h2 class="section-title d-flex align-items-center">
+                Watchlist
+                <span class="badge bg-secondary bg-opacity-25 text-secondary ms-2 rounded-pill num">{{ watchlist_items|length }}</span>
+            </h2>
         </div>
         <div class="d-flex align-items-center gap-3 py-3 pe-2">
             <!-- Add to Watchlist Form -->
@@ -46,7 +50,7 @@
                 {% csrf_token %}
                 <div class="input-group input-group-sm">
                     <input type="text" name="symbol" class="form-control bg-dark text-white border-secondary" placeholder="Yahoo Ticker (e.g. AAPL)" required>
-                    <button class="btn btn-outline-warning" type="submit"><i class="fas fa-plus"></i></button>
+                    <button class="btn btn-outline-success" type="submit"><i class="fas fa-plus"></i></button>
                 </div>
             </form>
             <i class="fas fa-chevron-down text-muted transition-transform cursor-pointer" data-bs-toggle="collapse" data-bs-target="#watchlistCollapse"></i>
@@ -57,7 +61,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0" id="table-watchlist">
-                    <thead class="bg-dark text-muted text-uppercase small" style="font-size: 0.75rem;">
+                    <thead class="bg-dark text-muted text-uppercase small u-fs-075">
                         <tr>
                             <th class="ps-4 py-3 fw-bold border-bottom-0">Symbol</th>
                             <th class="fw-bold border-bottom-0">Name</th>
@@ -74,12 +78,12 @@
                                 <div class="fw-bold text-white mb-1">{{ item.symbol }}</div>
                             </td>
                             <td>
-                                <div class="text-white small fw-bold text-truncate" style="max-width: 200px;" title="{{ item.display_name }}">
+                                <div class="text-white small fw-bold text-truncate mw-200" title="{{ item.display_name }}">
                                     {{ item.display_name }}
                                 </div>
                             </td>
                             <td>
-                                <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25 me-1" style="font-size: 0.65rem;">
+                                <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25 me-1 u-fs-065">
                                     {{ item.asset_type }}
                                 </span>
                                 <span class="small text-muted">{{ item.sector }}</span>
@@ -114,52 +118,8 @@
         </div>
     </div>
 </div>
-<style>
-    .cursor-pointer { cursor: pointer; }
-    .transition-transform { transition: transform 0.3s ease; }
-    [data-bs-toggle="collapse"][aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
-</style>
 
 <script src="{% static 'js/tables.js' %}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Handle clickable rows — skip navigation if text was selected
-        const rows = document.querySelectorAll('.clickable-row');
-        rows.forEach(row => {
-            let mouseDownX = 0, mouseDownY = 0;
-            row.addEventListener('mousedown', function(e) {
-                mouseDownX = e.clientX;
-                mouseDownY = e.clientY;
-            });
-            row.addEventListener('click', function(e) {
-                // Skip if the click originated on a button, link, or form element
-                if (e.target.closest('a, button, input, select, textarea, form')) return;
-                // Skip if text was selected (drag distance > 4px or selection length > 0)
-                const dragDist = Math.abs(e.clientX - mouseDownX) + Math.abs(e.clientY - mouseDownY);
-                const selectedText = window.getSelection ? window.getSelection().toString() : '';
-                if (dragDist > 4 || selectedText.length > 0) return;
-                window.location.href = this.dataset.href;
-            });
-        });
-
-        // Handle progress bars width
-        const progressBars = document.querySelectorAll('.progress-bar[data-width]');
-        progressBars.forEach(bar => {
-            bar.style.width = bar.dataset.width + '%';
-        });
-
-        // Handle sortable headers
-        const sortableHeaders = document.querySelectorAll('th.sortable');
-        sortableHeaders.forEach(th => {
-            th.addEventListener('click', function() {
-                const colIndex = this.getAttribute('data-sort-col');
-                const tableId = this.getAttribute('data-table-id');
-                if (colIndex !== null && tableId) {
-                    sortTable(parseInt(colIndex), tableId);
-                }
-            });
-        });
-    });
-</script>
+<script src="{% static 'js/assets_list.js' %}"></script>
 
 {% endblock %}

@@ -806,3 +806,53 @@ class UploadMessagesTests(TestCase):
         shown = [str(m) for m in response.context['messages']]
         self.assertIn("Success! Added: 2 transactions, already imported: 5.", shown)
         self.assertTrue(any("1 row(s) could not be imported" in m and "missing ID" in m for m in shown), shown)
+
+
+from django.test import SimpleTestCase
+from core.templatetags import ui_format
+
+
+class UiFormatFilterTests(SimpleTestCase):
+    """Filtry karty wartości portfela (includes/summary_tiles.html)."""
+
+    def test_tone_and_arrow(self):
+        self.assertEqual(ui_format.tone("1 032.10"), "is-up")
+        self.assertEqual(ui_format.tone("-0.57"), "is-down")
+        self.assertEqual(ui_format.tone("0.00"), "is-flat")
+        self.assertEqual(ui_format.tone(None), "is-flat")
+        self.assertEqual(ui_format.arrow(12.5), "▲")
+        self.assertEqual(ui_format.arrow("-3"), "▼")
+        self.assertEqual(ui_format.arrow("0.004"), "")
+
+    def test_signed(self):
+        self.assertEqual(ui_format.signed("27.16"), "+27.16")
+        self.assertEqual(ui_format.signed("-2.40"), "-2.40")
+        self.assertEqual(ui_format.signed("0.00"), "0.00")
+        self.assertEqual(ui_format.signed("-0.00"), "0.00")
+        self.assertEqual(ui_format.signed("-1 234.50"), "-1 234.50")
+
+    def test_money_parts(self):
+        self.assertEqual(ui_format.money_int("84 312.47"), "84 312")
+        self.assertEqual(ui_format.money_frac("84 312.47"), ".47")
+        self.assertEqual(ui_format.money_frac("84"), "")
+
+    def test_range_labels(self):
+        self.assertEqual(ui_format.range_short("ytd"), "YTD")
+        self.assertEqual(ui_format.range_short(""), "MAX")
+        self.assertEqual(ui_format.range_long("1m"), "past month")
+        self.assertEqual(ui_format.range_long("all"), "all time")
+
+
+class TemplateCommentTests(SimpleTestCase):
+    """{# ... #} w Django działa tylko w jednej linii; wieloliniowy trafia na stronę jako tekst."""
+
+    def test_no_multiline_hash_comments(self):
+        import re
+        from pathlib import Path
+        root = Path(__file__).resolve().parent / "templates"
+        offenders = []
+        for path in root.rglob("*.html"):
+            for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if re.search(r"\{#(?!.*#\})", line):
+                    offenders.append(f"{path.relative_to(root)}:{no}")
+        self.assertEqual(offenders, [], "use {% comment %} for multi-line comments")

@@ -1,0 +1,192 @@
+/*
+ * Ledger Night -> Bootstrap 5.3: kolory, fonty i promienie przez zmienne --bs-*.
+ * Ładowany zaraz po tokens.css (po bootstrap.min.css), więc te same selektory wygrywają kolejnością.
+ * Kolory przycisków Bootstrap kompiluje na sztywno, stąd osobne bloki .btn-*.
+ */
+
+:root {
+    --bs-primary: var(--info);            --bs-primary-rgb: var(--info-rgb);
+    --bs-secondary: #6C8077;              --bs-secondary-rgb: 108, 128, 119;   /* 4.6:1 jako tekst na --bg */
+    --bs-success: var(--gain);            --bs-success-rgb: var(--gain-rgb);
+    --bs-danger: var(--loss);             --bs-danger-rgb: var(--loss-rgb);
+    --bs-warning: var(--dividend);        --bs-warning-rgb: var(--dividend-rgb);
+    --bs-info: var(--info);               --bs-info-rgb: var(--info-rgb);
+    --bs-dark: var(--surface-2);          --bs-dark-rgb: var(--surface-2-rgb);
+    --bs-light-rgb: 232, 239, 234;
+    --bs-white-rgb: 232, 239, 234;        /* .text-white = --text, nie czysta biel */
+
+    --bs-font-sans-serif: var(--font-ui);
+    --bs-font-monospace: var(--font-num);
+    --bs-body-font-size: var(--font-size-base);
+
+    --bs-border-radius: var(--radius-sm);
+    --bs-border-radius-sm: 8px;
+    --bs-border-radius-lg: var(--radius-md);
+    --bs-border-radius-xl: var(--radius-lg);
+}
+
+[data-bs-theme=dark] {
+    --bs-body-color: var(--text);          --bs-body-color-rgb: 232, 239, 234;
+    --bs-body-bg: var(--bg);               --bs-body-bg-rgb: var(--bg-rgb);
+    --bs-emphasis-color: var(--text);      --bs-emphasis-color-rgb: 232, 239, 234;
+    --bs-secondary-color: var(--muted);    --bs-secondary-color-rgb: 143, 163, 154;   /* .text-muted */
+    --bs-tertiary-color: rgba(143, 163, 154, 0.6);
+    --bs-secondary-bg: var(--surface-3);   --bs-secondary-bg-rgb: 27, 39, 34;
+    --bs-tertiary-bg: var(--surface-2);    --bs-tertiary-bg-rgb: var(--surface-2-rgb);
+    --bs-border-color: var(--line-strong);
+    --bs-border-color-translucent: var(--line);
+
+    --bs-link-color: var(--gain);          --bs-link-color-rgb: var(--gain-rgb);
+    --bs-link-hover-color: var(--gain-hover); --bs-link-hover-color-rgb: 124, 245, 184;
+
+    --bs-success-text-emphasis: var(--gain);
+    --bs-success-bg-subtle: var(--gain-soft);
+    --bs-success-border-subtle: var(--gain-line);
+    --bs-danger-text-emphasis: var(--loss);
+    --bs-danger-bg-subtle: var(--loss-soft);
+    --bs-danger-border-subtle: rgba(var(--loss-rgb), 0.3);
+    --bs-warning-text-emphasis: var(--dividend);
+    --bs-warning-bg-subtle: rgba(var(--dividend-rgb), 0.12);
+    --bs-warning-border-subtle: rgba(var(--dividend-rgb), 0.3);
+    --bs-info-text-emphasis: var(--info);
+    --bs-info-bg-subtle: rgba(var(--info-rgb), 0.12);
+    --bs-info-border-subtle: rgba(var(--info-rgb), 0.3);
+    --bs-secondary-text-emphasis: var(--text-2);
+    --bs-secondary-bg-subtle: var(--surface-2);
+    --bs-secondary-border-subtle: var(--line-strong);
+
+    --bs-form-valid-color: var(--gain);    --bs-form-valid-border-color: var(--gain);
+    --bs-form-invalid-color: var(--loss);  --bs-form-invalid-border-color: var(--loss);
+}
+
+/* --- Typografia --- */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+}
+/* Kwoty: klasa .num (JetBrains Mono, cyfry o stałej szerokości). Tabele: cyfry tabelaryczne w Inter. */
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.table { font-variant-numeric: tabular-nums; }
+
+/* --- Przyciski --- */
+.btn { --bs-btn-font-size: var(--font-size-base); }
+.btn-sm { --bs-btn-font-size: 0.8125rem; }
+.btn-lg { --bs-btn-font-size: 1rem; }
+
+.btn-success, .btn-primary {
+    --bs-btn-color: var(--on-gain);           --bs-btn-bg: var(--gain);              --bs-btn-border-color: var(--gain);
+    --bs-btn-hover-color: var(--on-gain);     --bs-btn-hover-bg: var(--gain-hover);  --bs-btn-hover-border-color: var(--gain-hover);
+    --bs-btn-active-color: var(--on-gain);    --bs-btn-active-bg: var(--gain-press); --bs-btn-active-border-color: var(--gain-press);
+    --bs-btn-disabled-color: var(--on-gain);  --bs-btn-disabled-bg: var(--gain);     --bs-btn-disabled-border-color: var(--gain);
+    --bs-btn-focus-shadow-rgb: var(--gain-rgb);
+}
+.btn-outline-success {
+    --bs-btn-color: var(--gain);              --bs-btn-border-color: var(--gain-line);
+    --bs-btn-hover-color: var(--on-gain);     --bs-btn-hover-bg: var(--gain);        --bs-btn-hover-border-color: var(--gain);
+    --bs-btn-active-color: var(--on-gain);    --bs-btn-active-bg: var(--gain-press); --bs-btn-active-border-color: var(--gain-press);
+    --bs-btn-disabled-color: var(--gain);     --bs-btn-disabled-border-color: var(--gain-line);
+    --bs-btn-focus-shadow-rgb: var(--gain-rgb);
+}
+.btn-dark {
+    --bs-btn-color: var(--text);              --bs-btn-bg: var(--surface-2);         --bs-btn-border-color: var(--surface-2);
+    --bs-btn-hover-color: var(--text);        --bs-btn-hover-bg: var(--surface-3);   --bs-btn-hover-border-color: var(--surface-3);
+    --bs-btn-active-color: var(--text);       --bs-btn-active-bg: var(--surface-3);  --bs-btn-active-border-color: var(--line-strong);
+    --bs-btn-disabled-color: var(--muted);    --bs-btn-disabled-bg: var(--surface-2); --bs-btn-disabled-border-color: var(--surface-2);
+    --bs-btn-focus-shadow-rgb: 143, 163, 154;
+}
+.btn-secondary {
+    --bs-btn-color: var(--text);              --bs-btn-bg: var(--surface-3);         --bs-btn-border-color: var(--line-strong);
+    --bs-btn-hover-color: var(--text);        --bs-btn-hover-bg: #22312B;            --bs-btn-hover-border-color: var(--line-strong);
+    --bs-btn-active-color: var(--text);       --bs-btn-active-bg: #22312B;           --bs-btn-active-border-color: var(--line-strong);
+    --bs-btn-focus-shadow-rgb: 143, 163, 154;
+}
+.btn-outline-secondary {
+    --bs-btn-color: var(--text-2);            --bs-btn-border-color: var(--line-strong);
+    --bs-btn-hover-color: var(--text);        --bs-btn-hover-bg: var(--surface-3);   --bs-btn-hover-border-color: var(--line-strong);
+    --bs-btn-active-color: var(--text);       --bs-btn-active-bg: var(--surface-3);  --bs-btn-active-border-color: var(--line-strong);
+    --bs-btn-disabled-color: var(--muted);    --bs-btn-disabled-border-color: var(--line);
+    --bs-btn-focus-shadow-rgb: 143, 163, 154;
+}
+.btn-warning {
+    --bs-btn-color: var(--on-dividend);       --bs-btn-bg: var(--dividend);          --bs-btn-border-color: var(--dividend);
+    --bs-btn-hover-color: var(--on-dividend); --bs-btn-hover-bg: #F6C96E;            --bs-btn-hover-border-color: #F6C96E;
+    --bs-btn-active-color: var(--on-dividend); --bs-btn-active-bg: #D9A23D;          --bs-btn-active-border-color: #D9A23D;
+    --bs-btn-focus-shadow-rgb: var(--dividend-rgb);
+}
+.btn-outline-warning {
+    --bs-btn-color: var(--dividend);          --bs-btn-border-color: rgba(var(--dividend-rgb), 0.4);
+    --bs-btn-hover-color: var(--on-dividend); --bs-btn-hover-bg: var(--dividend);    --bs-btn-hover-border-color: var(--dividend);
+    --bs-btn-active-color: var(--on-dividend); --bs-btn-active-bg: #D9A23D;          --bs-btn-active-border-color: #D9A23D;
+    --bs-btn-focus-shadow-rgb: var(--dividend-rgb);
+}
+.btn-danger {
+    --bs-btn-color: #1A0606;                  --bs-btn-bg: var(--loss);              --bs-btn-border-color: var(--loss);
+    --bs-btn-hover-color: #1A0606;            --bs-btn-hover-bg: #FF9696;            --bs-btn-hover-border-color: #FF9696;
+    --bs-btn-active-color: #1A0606;           --bs-btn-active-bg: #E86A6A;           --bs-btn-active-border-color: #E86A6A;
+    --bs-btn-focus-shadow-rgb: var(--loss-rgb);
+}
+.btn-outline-danger {
+    --bs-btn-color: var(--loss);              --bs-btn-border-color: rgba(var(--loss-rgb), 0.4);
+    --bs-btn-hover-color: #1A0606;            --bs-btn-hover-bg: var(--loss);        --bs-btn-hover-border-color: var(--loss);
+    --bs-btn-active-color: #1A0606;           --bs-btn-active-bg: #E86A6A;           --bs-btn-active-border-color: #E86A6A;
+    --bs-btn-focus-shadow-rgb: var(--loss-rgb);
+}
+.btn-info {
+    --bs-btn-color: #06101F;                  --bs-btn-bg: var(--info);              --bs-btn-border-color: var(--info);
+    --bs-btn-hover-color: #06101F;            --bs-btn-hover-bg: #A3C8FF;            --bs-btn-hover-border-color: #A3C8FF;
+    --bs-btn-active-color: #06101F;           --bs-btn-active-bg: #6A9FEB;           --bs-btn-active-border-color: #6A9FEB;
+    --bs-btn-focus-shadow-rgb: var(--info-rgb);
+}
+.btn-outline-info {
+    --bs-btn-color: var(--info);              --bs-btn-border-color: rgba(var(--info-rgb), 0.4);
+    --bs-btn-hover-color: #06101F;            --bs-btn-hover-bg: var(--info);        --bs-btn-hover-border-color: var(--info);
+    --bs-btn-active-color: #06101F;           --bs-btn-active-bg: #6A9FEB;           --bs-btn-active-border-color: #6A9FEB;
+    --bs-btn-focus-shadow-rgb: var(--info-rgb);
+}
+
+/* --- Plakietki: biały tekst na jasnej zieleni/czerwieni byłby nieczytelny (~1.4:1) --- */
+.badge.bg-success:not([class*="bg-opacity"]) { --bs-badge-color: var(--on-gain); }
+.badge.bg-danger:not([class*="bg-opacity"]) { --bs-badge-color: #1A0606; }
+.badge.bg-warning:not([class*="bg-opacity"]) { --bs-badge-color: var(--on-dividend); }
+.badge.bg-info:not([class*="bg-opacity"]) { --bs-badge-color: #06101F; }
+
+/* --- Karty i kafelki --- */
+.card {
+    --bs-card-border-radius: var(--radius-lg);
+    --bs-card-inner-border-radius: calc(var(--radius-lg) - 1px);
+}
+/* --- Dropdowny, modale, listy --- */
+.dropdown-menu { --bs-dropdown-font-size: var(--font-size-base); }
+.dropdown-menu-dark {
+    --bs-dropdown-color: var(--text);
+    --bs-dropdown-bg: var(--surface-2);
+    --bs-dropdown-border-color: var(--line-strong);
+    --bs-dropdown-link-color: var(--text);
+    --bs-dropdown-link-hover-color: var(--text);
+    --bs-dropdown-link-hover-bg: rgba(255, 255, 255, 0.06);
+    --bs-dropdown-link-active-color: var(--gain);
+    --bs-dropdown-link-active-bg: var(--gain-soft);
+    --bs-dropdown-header-color: var(--muted);
+    --bs-dropdown-divider-bg: var(--line);
+}
+.modal {
+    --bs-modal-bg: var(--surface);
+    --bs-modal-border-color: var(--line-strong);
+    --bs-modal-header-border-color: var(--line);
+    --bs-modal-footer-border-color: var(--line);
+    --bs-modal-border-radius: var(--radius-lg);
+}
+.list-group {
+    --bs-list-group-bg: transparent;
+    --bs-list-group-border-color: var(--line);
+    --bs-list-group-action-hover-bg: rgba(255, 255, 255, 0.04);
+}
+
+/* --- Formularze --- */
+.form-control, .form-select { font-size: var(--font-size-base); }
+.form-control-sm, .form-select-sm { font-size: 0.8125rem; }
+.form-check-input:checked { background-color: var(--gain); border-color: var(--gain); }
+/* iOS powiększa stronę przy fokusie na polu z fontem < 16 px */
+@media (max-width: 767.98px) {
+    .form-control, .form-select, .form-control-sm, .form-select-sm { font-size: 16px; }
+}
