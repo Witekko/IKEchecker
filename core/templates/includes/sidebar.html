@@ -10,6 +10,11 @@
     {% if user.is_authenticated %}
     {% with current=request.resolver_match.url_name ptype=active_portfolio.portfolio_type %}
     <div class="app-nav">
+        <button type="button" class="app-nav__link" data-search-open title="Search your assets (/)" aria-keyshortcuts="/">
+            <svg class="icon" aria-hidden="true"><use href="{{ icons }}#search"></use></svg>
+            <span class="app-sidebar__label">Search</span>
+            <kbd class="app-nav__kbd app-sidebar__label" aria-hidden="true">/</kbd>
+        </button>
         <a href="{% url 'dashboard' %}" title="Dashboard"
            class="app-nav__link{% if current == 'dashboard' %} is-active{% endif %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>
             <svg class="icon" aria-hidden="true"><use href="{{ icons }}#dashboard"></use></svg>
