@@ -17,6 +17,9 @@
             {% include 'includes/portfolio_menu.html' %}
         </ul>
     </div>
+    <button type="button" class="app-topbar__icon" data-search-open aria-label="Search your assets">
+        <svg class="icon" aria-hidden="true"><use href="{{ icons }}#search"></use></svg>
+    </button>
     <div class="dropdown">
         <button type="button" class="app-topbar__avatar" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
             {{ user.username|slice:":1"|upper }}

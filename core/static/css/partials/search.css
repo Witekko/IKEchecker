@@ -1,0 +1,213 @@
+/* Wyszukiwarka tickera: okno (includes/search_dialog.html, js/search.js) i przyciski, które je otwierają. */
+
+/* --- Przyciski otwierające: pasek boczny i górny pasek na telefonie --- */
+button.app-nav__link {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+}
+button.app-nav__link:focus-visible { outline: 2px solid var(--gain); outline-offset: 2px; }
+.app-nav__kbd {
+    margin-left: auto;
+    padding: 0 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 18px;
+}
+.app-topbar__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background-color: var(--surface);
+    color: var(--text-2);
+}
+.app-topbar__icon:focus-visible { outline: 2px solid var(--gain); outline-offset: 2px; }
+
+/* --- Okno --- */
+.search-dialog {
+    width: min(780px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(640px, calc(100vh - 64px));
+    margin: 8vh auto auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    color: var(--text);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+.search-dialog[open] { display: flex; flex-direction: column; }
+.search-dialog::backdrop { background-color: rgba(5, 8, 7, 0.6); }
+
+.search-dialog kbd {
+    padding: 0 5px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 11px;
+}
+
+.search-dialog__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+}
+.search-dialog__bar > .icon { color: var(--muted); }
+.search-dialog__input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px; /* 16 px: iOS nie przybliża strony przy wpisywaniu */
+}
+.search-dialog__input::placeholder { color: var(--muted); }
+.search-dialog__input::-webkit-search-cancel-button { display: none; } /* zamyka "Esc", bez drugiego krzyżyka */
+.search-dialog__close {
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+}
+.search-dialog__close:hover { color: var(--text); }
+
+.search-dialog__body {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: 0;
+}
+
+/* --- Lista wyników --- */
+.search-results {
+    min-height: 0;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+    list-style: none;
+}
+.search-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+.search-result:hover { background-color: rgba(255, 255, 255, 0.04); }
+.search-result[aria-selected="true"] { background-color: var(--gain-soft); }
+.search-result__main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.search-result__sym { font-size: 13px; font-weight: 600; }
+.search-result__name {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.search-result__side { color: var(--text-2); font-size: 12px; white-space: nowrap; }
+.search-result__watch .icon { width: 14px; height: 14px; fill: currentColor; }
+.search-result__closed { color: var(--muted); font-size: 11px; }
+.search-msg { padding: 14px 10px; color: var(--muted); font-size: 13px; }
+
+/* --- Karta spółki --- */
+.search-card { min-width: 0; padding: 18px 22px; overflow-y: auto; }
+.search-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.search-card__id { min-width: 0; }
+.search-card__name { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.search-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12px;
+}
+.search-card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 14px; font-size: 20px; }
+.search-card__price .delta { font-size: 13px; }
+.search-card__cur { color: var(--muted); font-size: 13px; }
+.search-card__title {
+    margin: 20px 0 10px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.search-card__title--div { color: var(--dividend); }
+.search-card__empty { margin: 0; color: var(--muted); font-size: 13px; }
+.search-card__note { margin: 10px 0 0; color: var(--muted); font-size: 11px; }
+.search-card__foot { display: flex; justify-content: flex-end; margin-top: 18px; }
+.search-card__foot kbd { margin-left: 6px; border-color: rgba(0, 0, 0, 0.25); }
+
+.search-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 0; }
+.search-stats > div { min-width: 0; }
+.search-stats dt { color: var(--muted); font-size: 12px; font-weight: 400; }
+.search-stats dd { margin: 2px 0 0; color: var(--text); font-size: 14px; }
+.search-skel { width: 72px; height: 14px; vertical-align: middle; }
+
+.search-star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+}
+.search-star:hover { color: var(--text); }
+.search-star.is-on { color: var(--text); }
+.search-star.is-on .icon { fill: currentColor; }
+.search-star:focus-visible { outline: 2px solid var(--gain); outline-offset: 2px; }
+
+.search-dialog__foot {
+    display: flex;
+    gap: 18px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* --- Telefon: pełny ekran, lista nad kartą --- */
+@media (max-width: 767.98px) {
+    .search-dialog {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+    }
+    .search-dialog__bar { padding-top: max(10px, env(safe-area-inset-top)); }
+    .search-dialog__body { display: block; overflow-y: auto; }
+    .search-results { max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--line); }
+    .search-card { overflow: visible; padding: 16px 16px max(24px, env(safe-area-inset-bottom)); }
+    .search-dialog__foot,
+    .search-card__foot kbd { display: none; }
+}
