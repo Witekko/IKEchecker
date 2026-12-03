@@ -304,3 +304,15 @@
     font-size: 12px;
     font-weight: 600;
 }
+
+/* --- Poświata pod kursorem na kartach (js/core.js ustawia .has-glow i --glow-x/--glow-y; tylko mysz) ---
+   Szara, nie zielona: zieleń znaczy zysk. !important, bo .card ma ramkę z !important (main.css). */
+.card, .chart-card, .value-card, .stat-tile { transition: border-color 0.2s ease; }
+.has-glow {
+    background-image: radial-gradient(400px circle at var(--glow-x, -999px) var(--glow-y, -999px),
+                                      rgba(255, 255, 255, 0.045), transparent 70%);
+    border-color: var(--line-strong) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    .card, .chart-card, .value-card, .stat-tile { transition: none; }
+}
