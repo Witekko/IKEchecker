@@ -1,0 +1,306 @@
+/*
+ * Wspólne komponenty i klasy pomocnicze (Etap 0).
+ * Zastępują atrybuty style="…" z szablonów 1:1, bez zmiany wyglądu.
+ * Ładowany po main.css. Bez !important.
+ */
+
+/* --- Przejściowe rozmiary tekstu (stare wartości z inline style) ---
+   Prefiks u- = do zastąpienia skalą typograficzną Ledger Night (12/14/16/18/24/30/38/52 px). */
+.u-fs-055 { font-size: 0.55rem; }
+.u-fs-06  { font-size: 0.6rem; }
+.u-fs-065 { font-size: 0.65rem; }
+.u-fs-07  { font-size: 0.7rem; }
+.u-fs-075 { font-size: 0.75rem; }
+.u-fs-08  { font-size: 0.8rem; }
+.u-fs-085 { font-size: 0.85rem; }
+.u-fs-09  { font-size: 0.9rem; }
+.u-fs-1   { font-size: 1rem; }
+.u-fs-105 { font-size: 1.05rem; }
+.u-fs-11  { font-size: 1.1rem; }
+.u-fs-115 { font-size: 1.15rem; }
+.u-fs-125 { font-size: 1.25rem; }
+.u-fs-13  { font-size: 1.3rem; }
+.u-fs-16  { font-size: 1.6rem; }
+
+.ls-05 { letter-spacing: 0.5px; }
+.lh-14 { line-height: 1.4; }
+.lh-145 { line-height: 1.45; }
+.no-pointer { pointer-events: none; }
+.no-scrollbar { scrollbar-width: none; }
+.is-disabled-look { opacity: 0.5; cursor: not-allowed; }
+
+/* --- Szerokości --- */
+.mw-90p   { max-width: 90%; }
+.mw-150   { max-width: 150px; }
+.mw-200   { max-width: 200px; }
+.mw-fit   { max-width: fit-content; }
+.w-100px  { width: 100px; }
+.w-170px  { width: 170px; }
+
+/* --- Okrągłe awatary / ikony w kółku --- */
+.avatar-32  { width: 32px; height: 32px; }
+.avatar-38  { width: 38px; height: 38px; }
+.avatar-50  { width: 50px; height: 50px; }
+.avatar-60  { width: 60px; height: 60px; }
+.avatar-100 { width: 100px; height: 100px; }
+
+/* --- Skeletony: wymiary placeholderów --- */
+.sk-w-25  { width: 25px; }
+.sk-w-50  { width: 50px; }
+.sk-w-55  { width: 55px; }
+.sk-w-60  { width: 60px; }
+.sk-w-80  { width: 80px; }
+.sk-w-90  { width: 90px; }
+.sk-w-100 { width: 100px; }
+.sk-w-130 { width: 130px; }
+.sk-w-140 { width: 140px; }
+.sk-h-115 { height: 1.15rem; }
+.sk-h-12  { height: 1.2rem; }
+.sk-h-14  { height: 1.4rem; }
+.sk-h-15  { height: 1.5rem; }
+.sk-h-16  { height: 1.6rem; }
+.sk-h-18  { height: 1.8rem; }
+.sk-h-2   { height: 2rem; }
+.sk-h-100px { height: 100px; }
+.sk-h-140px { height: 140px; }
+
+/* --- Tło z animowanym wykresem (base.html, base_landing.html) --- */
+.bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* --- Szkielet ładowania strony (#page-loader) --- */
+.page-loader-inner { padding-top: 20px; padding-left: 20px; padding-right: 20px; }
+.page-loader-value { height: 200px; border-radius: var(--radius-lg); margin-bottom: 20px; }
+.page-loader-chart { height: 400px; width: 100%; border-radius: 12px; margin-bottom: 2rem; }
+.page-loader-table { height: 300px; border-radius: 12px; }
+
+
+/* --- Stopka --- */
+.footer-link { letter-spacing: 0.5px; }
+
+/* --- Zmiany: kolor + znak (zielony = zysk, czerwony = strata, szary = bez zmian) --- */
+.delta.is-up { color: var(--gain); }
+.delta.is-down { color: var(--loss); }
+.delta.is-flat { color: var(--muted); }
+.text-dividend,
+.table > :not(caption) > * > .text-dividend { color: var(--dividend); }  /* komórka tabeli: Bootstrap ustawia kolor mocniejszym selektorem */
+
+.delta-pill {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-2);
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+.delta-pill.is-up { background-color: var(--gain-soft); color: var(--gain); }
+.delta-pill.is-down { background-color: var(--loss-soft); color: var(--loss); }
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.money-frac,
+.money-cur { color: var(--muted); }
+
+/* --- Karta wartości portfela (includes/summary_tiles.html) --- */
+.value-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px 24px;
+    margin-bottom: var(--card-gap);
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+}
+.value-card__main { min-width: 0; }
+.value-card__amount {
+    margin-top: 6px;
+    font-size: 52px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+.value-card__skeleton { width: 260px; height: 48px; vertical-align: middle; }
+.value-card__changes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 12px;
+}
+.value-card__period { color: var(--muted); }
+
+.value-card__kpis { display: flex; flex-wrap: wrap; gap: 10px; }
+.kpi {
+    min-width: 116px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-2);
+    cursor: help;
+}
+.kpi__label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.kpi__value { margin-top: 2px; font-size: 20px; font-weight: 600; white-space: nowrap; }
+
+/* --- Kafelki pod kartą wartości --- */
+.stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 2.5rem;
+}
+.stat-tile {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+}
+.stat-tile__label { font-size: 12px; color: var(--muted); }
+.stat-tile__value {
+    margin-top: 4px;
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.stat-tile__sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.stat-tile--movers { cursor: help; }
+.stat-tile--movers:focus-visible { outline: 2px solid var(--gain); outline-offset: 2px; }
+.movers-tip .tooltip-inner { min-width: 190px; text-align: left; }
+.movers-tip__title { margin-bottom: 4px; font-weight: 600; color: var(--text); }
+.movers-tip__title:not(:first-child) { margin-top: 8px; }
+.movers-tip__list { margin: 0; padding: 0; list-style: none; font-family: var(--font-num); }
+.movers-tip__list li { display: flex; justify-content: space-between; gap: 16px; }
+.stat-tile__value .money-cur,
+.kpi__value .money-cur { font-size: 12px; font-weight: 500; }
+
+@media (max-width: 991.98px) {
+    .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767.98px) {
+    .value-card { padding: 20px; border-radius: 22px; }
+    .value-card__amount { font-size: 38px; margin-top: 4px; }
+    .value-card__skeleton { width: 200px; height: 36px; }
+    .value-card__kpis { width: 100%; }
+    .kpi { flex: 1; min-width: 0; padding: 10px 12px; }
+    .kpi__value { font-size: 17px; }
+    .delta-pill { font-size: 13px; padding: 4px 9px; }
+    .stat-tiles { gap: 10px; }
+    .stat-tile { padding: 12px 14px; }
+    .stat-tile__value { font-size: 15px; }
+}
+
+/* --- Pasek udziału pozycji w tabeli aktywów --- */
+.share-bar { height: 3px; width: 25px; background-color: var(--surface-3); }
+
+/* --- Ikona SVG w przycisku (np. Google) --- */
+.u-svg-11 { width: 1.1rem; height: 1.1rem; }
+
+/* --- Pole tylko do odczytu, przygaszone.
+   .form-control:disabled w Bootstrapie ustawia opacity: 1 (0,2,0), stąd dwie klasy. --- */
+.form-control.input-dimmed { opacity: 0.65; }
+
+/* --- Przełączniki portfeli w widoku "All portfolios" (includes/consolidated_selector.html).
+   Kolory tła/ramki są tutaj, a nie w klasach bg-dark/border-secondary na <input>,
+   więc stan :checked wygrywa specyficznością, bez !important. --- */
+.custom-switch .form-check-input {
+    width: 2.6rem;
+    height: 1.3rem;
+    margin-top: 0.1rem;
+    cursor: pointer;
+    background-color: rgba(var(--bs-dark-rgb), 1);
+    border-color: rgba(var(--bs-secondary-rgb), 1);
+}
+.custom-switch .form-check-input:checked {
+    background-color: var(--gain);
+    border-color: var(--gain);
+}
+.custom-switch .form-check-label {
+    font-weight: 500;
+    padding-left: 0.2rem;
+}
+
+/* --- Wiersz podsumowania tabeli aktywów: górna ramka 2 px.
+   Nie .border-2: ustawia dziedziczoną --bs-border-width, a z niej Bootstrap
+   rysuje też ramki komórek (.table > * > * > *). --- */
+.table-foot-summary { border-top: 2px solid rgba(var(--bs-secondary-rgb), 0.25); }
+
+
+/* --- Tabele (krok 6): liczby w JetBrains Mono, trochę mniejsze niż tekst --- */
+.table .num { font-size: 0.8125rem; }
+/* Długie nazwy ETF-ów łamią się w dwie linie, żeby tabela aktywów mieściła się w karcie od 1280 px */
+.table td.col-asset { white-space: normal; min-width: 170px; max-width: 210px; }
+
+/* --- Odznaki typu transakcji: kupno niebieskie, dywidenda bursztynowa, reszta neutralnie --- */
+.tx-badge {
+    display: inline-block;
+    min-width: 44px;
+    padding: 3px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background-color: var(--surface-2);
+    color: var(--text-2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: center;
+}
+.tx-badge--buy { border-color: rgba(var(--info-rgb), 0.35); background-color: rgba(var(--info-rgb), 0.12); color: var(--info); }
+.tx-badge--div { border-color: rgba(var(--dividend-rgb), 0.35); background-color: rgba(var(--dividend-rgb), 0.12); color: var(--dividend); }
+
+/* --- Tytuł sekcji / karty (krok 8): jeden styl zamiast h5/h6 z ikonami i wersalikami --- */
+.section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+}
+.section-sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+/* --- Pusty stan: zamiast pustych wykresów i tabel --- */
+.empty-state {
+    padding: 28px 24px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-lg);
+    color: var(--text-2);
+    text-align: center;
+}
+.empty-state .section-title { margin-bottom: 6px; }
+
+/* --- Neutralna etykieta (np. „Tax-free wrapper”), bez koloru zysku --- */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface);
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+}

@@ -42,13 +42,13 @@
     </div>
     <div class="position-relative my-4">
         <hr class="border-secondary opacity-25">
-        <span class="position-absolute top-50 start-50 translate-middle px-2 text-muted small fw-bold" style="background-color: #0d0d0d;">OR</span>
+        <span class="position-absolute top-50 start-50 translate-middle px-2 text-muted small fw-bold auth-divider-label">OR</span>
     </div>
 
     {% load socialaccount %}
     <div class="d-grid gap-2 mb-3">
-        <a href="{% provider_login_url 'google' %}" class="btn btn-outline-light fw-bold py-2 d-flex align-items-center justify-content-center bg-dark bg-opacity-25 border-secondary text-white" style="transition: all 0.2s ease-in-out; border-color: rgba(255, 255, 255, 0.15) !important;">
-            <svg class="me-2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48" style="width: 1.1rem; height: 1.1rem;">
+        <a href="{% provider_login_url 'google' %}" class="btn btn-outline-light fw-bold py-2 d-flex align-items-center justify-content-center bg-dark bg-opacity-25 text-white btn-google">
+            <svg class="me-2 u-svg-11" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48">
                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
                 <path fill="#4285F4" d="M46.5 24c0-1.61-.15-3.16-.42-4.67H24v8.83h12.68c-.55 2.92-2.2 5.4-4.68 7.07l7.26 5.63C43.53 36.31 46.5 30.65 46.5 24z"/>
                 <path fill="#FBBC05" d="M10.54 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24s.92 7.54 2.56 10.78l7.98-6.19z"/>
@@ -56,7 +56,7 @@
             </svg>
             Sign in with Google
         </a>
-        <a href="{% url 'demo_login' %}" class="btn btn-outline-warning fw-bold py-2">
+        <a href="{% url 'demo_login' %}" class="btn btn-outline-success fw-bold py-2">
             <i class="fas fa-user-secret me-2"></i> Try DEMO
         </a>
     </div>

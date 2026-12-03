@@ -1,13 +1,32 @@
-<nav class="bottom-nav d-flex d-md-none">
+{% load static %}
+{% comment %}
+Dolna nawigacja na telefonie (< 768 px), krok 7, makieta „Dashboard — mobile”: 5 pozycji, Import pośrodku.
+   Ustawienia portfela są w menu konta w górnym pasku (mobile_topbar.html). Style: css/layout.css (.bottom-nav)
+{% endcomment %}
+{% static 'img/icons.svg' as icons %}
+<nav class="bottom-nav d-flex d-md-none" aria-label="Main">
     {% if user.is_authenticated %}
-        <a href="{% url 'dashboard' %}" class="bottom-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-pie"></i><span>Dash</span></a>
-        <a href="{% url 'assets_list' %}" class="bottom-link {% if request.resolver_match.url_name == 'assets_list' %}active{% endif %}"><i class="fas fa-list-ul"></i><span>Assets</span></a>
-        <a href="{% url 'dividends' %}" class="bottom-link {% if request.resolver_match.url_name == 'dividends' %}active{% endif %}"><i class="fas fa-coins"></i><span>Divs</span></a>
-        <a href="{% url 'taxes' %}" class="bottom-link {% if request.resolver_match.url_name == 'taxes' %}active{% endif %}"><i class="fas fa-file-invoice-dollar"></i><span>Taxes</span></a>
-        <a href="{% url 'portfolio_settings' %}" class="bottom-link {% if request.resolver_match.url_name == 'portfolio_settings' %}active{% endif %}"><i class="fas fa-cog"></i><span>Setts</span></a>
+    {% with current=request.resolver_match.url_name ptype=active_portfolio.portfolio_type %}
+        <a href="{% url 'dashboard' %}" class="bottom-link{% if current == 'dashboard' %} is-active{% endif %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="{{ icons }}#dashboard"></use></svg><span>Dashboard</span>
+        </a>
+        <a href="{% url 'assets_list' %}" class="bottom-link{% if current == 'assets_list' %} is-active{% endif %}"{% if current == 'assets_list' %} aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="{{ icons }}#assets"></use></svg><span>Assets</span>
+        </a>
+        <a href="{% url 'upload' %}" class="bottom-link bottom-link--main{% if current == 'upload' %} is-active{% endif %}{% if ptype == 'CONSOLIDATED' %} is-disabled{% endif %}"
+           aria-label="Import XTB"{% if current == 'upload' %} aria-current="page"{% endif %}{% if ptype == 'CONSOLIDATED' %} aria-disabled="true" tabindex="-1"{% endif %}>
+            <span class="bottom-link__main"><svg class="icon" aria-hidden="true"><use href="{{ icons }}#plus"></use></svg></span>
+        </a>
+        <a href="{% url 'dividends' %}" class="bottom-link{% if current == 'dividends' %} is-active{% endif %}"{% if current == 'dividends' %} aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="{{ icons }}#dividends"></use></svg><span>Dividends</span>
+        </a>
+        <a href="{% url 'taxes' %}" class="bottom-link{% if current == 'taxes' %} is-active{% endif %}{% if ptype == 'CONSOLIDATED' %} is-disabled{% endif %}"{% if current == 'taxes' %} aria-current="page"{% endif %}{% if ptype == 'CONSOLIDATED' %} aria-disabled="true" tabindex="-1"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="{{ icons }}#taxes"></use></svg><span>Taxes</span>
+        </a>
+    {% endwith %}
     {% else %}
-        <a href="{% url 'login' %}" class="bottom-link text-success w-100 flex-row gap-2">
-            <i class="fas fa-sign-in-alt"></i><span>Log in</span>
+        <a href="{% url 'login' %}" class="bottom-link bottom-link--login">
+            <svg class="icon" aria-hidden="true"><use href="{{ icons }}#user"></use></svg><span>Log in</span>
         </a>
     {% endif %}
 </nav>

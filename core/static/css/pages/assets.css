@@ -1,0 +1,4 @@
+/* Lista aktywów (przeniesione z assets_list.html). */
+.cursor-pointer { cursor: pointer; }
+.transition-transform { transition: transform 0.3s ease; }
+[data-bs-toggle="collapse"][aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }

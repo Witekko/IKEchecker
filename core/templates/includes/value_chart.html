@@ -1,0 +1,23 @@
+{% comment %}
+Wykres wartości portfela, osobna karta pod kafelkami (Dashboard). Krok 5: styl wykresu.
+Rysuje charts_dashboard.js (#timelineChart); legendę buduje JS w #chart-legend, tytuł zmienia switchMainChart().
+{% endcomment %}
+{% with cur=active_portfolio.currency %}
+<section class="chart-card" aria-labelledby="chart-title">
+    <div class="chart-card__head">
+        <h2 class="chart-card__title" id="chart-title">Portfolio value vs invested capital</h2>
+        <div class="segmented segmented--sm" role="group" aria-label="Chart units">
+            <button type="button" class="segmented__item is-active" id="btn-val" aria-pressed="true" onclick="switchMainChart('value')">{{ cur }}</button>
+            <button type="button" class="segmented__item" id="btn-pct" aria-pressed="false" onclick="switchMainChart('percent')">%</button>
+        </div>
+    </div>
+    <div class="skeleton-loader value-chart__canvas">
+        <div class="skeleton rounded w-100 h-100"></div>
+    </div>
+    <div class="chart-wrapper d-none value-chart__canvas">
+        <canvas id="timelineChart" data-currency="{{ cur }}" role="img"
+                aria-label="Portfolio value compared with invested capital over the selected period"></canvas>
+    </div>
+    <div class="chart-legend" id="chart-legend" aria-label="Chart series"></div>
+</section>
+{% endwith %}
