@@ -93,6 +93,8 @@ class Asset(models.Model):
     last_price = models.DecimalField(max_digits=12, decimal_places=4, default=0.0, null=True, blank=True)
     previous_close = models.DecimalField(max_digits=12, decimal_places=4, default=0.0)  # <--- ZACHOWANO
     last_updated = models.DateTimeField(null=True, blank=True)
+    # Kiedy ostatnio pobraliśmy dywidendy spółki z Yahoo (DividendEvent); odświeżane raz na dobę.
+    dividends_checked_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return self.symbol
@@ -158,6 +160,26 @@ class PriceHistory(models.Model):
     class Meta:
         unique_together = ('asset', 'date')
         ordering = ['-date']
+
+
+class DividendEvent(models.Model):
+    """Dywidenda spółki (nie wypłata na koncie użytkownika): dzień ex-dividend i kwota brutto na akcję.
+
+    Kwota w walucie notowań z Yahoo (ta sama jednostka co Asset.last_price). Zdarzenia z datą
+    w przyszłości to dywidendy już ogłoszone. Wypłaty na koncie są w Transaction (type=DIVIDEND).
+    """
+    asset = models.ForeignKey(Asset, on_delete=models.CASCADE, related_name='dividend_events')
+    ex_date = models.DateField()
+    amount = models.DecimalField(max_digits=12, decimal_places=4)
+    pay_date = models.DateField(null=True, blank=True)
+    fetched_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('asset', 'ex_date')
+        ordering = ['-ex_date']
+
+    def __str__(self):
+        return f"{self.asset.symbol} {self.ex_date} {self.amount}"
 
 
 class AssetFeedback(models.Model):

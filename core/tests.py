@@ -898,3 +898,65 @@ class HoldingsSnapshotTests(SimpleTestCase):
                                   asset('C.PL', 0.0, closed=True), asset('D.PL', 0.0)])
         self.assertEqual([r['s'] for r in rows], ['B.PL', 'A.PL'])
         self.assertEqual(rows[0], {'s': 'B.PL', 'n': 'B.PL SA', 'v': 300.0, 'w': 10.0, 'd': -1.23, 'r': 5.0})
+
+
+class DividendDataTests(TestCase):
+    """Dywidendy spółek z Yahoo: zapis, odświeżanie raz na dobę, stopa liczona z historii."""
+
+    def setUp(self):
+        self.asset = Asset.objects.create(symbol="CDR.PL", yahoo_ticker="CDR.WA", currency="PLN",
+                                          name="CD Projekt", last_price=Decimal("250.00"))
+        from django.core.cache import cache
+        cache.clear()  # blokada po błędzie sieci jest w cache, a pk aktywa się powtarza
+
+    def _fake_ticker(self, info=None, info_error=None):
+        from unittest.mock import MagicMock
+        tk = MagicMock()
+        tk.dividends = pd.Series([1.0, 2.5], index=pd.to_datetime(["2025-06-27", "2026-06-20"]))
+        if info_error:
+            type(tk).info = property(lambda self: (_ for _ in ()).throw(info_error))
+        else:
+            tk.info = info or {}
+        return tk
+
+    def test_refresh_saves_history_and_announced_dividend(self):
+        from unittest.mock import patch
+        from datetime import date
+        from core.models import DividendEvent
+        from core.services import dividend_data
+
+        announced = int(timezone.datetime(2026, 12, 21, tzinfo=timezone.UTC).timestamp())
+        tk = self._fake_ticker(info={"exDividendDate": announced, "lastDividendDate": announced,
+                                     "lastDividendValue": 1.2})
+        with patch.object(dividend_data.yf, "Ticker", return_value=tk),                 patch.object(dividend_data.timezone, "localdate", return_value=date(2026, 12, 3)):
+            self.assertTrue(dividend_data.refresh_dividends(self.asset))
+            self.assertFalse(dividend_data.refresh_dividends(self.asset))  # druga próba tego samego dnia
+            summary = dividend_data.dividend_summary(self.asset, today=date(2026, 12, 3))
+
+        self.assertEqual(DividendEvent.objects.filter(asset=self.asset).count(), 3)
+        self.assertEqual(summary["ttm_dps"], 2.5)
+        self.assertEqual(summary["yield_pct"], 1.0)  # 2.50 / 250.00
+        self.assertEqual(summary["last"]["ex_date"], "2026-06-20")
+        self.assertEqual(summary["next"], {"ex_date": "2026-12-21", "amount": 1.2, "pay_date": None})
+
+    def test_missing_fundamentals_keeps_history(self):
+        from unittest.mock import patch
+        from core.services import dividend_data
+
+        tk = self._fake_ticker(info_error=Exception("404 No fundamentals data found"))
+        with patch.object(dividend_data.yf, "Ticker", return_value=tk):
+            self.assertTrue(dividend_data.refresh_dividends(self.asset))
+        self.assertEqual(self.asset.dividend_events.count(), 2)
+
+    def test_network_error_backs_off(self):
+        from unittest.mock import patch
+        from django.core.cache import cache
+        from core.services import dividend_data
+
+        cache.clear()
+        with patch.object(dividend_data.yf, "Ticker", side_effect=ConnectionError("offline")) as ticker:
+            self.assertFalse(dividend_data.refresh_dividends(self.asset))
+            self.assertFalse(dividend_data.refresh_dividends(self.asset))
+        self.assertEqual(ticker.call_count, 1)  # po błędzie nie pytamy Yahoo przez godzinę
+        self.assertIsNone(self.asset.dividends_checked_at)
+        self.assertIsNone(dividend_data.dividend_summary(self.asset)["yield_pct"])
