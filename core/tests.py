@@ -1,3 +1,4 @@
+import io
 from django.test import TestCase
 from django.utils import timezone
 from decimal import Decimal
@@ -856,3 +857,28 @@ class TemplateCommentTests(SimpleTestCase):
                 if re.search(r"\{#(?!.*#\})", line):
                     offenders.append(f"{path.relative_to(root)}:{no}")
         self.assertEqual(offenders, [], "use {% comment %} for multi-line comments")
+
+
+class ResetDemoDataTests(TestCase):
+    """Demo ma pokazywać 2026: wpłaty pod limitem IKE, dywidendy i gotówkę, która nigdy nie jest ujemna."""
+
+    def test_demo_covers_2026_without_negative_cash(self):
+        from django.core.management import call_command
+        from django.db.models import Sum
+
+        call_command("reset_demo", stdout=io.StringIO())
+        txs = Transaction.objects.filter(portfolio__user__username="demo_user")
+        year = txs.filter(date__year=2026)
+
+        deposits = year.filter(type="DEPOSIT").aggregate(s=Sum("amount"))["s"]
+        self.assertEqual(deposits, Decimal("21500.00"))
+        self.assertLessEqual(deposits, Decimal("28260"))  # limit IKE 2026
+        self.assertEqual(year.filter(type="DIVIDEND").count(), 8)
+        self.assertEqual(year.filter(type="SELL", date__month__gte=2).count(), 2)
+
+        cash = Decimal("0")
+        for t in txs.order_by("date", "pk"):
+            cash += t.amount
+            if t.date.year < 2026:  # wyciąg 1:1 z 2025 ma grosze rozbieżności XTB
+                continue
+            self.assertGreaterEqual(cash, Decimal("-0.01"), f"gotówka ujemna po {t.date} {t.type}")
