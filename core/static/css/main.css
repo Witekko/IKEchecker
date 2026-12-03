@@ -22,7 +22,7 @@ body {
 .card { background-color: var(--card-bg) !important; border-color: var(--line) !important; color: var(--text); }
 .table { --bs-table-bg: transparent; --bs-table-color: var(--text); --bs-table-hover-bg: rgba(255,255,255,0.03); --bs-table-border-color: var(--line); border-color: var(--line); font-size: 0.9rem; }
 
-/* Custom Premium Tooltips */
+/* Dymki (Bootstrap): tak samo jak dymki wykresów (js/theme.js) - ciemne tło, szara ramka */
 .tooltip {
     --bs-tooltip-bg: var(--surface-2);
     --bs-tooltip-color: var(--text);
@@ -30,13 +30,15 @@ body {
 }
 .tooltip-inner {
     background-color: var(--bs-tooltip-bg);
-    border: 1px solid var(--gain-line);
+    border: 1px solid var(--line-strong);
     border-radius: 8px;
-    padding: 10px 14px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
-    font-size: 0.85rem;
+    padding: 8px 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    font-size: 12px;
+    line-height: 1.45;
     color: var(--bs-tooltip-color);
-    max-width: 250px;
+    text-align: left;
+    max-width: 280px;
 }
 .tooltip .tooltip-arrow::before { display: none; /* Hide defaults to avoid bright arrows */ }
 
