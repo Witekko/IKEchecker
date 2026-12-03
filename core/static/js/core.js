@@ -94,8 +94,11 @@ document.addEventListener('DOMContentLoaded', function() {
             });
 
             time++;
-            requestAnimationFrame(draw);
+            if (!reduceMotion) requestAnimationFrame(draw);
         }
+        // Przy "ogranicz ruch" w systemie: jedna nieruchoma klatka zamiast animacji
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.addEventListener('resize', () => { if (reduceMotion) draw(); });
         draw();
     }
 });
