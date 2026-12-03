@@ -960,3 +960,57 @@ class DividendDataTests(TestCase):
         self.assertEqual(ticker.call_count, 1)  # po błędzie nie pytamy Yahoo przez godzinę
         self.assertIsNone(self.asset.dividends_checked_at)
         self.assertIsNone(dividend_data.dividend_summary(self.asset)["yield_pct"])
+
+
+class TickerSearchApiTests(TestCase):
+    """Wyszukiwarka: tylko spółki użytkownika (transakcje + watchlista), dywidendy, gwiazdka."""
+
+    def setUp(self):
+        from core.models import Watchlist
+        self.user = User.objects.create_user(username="searcher", password="pw-search-1")
+        other = User.objects.create_user(username="other", password="pw-other-1")
+        self.portfolio = Portfolio.objects.create(user=self.user, name="IKE", portfolio_type=PortfolioType.IKE)
+        other_portfolio = Portfolio.objects.create(user=other, name="Other", portfolio_type=PortfolioType.IKE)
+        self.held = Asset.objects.create(symbol="HELD.PL", name="Held_Co", currency="PLN", last_price=Decimal("50"))
+        self.watched = Asset.objects.create(symbol="WATCH.PL", name="Watched", currency="PLN")
+        self.foreign = Asset.objects.create(symbol="SECRET.PL", name="Someone else's", currency="PLN")
+        for portfolio, asset, kind, amount, qty in [
+            (self.portfolio, self.held, "BUY", "-100.00", "2"),
+            (self.portfolio, self.held, "DIVIDEND", "3.50", "0"),
+            (other_portfolio, self.foreign, "BUY", "-10.00", "1"),
+        ]:
+            Transaction.objects.create(portfolio=portfolio, asset=asset, date=timezone.now(), type=kind,
+                                       amount=Decimal(amount), quantity=Decimal(qty))
+        Watchlist.objects.create(user=self.user, asset=self.watched)
+        self.client.login(username="searcher", password="pw-search-1")
+
+    def test_index_lists_only_own_assets(self):
+        data = self.client.get(reverse("search_index_api")).json()
+        items = {it["s"]: it for it in data["items"]}
+        self.assertEqual(set(items), {"HELD.PL", "WATCH.PL"})
+        self.assertEqual(data["items"][0]["s"], "HELD.PL")  # posiadane najpierw
+        self.assertEqual(items["HELD.PL"]["n"], "Held Co")
+        self.assertIsNotNone(items["HELD.PL"]["pos"])
+        self.assertTrue(items["WATCH.PL"]["watch"])
+        self.assertIsNone(items["WATCH.PL"]["pos"])
+
+    def test_asset_card_with_dividends_received(self):
+        from unittest.mock import patch
+        with patch("core.services.search.refresh_dividends") as refresh:
+            data = self.client.get(reverse("search_asset_api", args=["HELD.PL"])).json()
+        refresh.assert_called_once()
+        self.assertEqual(data["received"], 3.5)
+        self.assertEqual(data["url"], "/asset/HELD.PL/")
+        self.assertIn("yield_pct", data["dividends"])
+
+    def test_other_users_asset_is_not_found(self):
+        from unittest.mock import patch
+        with patch("core.services.search.refresh_dividends"):
+            self.assertEqual(self.client.get(reverse("search_asset_api", args=["SECRET.PL"])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("watchlist_toggle_api", args=["SECRET.PL"])).status_code, 404)
+
+    def test_watchlist_toggle(self):
+        url = reverse("watchlist_toggle_api", args=["HELD.PL"])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertTrue(self.client.post(url).json()["watched"])
+        self.assertFalse(self.client.post(url).json()["watched"])
