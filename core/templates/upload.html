@@ -1,43 +1,45 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-6">
-        <div class="card shadow border-start border-4 border-warning bg-dark">
-            <div class="card-header bg-transparent text-uppercase fw-bold text-warning border-secondary border-opacity-25">
-                <i class="fas fa-file-import me-2"></i> Import Data
-            </div>
+<header class="page-header">
+    <div>
+        <h1 class="page-header__title">Import XTB</h1>
+        <div class="page-header__meta"><span>Into <strong>{{ active_portfolio.name }}</strong></span></div>
+    </div>
+</header>
+
+<div class="row">
+    <div class="col-lg-8 col-xl-6">
+        <section class="card">
             <div class="card-body p-4">
-                <p class="text-muted mb-4">
-                    Upload <code>.xlsx</code> file from XTB (Cash Operations Report).
-                    The system detects duplicates automatically.
+                <h2 class="section-title">Cash operations report</h2>
+                <p class="section-sub mb-4">
+                    Upload the <span class="num">.xlsx</span> or <span class="num">.csv</span> export of “Cash operations” from XTB.
+                    Transactions that are already in the portfolio are recognised and not added twice.
                 </p>
 
                 <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
 
                     <div class="mb-4">
-                        <input type="file" name="file" class="form-control form-control-lg bg-dark text-light border-secondary" required id="id_file">
+                        <label for="id_file" class="form-label stat-tile__label">File</label>
+                        <input type="file" name="file" class="form-control form-control-lg" required id="id_file" accept=".xlsx,.xls,.csv">
                     </div>
 
-                    <div class="form-check mb-3">
-                        <input class="form-check-input bg-dark border-secondary" type="checkbox" name="overwrite_manual" id="overwriteManual">
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" name="overwrite_manual" id="overwriteManual">
                         <label class="form-check-label text-muted" for="overwriteManual">
-                            Clean manual entries in this date range?
+                            Remove manually added transactions in the date range of this file
                         </label>
                     </div>
 
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-warning fw-bold text-dark text-uppercase py-2">
-                            <i class="fas fa-upload me-2"></i> Process File
-                        </button>
-                    </div>
+                    <button type="submit" class="btn btn-success fw-semibold w-100 py-2">Import file</button>
                 </form>
             </div>
-            <div class="card-footer bg-transparent text-muted small text-center border-top border-secondary border-opacity-25">
-                <i class="fas fa-shield-alt me-1"></i> Data processed locally.
+            <div class="card-footer bg-transparent text-muted small border-top">
+                The file is read on the server and is not stored after the import.
             </div>
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}

@@ -1,8 +1,11 @@
-<div class="btn-group shadow-sm bg-dark rounded-pill p-1 border border-secondary border-opacity-25" role="group">
-    <a href="?range=1m" class="btn btn-sm rounded-pill px-3 fw-bold {% if current_range == '1m' %}btn-success{% else %}btn-dark text-muted{% endif %}">1M</a>
-    <a href="?range=3m" class="btn btn-sm rounded-pill px-3 fw-bold {% if current_range == '3m' %}btn-success{% else %}btn-dark text-muted{% endif %}">3M</a>
-    <a href="?range=6m" class="btn btn-sm rounded-pill px-3 fw-bold {% if current_range == '6m' %}btn-success{% else %}btn-dark text-muted{% endif %}">6M</a>
-    <a href="?range=ytd" class="btn btn-sm rounded-pill px-3 fw-bold {% if current_range == 'ytd' %}btn-success{% else %}btn-dark text-muted{% endif %}">YTD</a>
-    <a href="?range=1y" class="btn btn-sm rounded-pill px-3 fw-bold {% if current_range == '1y' %}btn-success{% else %}btn-dark text-muted{% endif %}">1Y</a>
-    <a href="?range=all" class="btn btn-sm rounded-pill px-3 fw-bold {% if current_range == 'all' or not current_range %}btn-success{% else %}btn-dark text-muted{% endif %}">MAX</a>
-</div>
+{# Przełącznik okresów (segmented control, css/layout.css). Widoki czytają ?range= #}
+{% with r=current_range|default:'all' %}
+<nav class="segmented" aria-label="Time range">
+    <a href="?range=1m" class="segmented__item{% if r == '1m' %} is-active{% endif %}"{% if r == '1m' %} aria-current="true"{% endif %}>1M</a>
+    <a href="?range=3m" class="segmented__item{% if r == '3m' %} is-active{% endif %}"{% if r == '3m' %} aria-current="true"{% endif %}>3M</a>
+    <a href="?range=6m" class="segmented__item{% if r == '6m' %} is-active{% endif %}"{% if r == '6m' %} aria-current="true"{% endif %}>6M</a>
+    <a href="?range=ytd" class="segmented__item{% if r == 'ytd' %} is-active{% endif %}"{% if r == 'ytd' %} aria-current="true"{% endif %}>YTD</a>
+    <a href="?range=1y" class="segmented__item{% if r == '1y' %} is-active{% endif %}"{% if r == '1y' %} aria-current="true"{% endif %}>1Y</a>
+    <a href="?range=all" class="segmented__item{% if r == 'all' %} is-active{% endif %}"{% if r == 'all' %} aria-current="true"{% endif %}>MAX</a>
+</nav>
+{% endwith %}

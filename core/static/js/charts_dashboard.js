@@ -6,8 +6,8 @@ document.addEventListener('DOMContentLoaded', function() {
             labels: 12
         },
         colors: {
-            text: '#e0e0e0',
-            grid: '#333'
+            text: Theme.color('--text-2'),
+            grid: Theme.color('--line')
         },
         layout: {
             padding: 25,
@@ -15,10 +15,10 @@ document.addEventListener('DOMContentLoaded', function() {
             boxSmall: 10
         },
         tooltip: {
-            backgroundColor: 'rgba(20, 20, 20, 0.95)',
-            titleColor: '#00ff7f',
-            bodyColor: '#e0e0e0',
-            borderColor: 'rgba(0, 255, 127, 0.2)',
+            backgroundColor: Theme.color('--surface-2'),
+            titleColor: Theme.color('--gain'),
+            bodyColor: Theme.color('--text'),
+            borderColor: Theme.rgba('--gain-rgb', 0.2),
             borderWidth: 1,
             padding: 12,
             cornerRadius: 8,
@@ -33,10 +33,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    const PIE_COLORS = ['#4DB6AC', '#7986CB', '#FFB74D', '#E0E0E0', '#BA68C8'];
-    const NEON_GREEN = '#00ff7f';
-    const SOFT_RED = '#ef5350';
-    const MAIN_COLOR = '#00ff7f';
+    const NEON_GREEN = Theme.color('--gain');
+    const SOFT_RED = Theme.color('--loss');
 
     // Fetch API URL (with current query string for range selection)
     const apiUrl = '/dashboard/api/data/' + window.location.search;
@@ -44,136 +42,78 @@ document.addEventListener('DOMContentLoaded', function() {
     fetch(apiUrl)
         .then(response => response.json())
         .then(data => {
-            // 1. Initialize CountUp on Stats Tiles
-            if (typeof countUp !== 'undefined') {
-                const options = {
-                    decimalPlaces: 2,
-                    duration: 1.5,
-                    useGrouping: true,
-                    separator: ' ',
-                    decimal: '.'
-                };
-                
-                const initCU = (id, val, prefix = '', decimals = 2) => {
-                    const el = document.getElementById(id);
-                    if (el && !isNaN(val)) {
-                        let cuOptions = { ...options, prefix: prefix, decimalPlaces: decimals };
-                        let cu = new countUp.CountUp(id, val, cuOptions);
-                        if (!cu.error) cu.start();
-                    }
-                };
+            // 1. Karta wartości i kafelki (includes/summary_tiles.html).
+            //    Kolor zmiany przez classList (is-up / is-down / is-flat), żeby nie kasować klas układu.
+            const toNum = v => {
+                const n = parseFloat(String(v ?? '').replace(/\s/g, ''));
+                return isNaN(n) ? 0 : n;
+            };
+            const toneOf = v => (Math.round(v * 100) === 0 ? 'is-flat' : (v > 0 ? 'is-up' : 'is-down'));
+            const setTone = (id, v) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove('is-up', 'is-down', 'is-flat');
+                el.classList.add(toneOf(v));
+            };
+            const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            // Kwota ze znakiem: "+1 032.10"; withFrac = grosze w <span class="money-frac">
+            const formatMoney = (n, { signed = false, withFrac = false, decimals = 2 } = {}) => {
+                const [i, f] = Math.abs(n).toFixed(decimals).split('.');
+                const sign = n < 0 && Math.round(Math.abs(n) * 100) > 0 ? '-' : (signed && Math.round(n * 100) > 0 ? '+' : '');
+                const frac = f === undefined ? '' : (withFrac ? `<span class="money-frac">.${f}</span>` : `.${f}`);
+                return sign + group(i) + frac;
+            };
+            const show = (id, val, fmtOpts = {}) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const formattingFn = n => formatMoney(n, fmtOpts);
+                if (typeof countUp !== 'undefined') {
+                    const cu = new countUp.CountUp(el, val, { duration: 1.5, decimalPlaces: fmtOpts.decimals ?? 2, formattingFn });
+                    if (!cu.error) { cu.start(); return; }
+                }
+                el.innerHTML = formattingFn(val);
+            };
 
-                initCU('cu-total-value', parseFloat(data.tile_value_raw || 0));
-                
-                const valProfit = parseFloat(data.tile_total_profit_raw || 0);
-                const valReturn = parseFloat(data.tile_return_pct_raw || 0);
-                
-                // Adjust colors for Profit & Return
-                const profitContainer = document.getElementById('val-total-profit-container');
-                if (profitContainer) {
-                    if (valProfit >= 0) {
-                        profitContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        profitContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
-                const returnContainer = document.getElementById('val-return-pct-container');
-                if (returnContainer) {
-                    if (valReturn >= 0) {
-                        returnContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        returnContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
+            const valTotal = toNum(data.tile_value_raw);
+            const valDayPln = toNum(data.tile_day_pln_raw);
+            const valDayPct = toNum(data.tile_day_pct_raw);
+            const valProfit = toNum(data.tile_total_profit_raw);
+            const valReturn = toNum(data.tile_return_pct_raw);
+            const valTwr = toNum(data.tile_twr);
+            const valMwr = toNum(data.tile_mwr);
+            const valUnrealized = toNum(data.tile_current_profit_raw);
+            const valRealized = toNum(data.tile_realized_raw);
+            const valDividends = toNum(data.tile_dividends_raw);
 
-                initCU('cu-total-profit', valProfit, valProfit > 0 ? '+' : '');
-                initCU('cu-return-pct', valReturn, valReturn > 0 ? '+' : '');
-                
-                const valTwr = parseFloat(data.tile_twr || 0);
-                const valMwr = parseFloat(data.tile_mwr || 0);
-                
-                const twrContainer = document.getElementById('val-twr');
-                if (twrContainer) {
-                    if (valTwr >= 0) {
-                        twrContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        twrContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
-                const mwrContainer = document.getElementById('val-mwr');
-                if (mwrContainer) {
-                    if (valMwr >= 0) {
-                        mwrContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        mwrContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
-                
-                initCU('cu-twr', valTwr);
-                initCU('cu-mwr', valMwr);
-                
-                const valUnrealized = parseFloat(data.tile_current_profit_raw || 0);
-                const valRealized = parseFloat(data.tile_realized_raw || 0);
-                const valDividends = parseFloat(data.tile_dividends_raw || 0);
-                
-                const unrealizedContainer = document.getElementById('val-unrealized');
-                if (unrealizedContainer) {
-                    if (valUnrealized >= 0) {
-                        unrealizedContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        unrealizedContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
-                const realizedContainer = document.getElementById('val-realized');
-                if (realizedContainer) {
-                    if (valRealized >= 0) {
-                        realizedContainer.className = 'mb-0 fw-bold text-success';
-                    } else {
-                        realizedContainer.className = 'mb-0 fw-bold text-danger';
-                    }
-                }
-                
-                initCU('cu-unrealized', valUnrealized);
-                initCU('cu-realized', valRealized, valRealized > 0 ? '+' : '');
-                initCU('cu-dividends', valDividends, valDividends > 0 ? '+' : '');
-                
-                // 1D Stats
-                const valDayPct = parseFloat(data.tile_day_pct_raw || 0);
-                const valDayPln = parseFloat(data.tile_day_pln_raw || 0);
-                
-                const dayPctContainer = document.getElementById('val-day-pct-container');
-                if (dayPctContainer) {
-                    if (valDayPct > 0) {
-                        dayPctContainer.className = 'fw-bold fs-5 text-success';
-                        dayPctContainer.innerHTML = `<i class="fas fa-caret-up text-accent me-1"></i><span id="cu-day-pct">0.00</span>%`;
-                    } else if (valDayPct < 0) {
-                        dayPctContainer.className = 'fw-bold fs-5 text-danger';
-                        dayPctContainer.innerHTML = `<i class="fas fa-caret-down text-danger me-1"></i><span id="cu-day-pct">0.00</span>%`;
-                    } else {
-                        dayPctContainer.className = 'fw-bold fs-5 text-muted';
-                        dayPctContainer.innerHTML = `<span id="cu-day-pct">0.00</span>%`;
-                    }
-                }
-                const dayPlnContainer = document.getElementById('val-day-pln-container');
-                if (dayPlnContainer) {
-                    if (valDayPln > 0) {
-                        dayPlnContainer.className = 'fw-bold fs-5 text-success';
-                    } else if (valDayPln < 0) {
-                        dayPlnContainer.className = 'fw-bold fs-5 text-danger';
-                    } else {
-                        dayPlnContainer.className = 'fw-bold fs-5 text-muted';
-                    }
-                }
-                
-                initCU('cu-day-pct', valDayPct, valDayPct > 0 ? '+' : '');
-                initCU('cu-day-pln', valDayPln, valDayPln > 0 ? '+' : '');
-                
-                const valGainers = parseFloat(data.tile_gainers || 0);
-                const valLosers = parseFloat(data.tile_losers || 0);
-                
-                initCU('cu-gainers', valGainers, '', 0);
-                initCU('cu-losers', valLosers, '', 0);
-            }
+            show('cu-total-value', valTotal, { withFrac: true });
+
+            setTone('val-day', valDayPln);
+            const dayArrow = document.getElementById('day-arrow');
+            if (dayArrow) dayArrow.textContent = { 'is-up': '▲', 'is-down': '▼', 'is-flat': '' }[toneOf(valDayPln)];
+            show('cu-day-pln', valDayPln, { signed: true });
+            show('cu-day-pct', valDayPct, { signed: true });
+
+            setTone('period-profit', valProfit);
+            setTone('period-return', valReturn);
+            show('cu-total-profit', valProfit, { signed: true });
+            show('cu-return-pct', valReturn, { signed: true });
+
+            setTone('val-twr', valTwr);
+            setTone('val-mwr', valMwr);
+            show('cu-twr', valTwr, { signed: true });
+            show('cu-mwr', valMwr, { signed: true });
+
+            const athEl = document.getElementById('val-ath');
+            if (athEl) athEl.textContent = data.tile_ath_str ? String(data.tile_ath_str).split('.')[0] : '–';
+
+            setTone('val-unrealized', valUnrealized);
+            setTone('val-realized', valRealized);
+            show('cu-unrealized', valUnrealized, { signed: true });
+            show('cu-realized', valRealized, { signed: true });
+            show('cu-dividends', valDividends, { signed: true });
+
+            show('cu-gainers', toNum(data.tile_gainers), { decimals: 0 });
+            show('cu-losers', toNum(data.tile_losers), { decimals: 0 });
 
             // Initialize Last Market Date in local timezone
             const marketDateEl = document.getElementById('last-market-date-val');
@@ -190,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             if (year >= 2025) {
                                 spinner.className = 'spinner-grow text-success me-2';
                             } else {
-                                spinner.className = 'spinner-grow text-warning me-2';
+                                spinner.className = 'spinner-grow text-info me-2';
                             }
                         }
                     } else {
@@ -201,56 +141,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
 
-            // 2. Initialize Tooltips
-            const valueCard = document.getElementById('tile-value-card');
-            if (valueCard && data.tile_ath_str) {
-                valueCard.setAttribute('data-bs-title', `All-Time High: ${data.tile_ath_str}`);
-                new bootstrap.Tooltip(valueCard);
-            }
-            
-            const breakdownCard = document.getElementById('tile-breakdown-card');
-            if (breakdownCard) {
-                const tooltipHtml = `
-                    <div class='text-start small'>
-                        <div class='d-flex justify-content-between gap-3 mb-1'>
-                            <span class='text-muted'>Unrealized:</span>
-                            <span class='${data.tile_current_profit_raw >= 0 ? "text-success" : "text-danger"} fw-bold'>${data.tile_current_profit_str}</span>
-                        </div>
-                        <div class='d-flex justify-content-between gap-3 mb-1'>
-                            <span class='text-muted'>Realized:</span>
-                            <span class='${data.tile_realized_raw >= 0 ? "text-success" : "text-danger"} fw-bold'>${data.tile_realized_str}</span>
-                        </div>
-                        <div class='d-flex justify-content-between gap-3'>
-                            <span class='text-muted'>Dividends:</span>
-                            <span class='text-success fw-bold'>${data.tile_dividends_str}</span>
-                        </div>
-                    </div>
-                `;
-                breakdownCard.setAttribute('data-bs-title', tooltipHtml);
-                new bootstrap.Tooltip(breakdownCard, { html: true });
-            }
-            
-            const gainersCard = document.getElementById('tile-gainers-card');
-            if (gainersCard && data.tile_gainers_list && data.tile_gainers_list.length > 0) {
-                let title = `<div class='text-start small fw-bold mb-1 border-bottom border-light border-opacity-25 pb-1'>Top Gainers</div><ul class='text-start small mb-0 ps-3'>`;
-                data.tile_gainers_list.forEach(g => {
-                    title += `<li>${escapeHtml(g.symbol)}: <span class='text-success'>+${parseFloat(g.pct).toFixed(2)}%</span></li>`;
-                });
-                title += `</ul>`;
-                gainersCard.setAttribute('data-bs-title', title);
-                new bootstrap.Tooltip(gainersCard, { html: true });
-            }
-            
-            const losersCard = document.getElementById('tile-losers-card');
-            if (losersCard && data.tile_losers_list && data.tile_losers_list.length > 0) {
-                let title = `<div class='text-start small fw-bold mb-1 border-bottom border-light border-opacity-25 pb-1'>Top Losers</div><ul class='text-start small mb-0 ps-3'>`;
-                data.tile_losers_list.forEach(l => {
-                    title += `<li>${escapeHtml(l.symbol)}: <span class='text-danger'>${parseFloat(l.pct).toFixed(2)}%</span></li>`;
-                });
-                title += `</ul>`;
-                losersCard.setAttribute('data-bs-title', title);
-                new bootstrap.Tooltip(losersCard, { html: true });
-            }
+            // 2. Kafelek „Today's movers” (js/movers.js)
+            if (window.Movers) Movers.render(data.tile_gainers_list, data.tile_losers_list);
 
             // 3. Render Transactions Table
             const tbody = document.getElementById('tx-tbody');
@@ -261,18 +153,18 @@ document.addEventListener('DOMContentLoaded', function() {
                         const tr = document.createElement('tr');
                         tr.setAttribute('data-type', t.type);
                         
-                        let badgeClass = 'bg-secondary';
-                        let badgeText = t.type;
-                        if (t.type === 'DEPOSIT') { badgeClass = 'bg-success bg-opacity-25 text-success border border-success border-opacity-25'; badgeText = 'DEP'; }
-                        else if (t.type === 'WITHDRAWAL') { badgeClass = 'bg-secondary'; badgeText = 'WITH'; }
-                        else if (t.type === 'BUY') { badgeClass = 'bg-info bg-opacity-25 text-info border border-info border-opacity-25'; badgeText = 'BUY'; }
-                        else if (t.type === 'SELL') { badgeClass = 'bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25'; badgeText = 'SELL'; }
-                        else if (t.type === 'CLOSE') { badgeClass = 'bg-success bg-opacity-25 text-success'; badgeText = 'CLOSE'; }
-                        else if (t.type === 'DIVIDEND') { badgeClass = 'bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25'; badgeText = 'DIV'; }
-                        else if (t.type === 'TAX') { badgeClass = 'bg-danger bg-opacity-25 text-danger'; badgeText = 'TAX'; }
-                        
-                        const formattedDate = new Date(t.date).toISOString().replace('T', ' ').substring(0, 19);
-                        const amountClass = t.amount > 0 ? 'text-success' : 'text-danger';
+                        // Odznaki (css/components.css .tx-badge): kupno niebieskie, dywidenda bursztynowa,
+                        // reszta neutralnie. Kwota to przepływ gotówki (kupno = minus), a nie zysk/strata:
+                        // bez zieleni i czerwieni, dywidendy bursztynem.
+                        const BADGES = {
+                            DEPOSIT: ['', 'DEP'], WITHDRAWAL: ['', 'WITH'], BUY: ['tx-badge--buy', 'BUY'],
+                            SELL: ['', 'SELL'], CLOSE: ['', 'CLOSE'], DIVIDEND: ['tx-badge--div', 'DIV'], TAX: ['', 'TAX']
+                        };
+                        const [badgeMod, badgeText] = BADGES[t.type] || ['', t.type];
+                        const badgeClass = badgeMod ? `tx-badge ${badgeMod}` : 'tx-badge';
+
+                        const formattedDate = new Date(t.date).toISOString().replace('T', ' ').substring(0, 16);
+                        const amountClass = t.type === 'DIVIDEND' ? 'text-dividend' : 'text-white';
                         
                         // Built with textContent (not innerHTML): asset names come from user input / imports.
                         const addCell = (className, text) => {
@@ -282,15 +174,14 @@ document.addEventListener('DOMContentLoaded', function() {
                             tr.appendChild(td);
                             return td;
                         };
-                        addCell('ps-4 text-white-50', formattedDate);
+                        addCell('ps-4 text-muted num', formattedDate);
                         const badgeCell = addCell('', '');
                         const badge = document.createElement('span');
-                        badge.className = `badge ${badgeClass}`;
+                        badge.className = badgeClass;
                         badge.textContent = badgeText;
                         badgeCell.appendChild(badge);
                         addCell('text-white small', t.asset_display_name);
-                        addCell(`text-end pe-4 fw-bold ${amountClass}`,
-                            t.amount.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                        addCell(`text-end pe-4 fw-bold num ${amountClass}`, formatMoney(t.amount, { signed: true }));
                         tbody.appendChild(tr);
                     });
                 } else {
@@ -307,32 +198,26 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     document.getElementById('perf-win-rate').textContent = data.perf_win_rate;
                     
-                    const realizedEl = document.getElementById('perf-total-realized');
-                    realizedEl.textContent = data.perf_total_realized;
-                    if (data.perf_total_realized_raw >= 0) {
-                        realizedEl.className = 'fw-bold text-success';
-                    } else {
-                        realizedEl.className = 'fw-bold text-danger';
-                    }
-                    
-                    document.getElementById('perf-wins').textContent = data.perf_win_count + 'W';
-                    document.getElementById('perf-losses').textContent = data.perf_loss_count + 'L';
-                    
-                    if (data.perf_best_trade) {
-                        document.getElementById('perf-best-row').style.display = 'flex';
-                        document.getElementById('perf-best-symbol').textContent = data.perf_best_trade.symbol;
-                        document.getElementById('perf-best-gain').textContent = `+${data.perf_best_trade.gain_fmt} (${data.perf_best_trade.pct_fmt}%)`;
-                    } else {
-                        document.getElementById('perf-best-row').style.display = 'none';
-                    }
-                    
-                    if (data.perf_worst_trade) {
-                        document.getElementById('perf-worst-row').style.display = 'flex';
-                        document.getElementById('perf-worst-symbol').textContent = data.perf_worst_trade.symbol;
-                        document.getElementById('perf-worst-gain').textContent = `${data.perf_worst_trade.gain_fmt} (${data.perf_worst_trade.pct_fmt}%)`;
-                    } else {
-                        document.getElementById('perf-worst-row').style.display = 'none';
-                    }
+                    const realizedRaw = toNum(data.perf_total_realized_raw);
+                    setTone('perf-total-realized', realizedRaw);
+                    document.getElementById('perf-total-realized').textContent = formatMoney(realizedRaw, { signed: true });
+
+                    document.getElementById('perf-wins').textContent = data.perf_win_count;
+                    document.getElementById('perf-losses').textContent = data.perf_loss_count;
+
+                    // Najlepsza / najgorsza transakcja: kolor i znak wg wyniku, nie wg pozycji na liście
+                    // (najgorsza też bywa na plusie).
+                    [['best', data.perf_best_trade], ['worst', data.perf_worst_trade]].forEach(([key, trade]) => {
+                        const row = document.getElementById(`perf-${key}-row`);
+                        if (!trade) { row.classList.add('d-none'); return; }
+                        row.classList.remove('d-none');
+                        const gain = toNum(trade.gain_fmt);
+                        const pct = toNum(trade.pct_fmt);
+                        document.getElementById(`perf-${key}-symbol`).textContent = trade.symbol;
+                        setTone(`perf-${key}-gain`, gain);
+                        document.getElementById(`perf-${key}-gain`).textContent =
+                            `${formatMoney(gain, { signed: true })} (${formatMoney(pct, { signed: true })}%)`;
+                    });
 
                     // Win Rate Chart
                     const ctxWin = document.getElementById('winRateChart');
@@ -344,7 +229,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 datasets: [{
                                     data: [data.perf_win_count, data.perf_loss_count],
                                     backgroundColor: [NEON_GREEN, SOFT_RED],
-                                    borderWidth: 0,
+                                    borderColor: Theme.color('--surface'), borderWidth: 2,
                                     hoverOffset: 5
                                 }]
                             },
@@ -365,72 +250,95 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
 
-            // 5. Render ChartJS Allocation Chart
+            // 5. Alokacja (krok 8). Paleta kategorii z tokenów --cat-1..4, sprawdzona walidatorem
+            //    (dataviz): bez zieleni/czerwieni/bursztynu zostają 4 rozróżnialne odcienie, więc
+            //    4 największe pozycje w kolorze, reszta w „Other” (szary), z listą w tooltipie.
             const ctxAlloc = document.getElementById('allocationChart');
             if (ctxAlloc) {
                 const allocData = {
-                    'asset': {
-                        labels: data.chart_labels || [],
-                        values: data.chart_allocation || [],
-                        colors: data.chart_colors || []
-                    },
-                    'sector': {
-                        labels: data.chart_sector_labels || [],
-                        values: data.chart_sector_values || [],
-                        colors: data.chart_sector_colors || []
-                    },
-                    'type': {
-                        labels: data.chart_type_labels || [],
-                        values: data.chart_type_values || [],
-                        colors: data.chart_type_colors || []
-                    }
+                    asset: { labels: data.chart_labels || [], values: data.chart_allocation || [] },
+                    sector: { labels: data.chart_sector_labels || [], values: data.chart_sector_values || [] },
+                    type: { labels: data.chart_type_labels || [], values: data.chart_type_values || [] }
                 };
-
+                const CAT = Theme.categorical();
+                const OTHER = Theme.color('--cat-other');
+                const allocLegend = document.getElementById('alloc-legend');
                 let allocChartInstance = null;
+
+                function groupAlloc(d) {
+                    const items = d.labels
+                        .map((label, i) => ({ label, value: Number(d.values[i]) || 0 }))
+                        .filter(it => it.value > 0)
+                        .sort((a, b) => b.value - a.value);
+                    const total = items.reduce((a, it) => a + it.value, 0);
+                    const head = items.length > CAT.length + 1 ? items.slice(0, CAT.length) : items.slice(0, CAT.length + 1);
+                    const rest = items.slice(head.length);
+                    const slices = head.map((it, i) => ({ ...it, color: CAT[i] || OTHER, members: [] }));
+                    if (rest.length) {
+                        slices.push({
+                            label: `Other (${rest.length})`,
+                            value: rest.reduce((a, it) => a + it.value, 0),
+                            color: OTHER,
+                            members: rest
+                        });
+                    }
+                    return { slices, total };
+                }
+
+                function renderAllocLegend(slices, total) {
+                    if (!allocLegend) return;
+                    allocLegend.innerHTML = '';
+                    slices.forEach(s => {
+                        const li = document.createElement('li');
+                        li.className = 'alloc-legend__item';
+                        const sw = document.createElement('span');
+                        sw.className = 'alloc-legend__swatch';
+                        sw.style.backgroundColor = s.color;   // kolor serii z tokenu (dane, nie styl szablonu)
+                        const name = document.createElement('span');
+                        name.className = 'alloc-legend__name';
+                        name.textContent = s.label;
+                        const pct = document.createElement('span');
+                        pct.className = 'alloc-legend__pct num';
+                        pct.textContent = (total > 0 ? (s.value / total) * 100 : 0).toFixed(1) + '%';
+                        li.append(sw, name, pct);
+                        allocLegend.appendChild(li);
+                    });
+                }
 
                 function renderAllocChart(mode) {
                     if (allocChartInstance) allocChartInstance.destroy();
                     const d = allocData[mode];
-
-                    if (!d || !d.values || d.values.length === 0) return;
-
-                    const bgColors = (d.colors && d.colors.length > 0) ? d.colors : PIE_COLORS;
-                    const totalPortfolio = d.values.reduce((a, b) => a + b, 0);
-                    const labelsWithPercent = d.labels.map((label, index) => {
-                        const value = d.values[index];
-                        const percent = totalPortfolio > 0 ? ((value / totalPortfolio) * 100).toFixed(1) : 0;
-                        return `${label} (${percent}%)`;
-                    });
+                    if (!d || !d.values.length) return;
+                    const { slices, total } = groupAlloc(d);
+                    renderAllocLegend(slices, total);
 
                     allocChartInstance = new Chart(ctxAlloc, {
                         type: 'doughnut',
                         data: {
-                            labels: labelsWithPercent,
+                            labels: slices.map(s => s.label),
                             datasets: [{
-                                data: d.values,
-                                backgroundColor: bgColors,
-                                borderWidth: 0,
-                                hoverOffset: 10
+                                data: slices.map(s => s.value),
+                                backgroundColor: slices.map(s => s.color),
+                                borderColor: Theme.color('--surface'),   // 2 px odstępu między wycinkami
+                                borderWidth: 2,
+                                hoverOffset: 6
                             }]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            cutout: '70%',
-                            animation: ChartDefaults.animation,
+                            cutout: '68%',
                             plugins: {
-                                legend: {
-                                    position: 'right',
-                                    labels: { color: ChartDefaults.colors.text, usePointStyle: true, boxWidth: ChartDefaults.layout.boxSmall, padding: 15, font: { size: ChartDefaults.font.legendSmall } }
-                                },
+                                legend: { display: false },
                                 tooltip: {
-                                    ...ChartDefaults.tooltip,
                                     callbacks: {
-                                        label: function(context) {
-                                            let label = context.label || '';
-                                            let value = context.raw;
-                                            return ` ${label.split(' (')[0]}: ${value.toFixed(2)} PLN`;
-                                        }
+                                        label: ctx => {
+                                            const s = slices[ctx.dataIndex];
+                                            const pct = total > 0 ? (s.value / total) * 100 : 0;
+                                            return ` ${s.label}: ${Theme.money(s.value)} PLN (${pct.toFixed(1)}%)`;
+                                        },
+                                        afterLabel: ctx => slices[ctx.dataIndex].members
+                                            .map(m => `   ${m.label}: ${(total > 0 ? (m.value / total) * 100 : 0).toFixed(1)}%`)
                                     }
                                 }
                             }
@@ -438,12 +346,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     });
                 }
 
-                const btnGroup = document.getElementById('alloc-btn-group');
-                if (btnGroup) {
-                    btnGroup.querySelectorAll('.btn').forEach(btn => {
+                const allocGroup = document.getElementById('alloc-btn-group');
+                if (allocGroup) {
+                    allocGroup.querySelectorAll('[data-mode]').forEach(btn => {
                         btn.addEventListener('click', function() {
-                            btnGroup.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
-                            this.classList.add('active');
+                            allocGroup.querySelectorAll('[data-mode]').forEach(b => {
+                                b.classList.toggle('is-active', b === this);
+                                b.setAttribute('aria-pressed', String(b === this));
+                            });
                             renderAllocChart(this.getAttribute('data-mode'));
                         });
                     });
@@ -452,7 +362,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 renderAllocChart('asset');
             }
 
-            // 6. Render ChartJS Profit Chart
+            // 6. Zysk wg aktywów: zielony = zysk, czerwony = strata, podpisy pod słupkami
             const ctxProfit = document.getElementById('profitChart');
             if (ctxProfit && data.chart_profit_labels && data.chart_profit_labels.length > 0) {
                 new Chart(ctxProfit, {
@@ -460,130 +370,240 @@ document.addEventListener('DOMContentLoaded', function() {
                     data: {
                         labels: data.chart_profit_labels,
                         datasets: [{
-                            label: 'Gain/Loss',
+                            label: 'Profit',
                             data: data.chart_profit_values,
-                            backgroundColor: data.chart_profit_values.map(v => v >= 0 ? NEON_GREEN : SOFT_RED),
-                            borderRadius: 4
+                            backgroundColor: data.chart_profit_values.map(v => (v >= 0 ? NEON_GREEN : SOFT_RED)),
+                            borderRadius: 4,
+                            maxBarThickness: 36
                         }]
                     },
                     options: {
                         maintainAspectRatio: false,
-                        animation: ChartDefaults.animation,
-                        scales: { x: { display: false }, y: { grid: { color: ChartDefaults.colors.grid } } },
-                        plugins: { legend: { display: false }, tooltip: ChartDefaults.tooltip }
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                border: { display: false },
+                                ticks: { color: Theme.color('--muted'), font: { size: 11 }, autoSkip: false, maxRotation: 45,
+                                         callback(value) { return String(this.getLabelForValue(value)).replace(/\.(PL|DE|US|UK)$/, ''); } }
+                            },
+                            y: {
+                                position: 'right',
+                                grid: { color: Theme.color('--line'), drawTicks: false },
+                                border: { display: false },
+                                ticks: { color: Theme.color('--muted'), font: { family: Theme.color('--font-num'), size: 11 }, padding: 8,
+                                         callback: v => Theme.money(v, 0) }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y > 0 ? '+' : ''}${Theme.money(ctx.parsed.y)} PLN` } }
+                        }
                     }
                 });
             }
 
-            // 7. Render ChartJS Timeline Chart (Main Chart)
+            // 7. Wykres wartości (osobna karta, includes/value_chart.html). Styl: krok 5 z planu.
             const ctxTimeline = document.getElementById('timelineChart');
             if (ctxTimeline && data.timeline_dates && data.timeline_dates.length > 0) {
                 let mainChartInstance = null;
-                const chartData = {
-                    dates: data.timeline_dates,
-                    value: {
-                        label: 'PLN',
-                        user: data.timeline_total_value,
-                        inv: data.timeline_invested,
-                        points: data.timeline_deposit_points,
-                        wig: data.timeline_val_wig,
-                        sp500: data.timeline_val_sp500,
-                        acwi: data.timeline_val_acwi
-                    },
-                    percent: {
-                        label: '%',
-                        user: data.timeline_pct_user,
-                        wig: data.timeline_pct_wig,
-                        sp500: data.timeline_pct_sp500,
-                        acwi: data.timeline_pct_acwi,
-                        inf: data.timeline_pct_inflation
+                const currency = ctxTimeline.dataset.currency || 'PLN';
+                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const legendEl = document.getElementById('chart-legend');
+
+                // Serie: klucz = klasa próbki w legendzie (pages/dashboard.css), kolor = token
+                const SERIES = {
+                    value: [
+                        { key: 'portfolio', label: 'Portfolio value', data: data.timeline_total_value, main: true },
+                        { key: 'invested', label: 'Invested capital', data: data.timeline_invested, color: '--chart-invested', dash: [5, 6] }
+                    ],
+                    percent: [
+                        { key: 'portfolio', label: 'Portfolio', data: data.timeline_pct_user, main: true },
+                        { key: 'sp500', label: 'S&P 500 (SPY)', data: data.timeline_pct_sp500, color: '--chart-sp500', dash: [5, 5] },
+                        { key: 'acwi', label: 'Global (ACWI)', data: data.timeline_pct_acwi, color: '--chart-acwi', dash: [5, 5] },
+                        { key: 'inflation', label: 'Inflation', data: data.timeline_pct_inflation, color: '--chart-inflation', dash: [2, 4] }
+                    ]
+                };
+                // Dni wpłat: kropki na linii portfela (tylko w trybie kwot)
+                const depositRadius = (data.timeline_deposit_points || []).map(v => (v ? 3.5 : 0));
+                const hasDeposits = depositRadius.some(Boolean);
+
+                const formatDate = iso => {
+                    const d = new Date(iso + 'T00:00:00');
+                    return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                };
+                const formatTick = iso => {
+                    const d = new Date(iso + 'T00:00:00');
+                    return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+                };
+
+                // Pionowa linia pod kursorem (jak na makiecie)
+                const crosshair = {
+                    id: 'crosshair',
+                    afterDatasetsDraw(chart) {
+                        const active = chart.tooltip && chart.tooltip.getActiveElements();
+                        if (!active || !active.length) return;
+                        const x = active[0].element.x;
+                        const { top, bottom } = chart.chartArea;
+                        const c = chart.ctx;
+                        c.save();
+                        c.strokeStyle = Theme.color('--line-strong');
+                        c.lineWidth = 1;
+                        c.beginPath();
+                        c.moveTo(x, top);
+                        c.lineTo(x, bottom);
+                        c.stroke();
+                        c.restore();
                     }
                 };
 
+                const gainGradient = context => {
+                    const { chart } = context;
+                    const area = chart.chartArea;
+                    if (!area) return 'transparent';
+                    const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+                    g.addColorStop(0, Theme.rgba('--gain-rgb', 0.3));
+                    g.addColorStop(1, Theme.rgba('--gain-rgb', 0));
+                    return g;
+                };
+
+                function buildDatasets(mode) {
+                    return SERIES[mode].map(s => {
+                        const common = {
+                            label: s.label,
+                            data: s.data || [],
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            pointHoverBorderWidth: 2.5,
+                            pointHoverBackgroundColor: Theme.color('--bg'),
+                            tension: 0.25
+                        };
+                        if (s.main) {
+                            return {
+                                ...common,
+                                borderColor: Theme.color('--gain'),
+                                pointHoverBorderColor: Theme.color('--gain'),
+                                backgroundColor: gainGradient,
+                                borderWidth: 2.5,
+                                fill: true,
+                                pointRadius: mode === 'value' ? depositRadius : 0,
+                                pointBackgroundColor: Theme.color('--surface'),
+                                pointBorderColor: Theme.color('--gain'),
+                                pointBorderWidth: 2
+                            };
+                        }
+                        return {
+                            ...common,
+                            borderColor: Theme.color(s.color),
+                            pointHoverBorderColor: Theme.color(s.color),
+                            borderWidth: 2,
+                            borderDash: s.dash,
+                            fill: false
+                        };
+                    });
+                }
+
+                function renderLegend(mode) {
+                    if (!legendEl) return;
+                    legendEl.innerHTML = '';
+                    SERIES[mode].forEach((s, i) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'chart-legend__item';
+                        btn.setAttribute('aria-pressed', 'true');
+                        btn.innerHTML = `<span class="chart-legend__swatch chart-legend__swatch--${s.key}" aria-hidden="true"></span><span class="chart-legend__label"></span>`;
+                        btn.querySelector('.chart-legend__label').textContent = s.label;
+                        btn.addEventListener('click', () => {
+                            const visible = !mainChartInstance.isDatasetVisible(i);
+                            mainChartInstance.setDatasetVisibility(i, visible);
+                            mainChartInstance.update();
+                            btn.setAttribute('aria-pressed', String(visible));
+                        });
+                        legendEl.appendChild(btn);
+                    });
+                    if (mode === 'value' && hasDeposits) {
+                        const item = document.createElement('span');
+                        item.className = 'chart-legend__item';
+                        item.innerHTML = '<span class="chart-legend__dot" aria-hidden="true"></span>Deposit';
+                        legendEl.appendChild(item);
+                    }
+                }
+
                 function renderMainChart(mode) {
                     if (mainChartInstance) mainChartInstance.destroy();
-                    const ctx2d = ctxTimeline.getContext('2d');
-                    const gradient = ctx2d.createLinearGradient(0, 0, 0, 400);
-                    gradient.addColorStop(0, 'rgba(0, 255, 127, 0.2)');
-                    gradient.addColorStop(1, 'rgba(0, 255, 127, 0.0)');
-
-                    let datasets = [];
-                    if (mode === 'value') {
-                        datasets = [
-                            { label: 'Portfolio', data: chartData.value.user, borderColor: MAIN_COLOR, backgroundColor: gradient, borderWidth: 2, fill: true, pointRadius: chartData.value.points, pointBackgroundColor: '#fff' },
-                            { label: 'Invested', data: chartData.value.inv, borderColor: '#666', borderWidth: 2, borderDash: [4, 4], fill: false, pointRadius: 0 }
-                        ];
-                    } else {
-                        datasets = [
-                            { label: 'Portfolio %', data: chartData.percent.user, borderColor: MAIN_COLOR, backgroundColor: gradient, borderWidth: 2, fill: true, pointRadius: 0 },
-                            { label: 'S&P 500 ETF (SPY)', data: chartData.percent.sp500, borderColor: '#42A5F5', borderWidth: 2, borderDash: [3, 3], fill: false, pointRadius: 0, tension: 0.1 },
-                            { label: 'Global ETF (ACWI)', data: chartData.percent.acwi, borderColor: '#AB47BC', borderWidth: 2, borderDash: [3, 3], fill: false, pointRadius: 0, tension: 0.1 },
-                            { label: 'Inflation', data: chartData.percent.inf, borderColor: '#ef5350', borderWidth: 2, borderDash: [2, 2], fill: false, pointRadius: 0, tension: 0.1 }
-                        ];
-                    }
+                    const unit = mode === 'value' ? ' ' + currency : '%';
+                    const fmtValue = v => formatMoney(v, { signed: mode === 'percent' }) + unit;
 
                     mainChartInstance = new Chart(ctxTimeline, {
                         type: 'line',
-                        data: { labels: chartData.dates, datasets: datasets },
+                        data: { labels: data.timeline_dates, datasets: buildDatasets(mode) },
+                        plugins: [crosshair],
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
                             interaction: { mode: 'index', intersect: false },
-                            animation: {
+                            animation: reduceMotion ? false : { duration: 900, easing: 'easeOutQuart' },
+                            layout: { padding: { top: 6 } },
+                            scales: {
                                 x: {
-                                    type: 'number',
-                                    easing: 'easeOutQuart',
-                                    duration: 2500,
-                                    from: NaN
+                                    grid: { display: false },
+                                    border: { display: false },
+                                    ticks: {
+                                        color: Theme.color('--muted'),
+                                        font: { size: 11 },
+                                        maxRotation: 0,
+                                        autoSkip: true,
+                                        maxTicksLimit: window.innerWidth < 768 ? 4 : 6,
+                                        callback(value) { return formatTick(this.getLabelForValue(value)); }
+                                    }
                                 },
                                 y: {
-                                    type: 'number',
-                                    easing: 'easeOutQuart',
-                                    duration: 2500,
-                                    from: NaN
+                                    position: 'right',
+                                    grid: { color: Theme.color('--line'), drawTicks: false },
+                                    border: { display: false },
+                                    ticks: {
+                                        color: Theme.color('--muted'),
+                                        font: { family: Theme.color('--font-num'), size: 11 },
+                                        padding: 10,
+                                        maxTicksLimit: 5,
+                                        callback: v => formatMoney(v, { decimals: 0 }) + (mode === 'percent' ? '%' : '')
+                                    }
                                 }
                             },
-                            scales: { x: { display: false }, y: { grid: { color: ChartDefaults.colors.grid } } },
                             plugins: {
-                                legend: {
-                                    display: true,
-                                    labels: { color: ChartDefaults.colors.text, font: { size: ChartDefaults.font.legendMain, weight: 'bold' }, boxWidth: ChartDefaults.layout.boxMain, padding: ChartDefaults.layout.padding }
-                                },
+                                legend: { display: false },
                                 tooltip: {
                                     ...ChartDefaults.tooltip,
+                                    titleColor: Theme.color('--text-2'),
+                                    titleFont: { size: 12, weight: '600' },
+                                    bodyFont: { family: Theme.color('--font-num'), size: 12 },
+                                    usePointStyle: true,
                                     callbacks: {
-                                        label: function(context) {
-                                            let label = context.dataset.label || '';
-                                            let value = context.parsed.y;
-                                            if (mode === 'value') {
-                                                return label + ': ' + value.toFixed(2) + ' PLN';
-                                            } else {
-                                                return label + ': ' + value.toFixed(2) + '%';
-                                            }
-                                        }
+                                        title: items => (items.length ? formatDate(items[0].label) : ''),
+                                        label: ctx => `${ctx.dataset.label}: ${fmtValue(ctx.parsed.y)}`,
+                                        labelPointStyle: () => ({ pointStyle: 'line', rotation: 0 }),
+                                        labelColor: ctx => ({ borderColor: ctx.dataset.borderColor, backgroundColor: ctx.dataset.borderColor, borderWidth: 2 })
                                     }
                                 }
                             }
                         }
                     });
+                    renderLegend(mode);
                 }
 
                 window.switchMainChart = function(mode) {
-                    const btnVal = document.getElementById('btn-val');
-                    const btnPct = document.getElementById('btn-pct');
-                    if (mode === 'value') {
-                        if (btnVal) btnVal.classList.add('active');
-                        if (btnPct) btnPct.classList.remove('active');
-                        const titleEl = document.getElementById('chart-title');
-                        if (titleEl) titleEl.textContent = 'Portfolio Value vs Invested Capital';
-                    } else {
-                        if (btnPct) btnPct.classList.add('active');
-                        if (btnVal) btnVal.classList.remove('active');
-                        const titleEl = document.getElementById('chart-title');
-                        if (titleEl) titleEl.textContent = 'ROI vs Market Benchmarks';
-                    }
+                    [['btn-val', 'value'], ['btn-pct', 'percent']].forEach(([id, m]) => {
+                        const btn = document.getElementById(id);
+                        if (!btn) return;
+                        btn.classList.toggle('is-active', m === mode);
+                        btn.setAttribute('aria-pressed', String(m === mode));
+                    });
+                    const titleEl = document.getElementById('chart-title');
+                    if (titleEl) titleEl.textContent = mode === 'value' ? 'Portfolio value vs invested capital' : 'Return vs market benchmarks';
+                    ctxTimeline.setAttribute('aria-label', mode === 'value'
+                        ? 'Portfolio value compared with invested capital over the selected period'
+                        : 'Portfolio return compared with market benchmarks and inflation over the selected period');
                     renderMainChart(mode);
-                }
+                };
 
                 renderMainChart('value');
             }
@@ -610,10 +630,10 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
     function filterTx(type, btn) {
-        document.querySelectorAll('#txFilters .nav-link').forEach(b => b.classList.remove('active', 'text-white'));
-        document.querySelectorAll('#txFilters .nav-link').forEach(b => b.classList.add('text-muted'));
-        btn.classList.add('active', 'text-white');
-        btn.classList.remove('text-muted');
+        document.querySelectorAll('#txFilters .segmented__item').forEach(b => {
+            b.classList.toggle('is-active', b === btn);
+            b.setAttribute('aria-pressed', String(b === btn));
+        });
         const rows = document.querySelectorAll('#txTable tbody tr');
         rows.forEach(row => {
             const rowType = row.getAttribute('data-type');
@@ -666,13 +686,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     };
-
-    // Escapes text before it is placed in an HTML string (e.g. Bootstrap tooltips with html: true)
-    function escapeHtml(value) {
-        return String(value ?? '').replace(/[&<>"']/g, ch => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        })[ch]);
-    }
 
     // Helper function to get CSRF token
     function getCookie(name) {
