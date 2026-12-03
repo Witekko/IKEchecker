@@ -2,7 +2,7 @@
 {% load static %}
 {% load humanize %}
 
-{% block extra_css %}<link href="{% static 'css/pages/dashboard.css' %}?v=2" rel="stylesheet">{% endblock %}
+{% block extra_css %}<link href="{% static 'css/pages/dashboard.css' %}?v=3" rel="stylesheet">{% endblock %}
 
 {% block content %}
 
@@ -65,9 +65,11 @@
 
 {% include 'includes/summary_tiles.html' %}
 
-{% include 'includes/value_chart.html' %}
-
-{% include 'includes/heatmap.html' %}
+{% comment %}Wykres i mapa cieplna: na komputerze obok siebie (2/3 + 1/3), węziej jedno pod drugim.{% endcomment %}
+<div class="dash-top">
+    {% include 'includes/value_chart.html' %}
+    {% include 'includes/heatmap.html' %}
+</div>
 
 <div class="row mb-5 g-4">
     <div class="col-md-6">
