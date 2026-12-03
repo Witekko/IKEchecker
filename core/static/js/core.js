@@ -29,6 +29,26 @@ document.addEventListener('DOMContentLoaded', function() {
     var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
+    // Każdy atrybut title w treści strony (TWR, MWR, słupki kalendarza, kafelki mapy...) jako dymek
+    // w stylu aplikacji zamiast systemowego. Delegacja: działa też dla elementów dorysowanych przez JS.
+    // Pasek boczny i górny pasek na telefonie są poza .content-wrapper: tam zostają podpowiedzi przeglądarki.
+    // Opcji "selector" Bootstrapa nie używamy: w 5.3.0 dymki z niej nie chowają się po zjechaniu myszą.
+    // Zamiast tego dymek powstaje przy pierwszym najechaniu, dalej obsługuje go sam Bootstrap.
+    var tipRoot = document.querySelector('.content-wrapper');
+    if (tipRoot && window.bootstrap) {
+        var TIP_TARGET = '[title]:not([data-bs-toggle])';
+        var adoptTooltip = function (event) {
+            var el = event.target.closest ? event.target.closest(TIP_TARGET) : null;
+            if (!el || !el.getAttribute('title') || bootstrap.Tooltip.getInstance(el)) return;
+            var tip = new bootstrap.Tooltip(el, { container: 'body', delay: { show: 150, hide: 0 } });
+            // To pierwsze najechanie już minęło, zanim dymek powstał: pokazujemy go ręcznie
+            setTimeout(function () {
+                if (el.isConnected && (el.matches(':hover') || el === document.activeElement)) tip.show();
+            }, 150);
+        };
+        tipRoot.addEventListener('mouseover', adoptTooltip);
+        tipRoot.addEventListener('focusin', adoptTooltip);
+    }
 
     // 4. FOOTER REVEAL ON SCROLL
     const footerEls = document.querySelectorAll('.footer-reveal');
@@ -94,8 +114,11 @@ document.addEventListener('DOMContentLoaded', function() {
             });
 
             time++;
-            requestAnimationFrame(draw);
+            if (!reduceMotion) requestAnimationFrame(draw);
         }
+        // Przy "ogranicz ruch" w systemie: jedna nieruchoma klatka zamiast animacji
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.addEventListener('resize', () => { if (reduceMotion) draw(); });
         draw();
     }
 });
@@ -104,3 +127,31 @@ document.addEventListener('DOMContentLoaded', function() {
 window.addEventListener('pageshow', (e) => {
     if(e.persisted) document.getElementById('page-loader').style.display = 'none';
 });
+
+// Poświata pod kursorem na kartach (components.css: .has-glow). Tylko mysz, na dotyku nic się nie dzieje.
+(function () {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const CARDS = '.card, .chart-card, .value-card, .stat-tile';
+    let current = null, x = 0, y = 0, queued = false;
+
+    function place() {
+        queued = false;
+        if (!current) return;
+        const r = current.getBoundingClientRect();
+        current.style.setProperty('--glow-x', (x - r.left) + 'px');
+        current.style.setProperty('--glow-y', (y - r.top) + 'px');
+    }
+    function setCard(card) {
+        if (card === current) return;
+        if (current) current.classList.remove('has-glow');
+        current = card;
+        if (current) current.classList.add('has-glow');
+    }
+    document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        setCard(e.target.closest ? e.target.closest(CARDS) : null);
+        x = e.clientX; y = e.clientY;
+        if (current && !queued) { queued = true; requestAnimationFrame(place); }
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => setCard(null));
+})();

@@ -1,0 +1,79 @@
+/* Strona Dividends: kalendarz nadchodzących dywidend (includes/dividend_calendar.html, js/dividend_calendar.js).
+   Bursztyn (--dividend) tylko dla kwot dywidend; miesiące bez wypłat neutralnie. */
+
+.div-cal__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 22px 24px 0;
+}
+.div-cal__total { text-align: right; }
+.div-cal__total-label { font-size: 12px; color: var(--muted); }
+.div-cal__total-value { margin-top: 2px; font-size: 22px; font-weight: 600; white-space: nowrap; }
+.div-cal__total-value .money-cur { font-size: 13px; font-weight: 500; }
+
+/* --- 12 miesięcy: słupek, nazwa, kwota --- */
+.div-cal__months {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 20px 24px;
+    list-style: none;
+}
+.div-cal__month {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.div-cal__bar {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 6px;
+    background-color: var(--surface-2);
+}
+.div-cal__fill {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 0;
+    background-color: rgba(var(--dividend-rgb), 0.75);
+}
+.div-cal__mon { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.div-cal__year { margin-left: 3px; font-size: 10px; color: var(--muted); }
+.div-cal__amt { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.div-cal__month.has-payout .div-cal__amt { color: var(--dividend); }
+
+/* --- Lista wypłat --- */
+.div-cal__table { border-top: 1px solid var(--line); }
+.div-cal__asset { color: var(--text); font-weight: 600; text-decoration: none; }
+.div-cal__asset:hover { text-decoration: underline; }
+.div-cal__sub {
+    max-width: 220px;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.div-cal__empty { margin: 0; padding: 4px 24px 8px; color: var(--text-2); font-size: 14px; }
+.div-cal__note { margin: 0; padding: 14px 24px 20px; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 767.98px) {
+    .div-cal__head { padding: 18px 16px 0; }
+    .div-cal__total { text-align: left; }
+    /* 6 + 6 miesięcy w dwóch rzędach: kwoty mieszczą się na wąskim ekranie */
+    .div-cal__months { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 14px; padding: 16px; }
+    .div-cal__bar { height: 40px; }
+    .div-cal__sub { max-width: 140px; }
+    .div-cal__empty, .div-cal__note { padding-right: 16px; padding-left: 16px; }
+}
