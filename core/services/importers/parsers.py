@@ -152,6 +152,11 @@ class XtbParser(BaseParser):
             if sym_match:
                 symbol = sym_match.group(1).strip()
 
+        # "Ticker" of an option row is the underlying stock, which the user may not own.
+        # The contract itself stays in the comment (core/services/options.py).
+        if trans_type == 'OPTION':
+            symbol = name_hint = None
+
         return {
             'xtb_id': xtb_id,
             'position_id': position_id,
@@ -168,6 +173,7 @@ class XtbParser(BaseParser):
 
     def _map_type(self, raw):
         raw = raw.lower()
+        if raw.startswith('option'): return 'OPTION'
         if 'stock' in raw and 'purchase' in raw: return 'BUY'
         if 'stock' in raw and ('sale' in raw or 'sell' in raw): return 'SELL'
         if 'close' in raw or 'profit' in raw: return 'CLOSE'

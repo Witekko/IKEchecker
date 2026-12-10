@@ -5,12 +5,44 @@ import pandas as pd
 from datetime import date, timedelta, datetime
 from .calculator import PortfolioCalculator
 from .market import get_cached_price, fetch_historical_data_for_timeline, update_prices_bulk
+from .options import option_positions
 from django.core.cache import cache
 from django.utils import timezone
 import logging
 from core.config import BENCHMARKS, CURRENCY_TICKERS, DAILY_INFLATION_RATE
 
 logger = logging.getLogger('core')
+
+
+def _option_assets(positions, start_date=None):
+    """Opcje w tej samej postaci co pozycje z analyze_holdings; w trybie okresowym tylko wyniki z okresu."""
+    assets = []
+    for position in positions:
+        contract = position.contract
+        base = {
+            'is_option': True, 'symbol': contract.symbol, 'name': contract.name, 'display_name': contract.name,
+            'sector': contract.kind, 'asset_type': 'Option', 'currency': '', 'is_foreign': True,
+            'day_change_pct': 0.0, 'day_change_pln': 0.0,
+        }
+        results = [r for r in position.results if start_date is None or r.date.date() >= start_date]
+        realized = sum(r.profit for r in results)
+        if abs(realized) > 0.01:
+            cost = sum(r.cost for r in results)
+            assets.append({
+                **base, 'is_closed': True, 'realized_pln': realized, 'gain_pln': realized,
+                'gain_percent': (realized / cost * 100) if cost > 0.01 else 0.0,
+                'price_date': results[-1].date,
+                'value_pln': 0.0, 'cost_pln': 0.0, 'avg_price': 0.0, 'cur_price': 0.0, 'quantity': 0.0, 'trades': [],
+            })
+        if position.open_rows:
+            # Bez wyceny rynkowej: wartość = zapłacona premia, wynik pojawi się przy rozliczeniu.
+            assets.append({
+                **base, 'is_closed': False, 'realized_pln': 0.0, 'gain_pln': 0.0, 'gain_percent': 0.0,
+                'price_date': None, 'value_pln': position.open_cost, 'cost_pln': position.open_cost,
+                'avg_price': 0.0, 'cur_price': 0.0, 'quantity': 0.0, 'share_pct': 0,
+                'trades': [{'date': position.opened_at, 'type': 'OPTION'}],
+            })
+    return assets
 
 
 def analyze_holdings(transactions, currency_rates, start_date=None, portfolio_currency="PLN"):
@@ -278,6 +310,10 @@ def analyze_holdings(transactions, currency_rates, start_date=None, portfolio_cu
             'share_pct': 0
         })
 
+    option_assets = _option_assets(calc.get_options(), start_date)
+    processed_assets += option_assets
+    portfolio_value_stock += sum(a['value_pln'] for a in option_assets)
+
     total_value = portfolio_value_stock + cash
     total_profit = total_value - total_invested
 
@@ -308,7 +344,8 @@ def analyze_history(transactions, currency_rates, portfolio_currency="PLN"):
     if not transactions.exists():
         return {'dates': [], 'val_user': [], 'val_inv': [], 'last_date': 'N/A'}
 
-    tx_data = list(transactions.values('date', 'type', 'amount', 'quantity', 'asset__yahoo_ticker', 'portfolio_id'))
+    tx_data = list(transactions.values('date', 'type', 'amount', 'quantity', 'asset__yahoo_ticker', 'portfolio_id',
+                                       'comment'))
     
     portfolio_ids = list(set(x['portfolio_id'] for x in tx_data if x.get('portfolio_id')))
     from core.models import Portfolio
@@ -327,6 +364,16 @@ def analyze_history(transactions, currency_rates, portfolio_currency="PLN"):
         row['amount'] = amt
         row['quantity'] = float(row['quantity'])
 
+    # Opcje: otwarta jest warta tyle, ile za nią zapłacono, więc zamiast przepływów premii
+    # wchodzi sam wynik, w dniu rozliczenia (tak samo liczy analyze_holdings).
+    option_rows = [(r['date'], r['amount'], r['comment']) for r in tx_data if r['type'] == 'OPTION']
+    tx_data = [r for r in tx_data if r['type'] != 'OPTION'] + [
+        {'date': result.date, 'type': 'OPTION', 'amount': result.profit, 'quantity': 0.0, 'asset__yahoo_ticker': None}
+        for position in option_positions(option_rows) for result in position.results
+    ]
+    if not tx_data:
+        return {'dates': [], 'val_user': [], 'val_inv': [], 'last_date': 'N/A'}
+
     df_tx = pd.DataFrame(tx_data)
     df_tx['date'] = pd.to_datetime(df_tx['date']).dt.date
     df_tx = df_tx.sort_values(by=['date', 'type'])
@@ -337,7 +384,7 @@ def analyze_history(transactions, currency_rates, portfolio_currency="PLN"):
 
     last_tx_id = transactions.last().id
     count_tx = transactions.count()
-    cache_key = f"history_v21_{last_tx_id}_{count_tx}_{start_date}_{end_date}_{portfolio_currency}"
+    cache_key = f"history_v22_{last_tx_id}_{count_tx}_{start_date}_{end_date}_{portfolio_currency}"
     cached = cache.get(cache_key)
     if cached: return cached
 

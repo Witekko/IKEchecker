@@ -15,7 +15,7 @@ Jak dane wchodzą do aplikacji, gdzie są liczone i skąd biorą się liczby na 
 |---|---|---|
 | `Portfolio` | portfel użytkownika: nazwa, waluta, typ `STANDARD` / `IKE` / `IKZE` | typ decyduje o podatkach (strona Taxes, kwoty w kalendarzu dywidend) |
 | `Asset` | **wspólna dla wszystkich kont** tabela instrumentów: symbol (format XTB, np. `PKN.PL`), `yahoo_ticker`, waluta, nazwa, typ, sektor, `last_price`, `previous_close`, `last_updated`, `dividends_checked_at` | Ponieważ tabela jest wspólna, nigdy nie pokazujemy jej całej zwykłemu użytkownikowi (patrz wyszukiwarka) |
-| `Transaction` | operacja w portfelu: typ (`BUY`, `SELL`, `CLOSE`, `DEPOSIT`, `WITHDRAWAL`, `DIVIDEND`, `TAX`, `FEE`, `OTHER`), data, kwota w walucie konta, ilość, cena, `xtb_id`, `position_id`, komentarz | `amount` to przepływ gotówki: kupno ujemne, sprzedaż/dywidenda dodatnie |
+| `Transaction` | operacja w portfelu: typ (`BUY`, `SELL`, `CLOSE`, `DEPOSIT`, `WITHDRAWAL`, `DIVIDEND`, `TAX`, `FEE`, `OPTION`, `OTHER`), data, kwota w walucie konta, ilość, cena, `xtb_id`, `position_id`, komentarz | `amount` to przepływ gotówki: kupno ujemne, sprzedaż/dywidenda dodatnie |
 | `PriceHistory` | historyczne ceny zamknięcia | |
 | `DividendEvent` | dywidendy spółki z Yahoo: `ex_date`, kwota brutto na akcję, `pay_date` | migracja 0016; unikalne (asset, ex_date) |
 | `Watchlist` | obserwowane aktywa użytkownika | |
@@ -51,6 +51,7 @@ portfolio.py / dashboard.py / dividends.py / taxes.py / search.py / dividend_cal
 - Transakcje sortowane chronologicznie; przy tej samej dacie wpłata idzie pierwsza.
 - **Kupno** dodaje partię (ilość, koszt). **Sprzedaż** zdejmuje partie najpierw po `position_id` (XTB łączy otwarcie i zamknięcie pozycji), potem zwykłym **FIFO**.
 - **`CLOSE`** (format XTB): wiersz z zyskiem/stratą zamkniętej pozycji, bez zmiany ilości; przy XTB wiersz `SELL` ma kwotę równą kosztowi FIFO, a wiersz `CLOSE` niesie zysk.
+- **Opcje** (`OPTION`) liczone osobno, patrz [Opcje](#opcje--optionspy).
 - **Zainwestowany kapitał** = wpłaty − wypłaty, z „podłogą zero”: wypłata zysków nie robi ujemnego kapitału.
 - Kwoty w obcych walutach przeliczane kursem z `get_current_currency_rates()`.
 
@@ -59,6 +60,14 @@ portfolio.py / dashboard.py / dividends.py / taxes.py / search.py / dividend_cal
 - `gain_percent` pozycji **zawiera zrealizowany zysk z tej spółki** (np. częściowa sprzedaż z zyskiem podnosi zwrot pozostałych akcji). Tak liczą tabela aktywów, wyszukiwarka i mapa „Total return”.
 - Zmiana dzienna = (cena − `previous_close`) / `previous_close`; z tego „Today's movers” i mapa „Today”.
 - Przed liczeniem woła `update_prices_bulk` dla nieaktualnych cen.
+
+### Opcje — `options.py`
+Eksport XTB ma dla opcji tylko premię (`Option BTO raw premium` = kupno, minus; `Option STC raw premium` = sprzedaż, plus) i kontrakt w komentarzu (`option_instrument: MSFT.US_261218_C_500.0` = spółka, data wygaśnięcia, call/put, cena wykonania). Liczby kontraktów w wierszu nie ma.
+- Transakcja `OPTION` nie ma przypisanego `Asset`: kolumna „Ticker” w pliku to spółka bazowa, której użytkownik może nie mieć. Dzięki temu premie nie psują kosztu akcji tej spółki, a opcja nie trafia do cen z Yahoo, wyszukiwarki, mapy ani kalendarza dywidend.
+- `option_positions()` składa operacje w pozycje, jedną na kontrakt. Wynik = premie otrzymane − zapłacone, zapisany w dniu sprzedaży; opcja bez sprzedaży rozlicza się w dniu wygaśnięcia jako strata całej premii.
+- Otwarta opcja jest warta tyle, ile za nią zapłacono (brak wyceny rynkowej), więc do rozliczenia nie zmienia wartości portfela. Tak samo liczą `analyze_holdings` i `analyze_history`.
+- Ograniczenie: kupno i sprzedaż łączone są liczbą operacji, więc dwa kupna sprzedane jednym zleceniem rozliczą się dopiero w dniu wygaśnięcia (suma się zgodzi, data wyniku będzie późniejsza).
+- Migracja 0017 przepisuje opcje zaimportowane wcześniej jako `OTHER`.
 
 ### Historia portfela — `analytics.analyze_history`
 - Ceny historyczne z Yahoo (`fetch_historical_data_for_timeline`) dla posiadanych aktywów, kursów USD/EUR/GBP i benchmarków: **S&P 500 (SPY), WIG (WIG.WA), ACWI** (`config.BENCHMARKS`).
@@ -75,7 +84,7 @@ Money-weighted return: XIRR z przepływów w okresie, gdzie wartość rynkowa na
 Parametr `?range=` (`1m`, `3m`, `6m`, `ytd`, `1y`, `all`); `calculate_range_dates` zamienia go na datę startu. Dotyczy wykresu wartości, zysku w okresie, TWR, MWR i tabel na Assets.
 
 ### Podatki — `taxes.py`
-- **Konto zwykłe:** dochód ze sprzedaży liczony FIFO per rok, podatek 19%; strata z lat poprzednich odliczana do 5 lat wstecz, maks. 50% pierwotnej straty rocznie; dywidendy: 19% brutto minus podatek pobrany u źródła → do dopłaty.
+- **Konto zwykłe:** dochód ze sprzedaży liczony FIFO per rok, podatek 19%; strata z lat poprzednich odliczana do 5 lat wstecz, maks. 50% pierwotnej straty rocznie; wynik na opcjach wchodzi do tego samego dochodu; dywidendy: 19% brutto minus podatek pobrany u źródła → do dopłaty.
 - **IKE:** „tarcza podatkowa” = 19% od bieżącego zysku (podatek, którego nie płacisz, dopóki pieniądze są w IKE) + symulator wcześniejszej wypłaty (wkład bez podatku, zysk z 19%).
 
 ### Dywidendy — `dividends.py`, `dividend_data.py`, `dividend_calendar.py`
@@ -96,6 +105,7 @@ Google News RSS (feedparser) dla nazwy/tickera spółki, z listą źródeł pref
 ### Import XTB — `services/importers/`
 - `runner.process_import` wybiera importer po rozszerzeniu: xlsx (nowy format, potem stary), csv.
 - `XtbParser` mapuje typ operacji XTB na `Transaction.type`, wyciąga ilość z komentarza (`OPEN BUY 1/1.3183 @ 194.00`), `Position ID`, datę (dzień-pierwszy, ISO najpierw; czasy XTB są w UTC).
+- Wiersze `Option …` → `OPTION` bez aktywa ([Opcje](#opcje--optionspy)).
 - `BaseImporter` robi „upsert”: transakcja z tym samym `xtb_id` nie jest dublowana. Wiersze z innego formatu pliku, których ID różni się o 1 (różnica CSV/Excel w XTB), też są rozpoznawane jako duplikaty, ale nie w obrębie jednego importu (XTB dzieli zlecenie na identyczne części). Pominięte wiersze są liczone i pokazywane w komunikacie.
 - Opcja „overwrite manual” usuwa ręczne wpisy w zakresie dat importu.
 - Nowe aktywa tworzone automatycznie (metadane z Yahoo).
@@ -131,4 +141,4 @@ Domyślny cache Django (LocMem, **osobny w każdym procesie**, znika przy restar
 
 ## Testy
 
-`python manage.py test core` (`core/tests.py`, 67 testów). Wywołania Yahoo w testach są mockowane (`yf.Ticker`, `fetch_dividend_events`, `refresh_many`). Nowa funkcja = nowa klasa testów w tym pliku.
+`python manage.py test core` (`core/tests.py`). Wywołania Yahoo w testach są mockowane (`yf.Ticker`, `fetch_dividend_events`, `refresh_many`). Nowa funkcja = nowa klasa testów w tym pliku.

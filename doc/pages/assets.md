@@ -2,7 +2,7 @@
 
 - **Adres:** `/assets/` (parametr `?range=` jak na dashboardzie)
 - **Widoki:** `assets_list_view`; watchlista: `add_to_watchlist_view` (POST `/watchlist/add/`), `remove_from_watchlist_view` (POST `/watchlist/remove/<symbol>/`)
-- **Szablon:** `assets_list.html` + `includes/time_filters.html`, `consolidated_selector.html`, `summary_tiles.html`, `asset_table.html` (×5)
+- **Szablon:** `assets_list.html` + `includes/time_filters.html`, `consolidated_selector.html`, `summary_tiles.html`, `asset_table.html` (×6)
 - **CSS:** `pages/assets.css`
 - **JS:** `assets_list.js` (klikalne wiersze, paski udziału, sortowanie), `tables.js`, `movers.js`
 - **Serwisy:** `dashboard.get_holdings_view_context` → `analytics.analyze_holdings`, `portfolio.enrich_assets_context`
@@ -18,8 +18,9 @@ Pełna lista pozycji z wynikami, pogrupowana według rynku i typu, plus obserwow
 3. **Karta wartości i kafelki** — ten sam `summary_tiles.html` co na dashboardzie, ale renderowany przez serwer (bez API i bez linijki „Next:” dywidend).
 4. **Tabele pozycji** (`asset_table.html`), każda z wierszem sumy:
    - GPW Stocks, GPW ETFs, Global Stocks, Global ETFs — kolumny: Asset, Units, Avg Price, Cur. Price, Date (pierwszy zakup), Days, Value, Share (pasek udziału), Return %, Profit.
-   - Closed Positions — sprzedane w całości, z datą zamknięcia i wynikiem.
-   - Kliknięcie wiersza otwiera stronę aktywa (zaznaczenie tekstu nie nawiguje). Nagłówki sortują.
+   - Options — otwarte opcje, pokazane po zapłaconej premii (bez wyceny rynkowej); sekcji nie ma, gdy nie ma otwartych opcji.
+   - Closed Positions — sprzedane w całości, z datą zamknięcia i wynikiem; także rozliczone opcje, np. „MSFT call 500, 18 Dec 2026”.
+   - Kliknięcie wiersza otwiera stronę aktywa (zaznaczenie tekstu nie nawiguje); opcje nie mają swojej strony, więc ich wiersze nie są klikalne. Nagłówki sortują.
    - Na telefonie zamiast tabeli lista kart (`.asset-mobile-list`).
 5. **Watchlist:** formularz dodania symbolu (np. `CDR.PL`; jeśli aktywa nie ma w bazie, jest tworzone z metadanymi z Yahoo na podstawie sufiksu, `config.SUFFIX_MAP`), tabela: Symbol, Name, Sector / Type, Cur. Price, Actions (usuń). Gwiazdką w wyszukiwarce (`/`) też dodaje się i usuwa spółki z tej listy.
 
@@ -33,7 +34,7 @@ Liczby w `.num` do prawej; zysk/strata ze znakiem i kolorem (`delta` + `tone`), 
 
 ## Testy
 
-`ToggleConsolidatedPortfoliosTests`, testy kalkulatora (`PortfolioCalculatorTests`).
+`ToggleConsolidatedPortfoliosTests`, testy kalkulatora (`PortfolioCalculatorTests`), `OptionImportTests`.
 
 ## Znane problemy
 

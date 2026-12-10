@@ -26,6 +26,7 @@ from .services import (
     fetch_asset_metadata, get_asset_news, add_manual_transaction
 )
 # Importujemy nowe akcje bulkowe
+from .services.options import parse_contract
 from .services.actions import update_assets_bulk, sync_all_assets_metadata
 from .services.dashboard import get_dashboard_stats_context, get_holdings_view_context
 
@@ -72,11 +73,12 @@ def dashboard_data_api(request):
     # Format last_transactions to JSON
     tx_list = []
     for t in context.get('last_transactions', []):
+        no_asset_name = parse_contract(t.comment).name if t.type == 'OPTION' else '--'
         tx_list.append({
             'date': t.date.isoformat(),
             'type': t.type,
             'asset_symbol': t.asset.symbol if t.asset else None,
-            'asset_display_name': t.asset.display_name if t.asset else '--',
+            'asset_display_name': t.asset.display_name if t.asset else no_asset_name,
             'amount': float(t.amount)
         })
 

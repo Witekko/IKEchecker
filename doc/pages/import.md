@@ -30,10 +30,11 @@ Szczegóły formatu i mapowania: [architecture.md → Import XTB](../architectur
 - Wiersz „Total” na końcu eksportu i puste wiersze są pomijane bez ostrzeżenia.
 - XTB dzieli jedno zlecenie na identyczne części (np. 1 + 1 + 0,2644 szt.) — każda jest osobną transakcją.
 - Plik większy niż 5 MB → błąd formularza.
+- Opcje (`Option BTO / STC raw premium`) → typ `OPTION`, bez przypisanej spółki; kontrakt zostaje w komentarzu. Metoda: [architecture.md → Opcje](../architecture.md#opcje--optionspy).
 
 ## Testy
 
-`XtbParserTests`, `XtbImportMatchingTests`, `XtbDateParsingTests`, `UploadErrorMessageTests`, `UploadSizeLimitTests`, `UploadMessagesTests`.
+`XtbParserTests`, `XtbImportMatchingTests`, `XtbDateParsingTests`, `OptionImportTests`, `UploadErrorMessageTests`, `UploadSizeLimitTests`, `UploadMessagesTests`.
 
 ## Do dopracowania
 

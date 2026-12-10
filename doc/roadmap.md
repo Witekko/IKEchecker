@@ -27,6 +27,7 @@ Drobne dodatki:
 
 ## 4. Później
 
+- **Opcje:** wycena otwartych opcji z Yahoo (dziś po koszcie) i dokładne łączenie kupna ze sprzedażą na podstawie arkusza „Closed Positions”, który podaje wolumen. Ma sens dopiero, gdy opcje będą trzymane dłużej niż kilka dni.
 - **Pro mode (Etap 5):** wybór spółek oparty na metodologii naukowej, nie tylko gęstszy widok. Najpierw zbieranie danych o spółkach, sprawdzenie strony prawnej (rekomendacje — KNF/MAR). Widok: przełącznik Standard / Pro w profilu (zapis w modelu użytkownika), gęsta tabela w JetBrains Mono, skróty klawiszowe; te same tokeny Ledger Night.
 - **Porządki techniczne** (z `PLAN_POPRAWKI.md`): osobne konto demo dla odwiedzającego (dziś wspólne), liczenie cen w tle (pierwsze wejście w demo ~7,5 s), `UniqueConstraint` i `transaction.atomic` w imporcie, konkretne wyjątki zamiast `except:`, CI (GitHub Actions + ruff), README z linkiem do demo i zrzutami, podział `views.py`.
 - **Dokończenie wyglądu na starych ekranach:** Portfolio settings, Profile, Manage assets, kafelki na stronie aktywa i okno zgłoszenia (dziś `bg-dark`, `h4/h5`, Font Awesome) → `.card`, `.section-title`, `.stat-tile`, ikony z `icons.svg`; potem można usunąć Font Awesome.

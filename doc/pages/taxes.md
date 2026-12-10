@@ -22,9 +22,9 @@ Strona ma dwa zupełnie różne warianty zależnie od `Portfolio.portfolio_type`
 
 ## Wariant konto zwykłe (PIT-38)
 
-- Nagłówek: „Capital gains and dividend tax for PIT-38. Values in PLN.”
+- Nagłówek: „Capital gains and dividend tax for PIT-38. Values in …” (waluta portfela; konto USD pokazuje USD, do PIT trzeba przeliczyć po kursie NBP)
 - **Yearly summary (PIT-38):** per rok: wynik ze sprzedaży, odliczona strata, podstawa, podatek 19%, dywidendy brutto, podatek pobrany u źródła, dopłata (19% brutto − pobrany), razem do zapłaty.
-- **Sales (FIFO):** lista sprzedaży z kosztem FIFO i wynikiem.
+- **Sales (FIFO):** lista sprzedaży z kosztem FIFO i wynikiem. Są tu też rozliczone opcje (np. `MSFT C500`): koszt = zapłacona premia. Wynik opcji łączy się z wynikiem akcji, bo instrumenty pochodne idą do tego samego PIT-38.
 - Strata: odliczana do 5 lat wstecz, maks. 50% pierwotnej straty w roku ([architecture.md](../architecture.md#podatki--taxespy)).
 
 ## Styl
@@ -37,4 +37,4 @@ To szacunek, nie porada podatkowa: nie uwzględnia m.in. różnic kursowych NBP 
 
 ## Testy
 
-`PortfolioCalculatorTests` (FIFO), `StateChangingViewsRequirePostTests.test_taxes_requires_login`.
+`PortfolioCalculatorTests` (FIFO), `OptionImportTests.test_tax_report_includes_options`, `StateChangingViewsRequirePostTests.test_taxes_requires_login`.

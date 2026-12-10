@@ -3,6 +3,7 @@
 from .db_selectors import get_transactions
 from .analytics import analyze_holdings
 from .market import get_current_currency_rates
+from .options import option_positions
 from core.config import fmt_2
 
 
@@ -93,14 +94,31 @@ def _calculate_standard_tax_report(transactions):
     # Sortujemy rosnąco, żeby zachować FIFO
     sorted_trans = sorted(list(transactions), key=lambda x: x.date)
 
+    def year_row(year):
+        return years_db.setdefault(year, {
+            'revenue': 0.0, 'cost': 0.0, 'income': 0.0,
+            'div_gross': 0.0, 'div_tax_paid': 0.0,
+            'loss_deducted': 0.0
+        })
+
+    def book_sale(when, symbol, revenue, cost):
+        row = year_row(when.year)
+        profit = revenue - cost
+        row['revenue'] += revenue
+        row['cost'] += cost
+        row['income'] += profit
+        tax_rows.append({
+            'date': when.strftime('%Y-%m-%d %H:%M:%S'),
+            'symbol': symbol,
+            'revenue': fmt_2(revenue),
+            'cost': fmt_2(cost),
+            'profit': fmt_2(profit),
+            'tax': fmt_2(max(0.0, profit) * 0.19)
+        })
+
     for t in sorted_trans:
         year = t.date.year
-        if year not in years_db:
-            years_db[year] = {
-                'revenue': 0.0, 'cost': 0.0, 'income': 0.0,
-                'div_gross': 0.0, 'div_tax_paid': 0.0,
-                'loss_deducted': 0.0
-            }
+        year_row(year)
 
         amt = float(t.amount)
         qty = float(t.quantity)
@@ -133,20 +151,14 @@ def _calculate_standard_tax_report(transactions):
                         shares_needed -= batch['qty']
                         buy_queue[sym].pop(0)
 
-            years_db[year]['revenue'] += revenue
-            years_db[year]['cost'] += cost_of_sold
-            years_db[year]['income'] += (revenue - cost_of_sold)
-            
-            profit = revenue - cost_of_sold
-            tax_amount = max(0.0, profit) * 0.19
-            tax_rows.append({
-                'date': t.date.strftime('%Y-%m-%d %H:%M:%S'),
-                'symbol': sym,
-                'revenue': fmt_2(revenue),
-                'cost': fmt_2(cost_of_sold),
-                'profit': fmt_2(profit),
-                'tax': fmt_2(tax_amount)
-            })
+            book_sale(t.date, sym, revenue, cost_of_sold)
+
+    # Opcje (pochodne instrumenty finansowe) idą do tego samego PIT-38: koszt to zapłacona premia,
+    # a wynik powstaje przy sprzedaży albo wygaśnięciu.
+    for position in option_positions((t.date, t.amount, t.comment) for t in sorted_trans if t.type == 'OPTION'):
+        for result in position.results:
+            book_sale(result.date, position.contract.symbol, result.revenue, result.cost)
+    tax_rows.sort(key=lambda row: row['date'])
 
     # --- PASS 2: Loss Carryforward Logic (AGRESYWNE ODLICZANIE) ---
     # Zasada: Stratę można odliczyć w ciągu 5 kolejnych lat.
