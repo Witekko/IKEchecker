@@ -34,7 +34,7 @@ def open_positions(user, portfolio):
     stats = analyze_holdings(transactions, get_current_currency_rates(), portfolio_currency=portfolio.currency)
     positions = {}
     for a in stats['assets']:
-        if a.get('is_closed') or a.get('value_pln', 0) <= 0:
+        if a.get('is_closed') or a.get('is_option') or a.get('value_pln', 0) <= 0:
             continue
         first_buy = min((t['date'] for t in a.get('trades', []) if t.get('type') == 'BUY'), default=None)
         positions[a['symbol']] = {

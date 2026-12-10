@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.contrib.auth import login, authenticate
 from django.core.management import call_command
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
 from django.views.decorators.http import require_POST
 # --- MODELE I FORMY ---
 from .models import Portfolio, Transaction, Asset, AssetSector, AssetType
@@ -25,6 +26,8 @@ from .services import (
     fetch_asset_metadata, get_asset_news, add_manual_transaction
 )
 # Importujemy nowe akcje bulkowe
+from .services.options import parse_contract
+from .services.ike_limit import ike_limit_status
 from .services.actions import update_assets_bulk, sync_all_assets_metadata
 from .services.dashboard import get_dashboard_stats_context, get_holdings_view_context
 
@@ -55,6 +58,7 @@ def dashboard_view(request):
     else:
         transactions = get_transactions(request.user, active_portfolio.id)
         context['has_transactions'] = transactions.exists()
+        context['ike_limit'] = ike_limit_status(active_portfolio)
 
     return render(request, 'dashboard.html', context)
 
@@ -71,11 +75,12 @@ def dashboard_data_api(request):
     # Format last_transactions to JSON
     tx_list = []
     for t in context.get('last_transactions', []):
+        no_asset_name = parse_contract(t.comment).name if t.type == 'OPTION' else '--'
         tx_list.append({
             'date': t.date.isoformat(),
             'type': t.type,
             'asset_symbol': t.asset.symbol if t.asset else None,
-            'asset_display_name': t.asset.display_name if t.asset else '--',
+            'asset_display_name': t.asset.display_name if t.asset else no_asset_name,
             'amount': float(t.amount)
         })
 
@@ -299,6 +304,7 @@ def taxes_view(request):
 
 
 @login_required
+@require_POST
 def delete_transaction_view(request, transaction_id):
     transaction = get_object_or_404(Transaction, id=transaction_id, portfolio__user=request.user)
     transaction.delete()
@@ -411,7 +417,7 @@ def corporate_action_spinoff_view(request):
             symbol=new_symbol,
             defaults={
                 'name': new_name,
-                'type': 'Stock',
+                'asset_type': AssetType.STOCK,
                 'currency': original_asset.currency
             }
         )
@@ -483,13 +489,7 @@ def corporate_action_spinoff_view(request):
     return redirect('portfolio_settings')
 
 
-from django.contrib.auth.decorators import login_required, user_passes_test
-
-def is_staff_check(user):
-    return user.is_staff
-
 @login_required
-@user_passes_test(is_staff_check)
 def manage_assets_view(request):
     """
     Widok zarządzania aktywami.
@@ -497,6 +497,9 @@ def manage_assets_view(request):
     Pobieranie danych przeniesione do 'selectors.py'.
     Restricted to Admins only.
     """
+    if not request.user.is_staff:
+        raise PermissionDenied
+
     active_portfolio = get_active_portfolio(request)
 
     if request.method == 'POST':

@@ -57,7 +57,7 @@
                 </thead>
                 <tbody>
                     {% for asset in assets %}
-                    <tr class="clickable-row cursor-pointer" data-href="{% url 'asset_details' asset.symbol %}">
+                    <tr{% if not asset.is_option %} class="clickable-row cursor-pointer" data-href="{% url 'asset_details' asset.symbol %}"{% endif %}>
                         <td class="ps-4 col-asset" data-value="{{ asset.display_name }}">
                             <div class="fw-bold text-white">{{ asset.display_name }}</div>
                             <div class="small text-muted u-fs-07">{{ asset.sector }} &bull; {{ asset.asset_type }}</div>
@@ -120,7 +120,7 @@
 {# ==================== MOBILE VIEW (CARDS) ==================== #}
 <div class="d-md-none asset-mobile-list mb-5">
     {% for asset in assets %}
-    <div class="asset-card clickable-row mb-3 p-3 rounded-3 {% if asset.gain_pln_raw >= 0 %}border-success-subtle-left{% else %}border-danger-subtle-left{% endif %}" data-href="{% url 'asset_details' asset.symbol %}">
+    <div class="asset-card{% if not asset.is_option %} clickable-row{% endif %} mb-3 p-3 rounded-3 {% if asset.gain_pln_raw >= 0 %}border-success-subtle-left{% else %}border-danger-subtle-left{% endif %}"{% if not asset.is_option %} data-href="{% url 'asset_details' asset.symbol %}"{% endif %}>
         <!-- Top Row: Ticker + Asset Type + 1D% Pill -->
         <div class="d-flex justify-content-between align-items-center mb-1">
             <div class="d-flex align-items-center gap-2">

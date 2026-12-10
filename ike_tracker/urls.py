@@ -3,6 +3,7 @@ import os
 from django.contrib import admin
 from django.urls import path, include
 from django.contrib.auth import views as auth_views
+from django.views.generic import RedirectView
 from allauth.account.views import LoginView as AllauthLoginView
 from core import views
 
@@ -16,6 +17,8 @@ urlpatterns = [
     path(ADMIN_URL, admin.site.urls),
 
     # --- AUTORYZACJA SSO OAUTH ---
+    # Jedna rejestracja: formularz allauth nie ma pola username, które jest u nas wymagane.
+    path('accounts/signup/', RedirectView.as_view(pattern_name='register')),
     path('accounts/', include('allauth.urls')),
 
     # --- APLIKACJA (CORE) ---

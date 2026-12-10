@@ -31,6 +31,9 @@
 {# --- SEKCJA 2.2: GLOBAL ETFs --- #}
 {% include 'includes/asset_table.html' with assets=foreign_etfs title="Global ETFs" table_id="table-foreign-etfs" stats=foreign_etfs_stats %}
 
+{# --- SEKCJA 2.3: OTWARTE OPCJE (po koszcie, bez wyceny rynkowej) --- #}
+{% include 'includes/asset_table.html' with assets=option_items title="Options" table_id="table-options" %}
+
 {# --- SEKCJA 3: ZAMKNIĘTE (CLOSED) --- #}
 {% include 'includes/asset_table.html' with assets=closed_items title="Closed Positions" table_id="table-closed" is_closed=True %}
 

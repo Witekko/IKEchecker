@@ -3,6 +3,8 @@
 from decimal import Decimal
 from collections import defaultdict
 
+from .options import option_positions
+
 
 class PortfolioCalculator:
     def __init__(self, transactions, portfolio_currency="PLN", currency_rates=None):
@@ -29,6 +31,7 @@ class PortfolioCalculator:
                 pass
 
         self.holdings = {}
+        self.options = []  # OptionPosition, po jednej na kontrakt
         self.first_date = None
         # To śledzi tylko WPŁATY/WYPŁATY netto od użytkownika (Twój kapitał)
         self.total_invested_net = Decimal('0.00')
@@ -58,6 +61,7 @@ class PortfolioCalculator:
 
     def process(self):
         asset_groups = defaultdict(list)
+        option_rows = []
 
         # Sortujemy transakcje chronologicznie, żeby "Podłoga Zero" działała poprawnie
         # Jeśli data jest ta sama, DEPOSIT (wpłata) ma pierwszeństwo przed innymi
@@ -103,8 +107,12 @@ class PortfolioCalculator:
                         'position_id': t.position_id
                     })
 
+            elif t.type == 'OPTION':
+                option_rows.append((t.date, amt, t.comment))
+
         for symbol, trades in asset_groups.items():
             self._process_single_asset(symbol, trades)
+        self.options = option_positions(option_rows)
 
         return self
 
@@ -188,6 +196,9 @@ class PortfolioCalculator:
 
     def get_holdings(self):
         return self.holdings
+
+    def get_options(self):
+        return self.options
 
     def get_cash_balance(self):
         # Gotówka to suma wszystkiego (tu ujemne wypłaty są OK, bo gotówki fizycznie ubywa)

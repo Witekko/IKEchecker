@@ -1128,3 +1128,289 @@ class DividendCalendarTests(TestCase):
     def test_requires_login(self):
         self.client.logout()
         self.assertEqual(self.client.get(reverse("dividend_calendar_api")).status_code, 302)
+
+
+class StaticFilesTests(SimpleTestCase):
+    """Na produkcji nazwy plików pochodzą z manifestu: brakujący plik w {% static %} daje błąd 500."""
+
+    def test_every_static_reference_in_templates_exists(self):
+        import re
+        from pathlib import Path
+        from django.contrib.staticfiles import finders
+        root = Path(__file__).resolve().parent / "templates"
+        missing = []
+        for path in root.rglob("*.html"):
+            for name in re.findall(r"""\{%\s*static\s+['"]([^'"]+)['"]""", path.read_text(encoding="utf-8")):
+                if not finders.find(name):
+                    missing.append(f"{path.relative_to(root)}: {name}")
+        self.assertEqual(missing, [])
+
+    def test_staticfiles_backend_is_configured(self):
+        from django.conf import settings
+        self.assertIn("staticfiles", settings.STORAGES)
+        self.assertFalse(hasattr(settings, "STATICFILES_STORAGE"), "Django 5.1+ ignores STATICFILES_STORAGE")
+
+
+class SmallFixesTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="owner", password="password123")
+        self.other = User.objects.create_user(username="other", password="password123")
+        self.portfolio = Portfolio.objects.create(user=self.user, name="Mine", portfolio_type=PortfolioType.IKE)
+        self.asset = Asset.objects.create(symbol="PEO.PL", name="Pekao", currency="PLN")
+        self.tx = Transaction.objects.create(
+            portfolio=self.portfolio, asset=self.asset, date=timezone.now(), type=TransactionType.BUY,
+            amount=Decimal("-100.00"), quantity=Decimal("1.0000"), price=Decimal("100.0000"))
+
+    def test_error_message_uses_the_bootstrap_class(self):
+        response = self.client.post("/register/", {"username": ""})
+        self.assertContains(response, "alert-danger")
+        self.assertNotContains(response, "alert-error")
+
+    def test_allauth_signup_goes_to_our_register_page(self):
+        self.assertRedirects(self.client.get("/accounts/signup/"), "/register/")
+
+    def test_manage_assets_is_forbidden_for_regular_user(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get("/assets/manage/").status_code, 403)
+        self.user.is_staff = True
+        self.user.save()
+        self.assertEqual(self.client.get("/assets/manage/").status_code, 200)
+
+    def test_manage_assets_sends_guest_to_login(self):
+        self.assertEqual(self.client.get("/assets/manage/").status_code, 302)
+
+    def test_transaction_is_deleted_only_by_post_of_its_owner(self):
+        url = f"/settings/delete-transaction/{self.tx.id}/"
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.assertTrue(Transaction.objects.filter(id=self.tx.id).exists())
+        self.client.force_login(self.user)
+        self.client.post(url)
+        self.assertFalse(Transaction.objects.filter(id=self.tx.id).exists())
+
+    def test_spinoff_creates_the_new_asset_and_splits_the_cost(self):
+        self.client.force_login(self.user)
+        self.client.post("/settings/corporate-action/spinoff/", {
+            "original_asset": "PEO.PL", "new_ticker": "NEW.PL", "new_name": "New company",
+            "allocation_ratio": "1", "retain_basis": "90", "move_basis": "10",
+            "cutoff_date": timezone.now().strftime("%Y-%m-%d"),
+        })
+        new = Asset.objects.get(symbol="NEW.PL")
+        self.assertEqual(new.asset_type, "STOCK")
+        self.assertEqual(Transaction.objects.get(asset=new).amount, Decimal("-10.00"))
+        self.tx.refresh_from_db()
+        self.assertEqual(self.tx.amount, Decimal("-90.00"))
+
+
+class OptionContractTests(SimpleTestCase):
+    def test_contract_is_read_from_the_comment(self):
+        from datetime import date
+        from core.services.options import parse_contract
+        call = parse_contract("option_instrument: MSFT.US_261218_C_500.0")
+        self.assertEqual((call.symbol, call.name, call.expiry),
+                         ("MSFT C500", "MSFT call 500, 18 Dec 2026", date(2026, 12, 18)))
+        self.assertEqual(parse_contract("option_instrument: KO.US_261218_P_72.5").symbol, "KO P72.5")
+        for broken in ("something else", "", None, "X.US_269999_C_1.0"):
+            self.assertEqual(parse_contract(broken).name, "Option")
+
+
+class OptionPositionsTests(SimpleTestCase):
+    COMMENT = "option_instrument: TEST.US_261211_C_100.0"
+
+    def _positions(self, rows, today):
+        from datetime import date, datetime, timezone as tz
+        from core.services.options import option_positions
+        return option_positions(
+            [(datetime(2026, 12, d, 15, 0, tzinfo=tz.utc), amount, self.COMMENT) for d, amount in rows],
+            today=date(2026, 12, today))
+
+    def test_each_round_trip_has_its_own_result(self):
+        position, = self._positions([(1, -30.0), (2, 25.0), (3, -20.0), (4, 26.0)], today=5)
+        self.assertEqual([round(r.profit, 2) for r in position.results], [-5.0, 6.0])
+        self.assertEqual(position.open_rows, [])
+
+    def test_open_option_has_no_result_until_it_is_sold_or_expires(self):
+        position, = self._positions([(1, -30.0)], today=11)
+        self.assertEqual((position.results, position.open_cost), ([], 30.0))
+
+        position, = self._positions([(1, -30.0)], today=12)
+        self.assertEqual(position.open_cost, 0)
+        self.assertEqual((position.results[0].profit, position.results[0].date.day), (-30.0, 11))
+
+    def test_position_sold_in_parts_keeps_the_full_result(self):
+        position, = self._positions([(1, -60.0), (2, 40.0), (3, 35.0)], today=4)
+        self.assertEqual(sum(r.profit for r in position.results), 15.0)
+
+
+class OptionImportTests(TestCase):
+    """Dane zmyślone; układ kolumn i komentarzy jak w eksporcie XTB z grudnia 2026."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(username="trader", password="password123")
+        self.portfolio = Portfolio.objects.create(
+            user=self.user, name="USD", portfolio_type=PortfolioType.STANDARD, currency="USD")
+        self.underlying = Asset.objects.create(symbol="TEST.US", yahoo_ticker="TEST", name="Test Inc", currency="USD")
+
+    def _file(self, rows):
+        columns = ["Type", "Instrument", "Ticker", "Category", "Time", "Amount", "ID", "Comment", "Product", "Position ID"]
+        df = pd.DataFrame(rows, columns=columns)
+        buf = io.BytesIO()
+        with pd.ExcelWriter(buf) as writer:
+            df.to_excel(writer, sheet_name="Cash Operations", index=False)
+        buf.seek(0)
+        buf.name = "USD.xlsx"
+        return buf
+
+    def _rows(self):
+        call, worthless = "option_instrument: TEST.US_261211_C_100.0", "option_instrument: TEST.US_261120_P_90.5"
+        when = lambda d: pd.Timestamp(2026, 11, d, 15, 30)
+        return [
+            ["Deposit", None, None, None, when(2), 1000.00, 1, "deposit", "My Trades", None],
+            ["Stock purchase", "Test Inc", "TEST.US", "STOCK", when(3), -200.00, 2, "OPEN BUY 2 @ 100.00", "My Trades", 77],
+            ["Option BTO raw premium", "Test Inc", "TEST.US", "OPTION", when(4), -30.00, 3, call, "My Trades", None],
+            ["Option STC raw premium", "Test Inc", "TEST.US", "OPTION", when(5), 22.50, 4, call, "My Trades", None],
+            ["Option BTO raw premium", "Other Inc", "OTHR.US", "OPTION", when(6), -10.00, 5, worthless, "My Trades", None],
+        ]
+
+    def _import(self):
+        from core.services import process_xtb_file
+        with patch("core.services.importers.base_importer.fetch_asset_metadata", return_value={"success": False}):
+            return process_xtb_file(self._file(self._rows()), self.portfolio)
+
+    def _stats(self):
+        from core.services.analytics import analyze_holdings
+        with patch("core.services.analytics.update_prices_bulk"), \
+                patch("core.services.analytics.get_cached_price", return_value=(110.0, 110.0)):
+            return analyze_holdings(Transaction.objects.filter(portfolio=self.portfolio), {"USD": 4.0},
+                                    portfolio_currency="USD")
+
+    def test_premiums_are_options_without_an_asset(self):
+        self._import()
+        options = Transaction.objects.filter(type=TransactionType.OPTION)
+        self.assertEqual(options.count(), 3)
+        self.assertFalse(options.filter(asset__isnull=False).exists())
+        self.assertFalse(Asset.objects.filter(symbol="OTHR.US").exists())
+
+    def test_option_result_does_not_touch_the_stock_position(self):
+        self._import()
+        stats = self._stats()
+        stock = next(a for a in stats["assets"] if a["symbol"] == "TEST.US")
+        self.assertEqual((stock["cost_pln"], stock["gain_pln"], stock["quantity"]), (200.0, 20.0, 2.0))
+        closed = {a["symbol"]: a["gain_pln"] for a in stats["assets"] if a["is_closed"]}
+        self.assertEqual(closed, {"TEST C100": -7.5, "TEST P90.5": -10.0})
+        self.assertAlmostEqual(stats["cash"], 782.5)
+        self.assertAlmostEqual(stats["total_profit"], 20.0 - 17.5)
+
+    def test_open_option_is_kept_at_cost(self):
+        Transaction.objects.create(
+            portfolio=self.portfolio, date=timezone.now(), type=TransactionType.DEPOSIT, amount=Decimal("100"), quantity=0)
+        Transaction.objects.create(
+            portfolio=self.portfolio, date=timezone.now(), type=TransactionType.OPTION, amount=Decimal("-40"), quantity=0,
+            comment="option_instrument: TEST.US_601231_C_100.0")
+        stats = self._stats()
+        self.assertEqual((stats["cash"], stats["total_value"], stats["total_profit"]), (60.0, 100.0, 0.0))
+
+        from core.services.portfolio import enrich_assets_context
+        context = {}
+        enrich_assets_context(context, stats["assets"], stats["total_value"])
+        item, = context["option_items"]
+        self.assertEqual((item["value_pln"], item["quantity"], item["cur_price_str"]), ("40.00", "–", "–"))
+
+    def test_tax_report_includes_options(self):
+        from core.services.taxes import _calculate_standard_tax_report
+        self._import()
+        context = _calculate_standard_tax_report(Transaction.objects.filter(portfolio=self.portfolio))
+        self.assertEqual(context["report"][0]["stock_result"], "-17.50")
+        self.assertEqual([r["symbol"] for r in context["tax_rows"]], ["TEST P90.5", "TEST C100"])
+
+    def test_reimport_fixes_rows_imported_before_options_were_supported(self):
+        self._import()
+        Transaction.objects.filter(type=TransactionType.OPTION).update(type=TransactionType.OTHER, asset=self.underlying)
+        stats = self._import()
+        self.assertEqual(stats["added"], 0)
+        self.assertEqual(Transaction.objects.filter(type=TransactionType.OPTION, asset=None).count(), 3)
+
+    def test_migration_reclassifies_old_rows(self):
+        import importlib
+        from django.apps import apps
+        self._import()
+        Transaction.objects.filter(type=TransactionType.OPTION).update(type=TransactionType.OTHER, asset=self.underlying)
+        migration = importlib.import_module("core.migrations.0017_option_transactions")
+        with patch("builtins.print"):
+            migration.reclassify_option_premiums(apps, None)
+        self.assertEqual(Transaction.objects.filter(type=TransactionType.OPTION, asset=None).count(), 3)
+
+    def test_history_books_the_result_on_the_settlement_day(self):
+        from django.core.cache import cache
+        from core.services.analytics import analyze_history
+        self._import()
+        cache.clear()
+        with patch("core.services.analytics.fetch_historical_data_for_timeline", return_value=pd.DataFrame()):
+            history = analyze_history(Transaction.objects.filter(portfolio=self.portfolio), {"USD": 4.0},
+                                      portfolio_currency="USD")
+        value = dict(zip(history["dates"], history["val_user"]))
+        # Bez cen rynkowych zostaje gotówka: 1000 - 200 za akcje, opcje tylko wynikiem.
+        self.assertEqual([value[f"2026-11-{d:02d}"] for d in (4, 5, 6, 19, 20)], [800.0, 792.5, 792.5, 792.5, 782.5])
+
+    def test_us_stock_in_a_usd_portfolio_is_not_listed_as_gpw(self):
+        from core.services.portfolio import enrich_assets_context
+        self._import()
+        stats = self._stats()
+        context = {}
+        enrich_assets_context(context, stats["assets"], stats["total_value"])
+        self.assertEqual([a["symbol"] for a in context["foreign_stocks"]], ["TEST.US"])
+        self.assertEqual(context["pln_stocks"], [])
+
+    def test_assets_page_shows_options_without_links(self):
+        self._import()
+        self.client.force_login(self.user)
+        with patch("core.services.analytics.update_prices_bulk"), \
+                patch("core.services.analytics.get_cached_price", return_value=(110.0, 110.0)), \
+                patch("core.services.analytics.fetch_historical_data_for_timeline", return_value=pd.DataFrame()):
+            response = self.client.get("/assets/")
+        self.assertContains(response, "TEST call 100, 11 Dec 2026")
+        self.assertNotContains(response, "/asset/TEST%20C100/")
+
+
+class IkeLimitTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="saver", password="password123")
+        self.ike = Portfolio.objects.create(user=self.user, name="IKE", portfolio_type=PortfolioType.IKE, currency="PLN")
+
+    def _add(self, kind, amount, year):
+        Transaction.objects.create(
+            portfolio=self.ike, type=kind, amount=Decimal(amount), quantity=0,
+            date=timezone.make_aware(timezone.datetime(year, 3, 1, 12, 0)))
+
+    def _status(self, portfolio=None, year=2026):
+        from datetime import date
+        from core.services.ike_limit import ike_limit_status
+        return ike_limit_status(portfolio or self.ike, today=date(year, 6, 1))
+
+    def test_counts_only_deposits_of_the_current_year(self):
+        self._add("DEPOSIT", "5000.00", 2025)
+        self._add("DEPOSIT", "7065.00", 2026)
+        self._add("WITHDRAWAL", "-1000.00", 2026)
+        self._add("DIVIDEND", "300.00", 2026)
+        self.assertEqual(self._status(), {"year": 2026, "pct": 25, "ring": 25, "paid": "7 065", "limit": "28 260"})
+
+    def test_ring_stops_at_full_circle(self):
+        self._add("DEPOSIT", "30000.00", 2026)
+        status = self._status()
+        self.assertEqual((status["pct"], status["ring"]), (106, 100))
+
+    def test_hidden_for_other_accounts_and_unknown_years(self):
+        standard = Portfolio.objects.create(user=self.user, name="PLN", portfolio_type=PortfolioType.STANDARD)
+        self.assertIsNone(self._status(standard))
+        self.assertIsNone(self._status(year=2050))
+
+    def test_dashboard_shows_the_ring_only_for_ike(self):
+        self._add("DEPOSIT", "100.00", timezone.localdate().year)
+        self.client.force_login(self.user)
+        with patch("core.views.get_market_summary", return_value={"summary": []}), \
+                patch.dict("core.services.ike_limit.IKE_LIMITS", {timezone.localdate().year: 1000}):
+            self.assertContains(self.client.get("/dashboard/"), "limit-ring")
+            Portfolio.objects.update(portfolio_type=PortfolioType.STANDARD)
+            self.assertNotContains(self.client.get("/dashboard/"), "limit-ring")

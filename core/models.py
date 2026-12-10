@@ -48,6 +48,7 @@ class TransactionType(models.TextChoices):
     DIVIDEND = 'DIVIDEND', 'Dividend'
     TAX = 'TAX', 'Tax'
     FEE = 'FEE', 'Fee'
+    OPTION = 'OPTION', 'Option premium'
     OTHER = 'OTHER', 'Other'
 
 
