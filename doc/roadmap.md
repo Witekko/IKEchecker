@@ -1,6 +1,6 @@
 # Kolejne kroki, znane błędy, pomysły
 
-Stan: 10 grudnia 2026, po szybkich poprawkach, imporcie opcji i pierścieniu limitu IKE (gałąź `feature/fixes-and-options`, jeszcze nie na `main`). Po zrobieniu punktu przenieś go do „Zrobione” albo usuń i zaktualizuj opis strony w `pages/`.
+Stan: 10 grudnia 2026, po szybkich poprawkach, imporcie opcji i pierścieniu limitu IKE (na `main`). Po zrobieniu punktu przenieś go do „Zrobione” albo usuń i zaktualizuj opis strony w `pages/`.
 
 ## 1. Zaraz po wdrożeniu
 
@@ -11,11 +11,7 @@ Stan: 10 grudnia 2026, po szybkich poprawkach, imporcie opcji i pierścieniu lim
 
 ## 2. Szybkie poprawki
 
-Pierwsza lista zrobiona 10 grudnia 2026 (patrz „Zrobione”). Nowe:
-
-| # | Problem | Poprawka |
-|---|---|---|
-| B9 | Assets w portfelu USD: spółki z USA są pod nagłówkiem „GPW Stocks”, bo podział idzie po `is_foreign` (waluta inna niż waluta portfela) | w `enrich_assets_context` dzielić po walucie spółki (PLN / inna) |
+Wszystkie zrobione 10 grudnia 2026 (patrz „Zrobione”).
 
 ## 3. Funkcje z planu odświeżenia (kolejność proponowana)
 
@@ -47,5 +43,5 @@ Drobne dodatki:
 - Odświeżenie wyglądu Ledger Night (kroki 0–8).
 - Naprawa importu XTB: B1 (gubione części zleceń), B2 (licznik pominiętych wierszy), B3 (daty dzień-pierwszy).
 - Dane demo 2026, mapa spółek (#5), wyszukiwarka tickera z dywidendami i watchlistą, dane dywidend z Yahoo (`DividendEvent`), kalendarz dywidend (#6), tło z wykresami w aplikacji, poświata pod kursorem, dymki w stylu aplikacji.
-- Szybkie poprawki: B4 (403 na `/assets/manage/`), B5 (WhiteNoise: kompresja i skrót treści w nazwie pliku), B7 (czerwone komunikaty błędów), B8 (jedna rejestracja), usuwanie transakcji tylko przez POST, spin-off zapisuje `asset_type`.
+- Szybkie poprawki: B4 (403 na `/assets/manage/`), B5 (WhiteNoise: kompresja i skrót treści w nazwie pliku), B7 (czerwone komunikaty błędów), B8 (jedna rejestracja), usuwanie transakcji tylko przez POST, spin-off zapisuje `asset_type`, B9 (w portfelu USD spółki z USA są w „Global Stocks”, nie „GPW Stocks”).
 - Import opcji z XTB (typ `OPTION`, wynik w zrealizowanym zysku i PIT-38) i mały pierścień limitu IKE (#1).

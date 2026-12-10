@@ -244,7 +244,8 @@ def enrich_assets_context(context, assets, total_portfolio_value, watchlist_asse
             'gain_percent_raw': a['gain_percent'], 'day_change_pct_raw': a['day_change_pct'],
             'share_pct_raw': a['share_pct'],
             'cost_pln_raw': a['cost_pln'], 'days_held': days_held, 'price_date': a['price_date'],
-            'is_foreign': a['is_foreign'], 'is_option': a.get('is_option', False)
+            # Rynek po walucie spółki, nie portfela: w portfelu USD spółki z USA to nadal nie GPW.
+            'is_foreign': a['currency'] != 'PLN', 'is_option': a.get('is_option', False)
         }
         
         is_etf = item['asset_type'] == 'ETF'
@@ -252,7 +253,7 @@ def enrich_assets_context(context, assets, total_portfolio_value, watchlist_asse
             # XTB nie podaje liczby kontraktów ani ceny
             item.update(quantity='–', avg_price_pln='–', cur_price_str='–', current_price_fmt='–')
             option_items.append(item)
-        elif a['is_foreign']:
+        elif item['is_foreign']:
             if is_etf: foreign_etfs.append(item)
             else: foreign_stocks.append(item)
         else:

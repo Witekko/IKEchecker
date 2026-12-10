@@ -1354,6 +1354,15 @@ class OptionImportTests(TestCase):
         # Bez cen rynkowych zostaje gotówka: 1000 - 200 za akcje, opcje tylko wynikiem.
         self.assertEqual([value[f"2026-11-{d:02d}"] for d in (4, 5, 6, 19, 20)], [800.0, 792.5, 792.5, 792.5, 782.5])
 
+    def test_us_stock_in_a_usd_portfolio_is_not_listed_as_gpw(self):
+        from core.services.portfolio import enrich_assets_context
+        self._import()
+        stats = self._stats()
+        context = {}
+        enrich_assets_context(context, stats["assets"], stats["total_value"])
+        self.assertEqual([a["symbol"] for a in context["foreign_stocks"]], ["TEST.US"])
+        self.assertEqual(context["pln_stocks"], [])
+
     def test_assets_page_shows_options_without_links(self):
         self._import()
         self.client.force_login(self.user)
