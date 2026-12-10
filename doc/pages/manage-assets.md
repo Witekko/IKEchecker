@@ -1,7 +1,7 @@
 # Manage assets (admin)
 
 - **Adres:** `/assets/manage/` (link w pasku bocznym tylko dla `is_staff`)
-- **Widok:** `manage_assets_view` (`@user_passes_test(is_staff)`)
+- **Widok:** `manage_assets_view` (gość → logowanie, zwykły użytkownik → 403)
 - **Szablon:** `manage_assets.html`
 - **Serwisy:** `actions.update_assets_bulk`, `actions.sync_all_assets_metadata`, `db_selectors.get_all_assets`
 
@@ -16,5 +16,4 @@ Poprawianie wspólnej tabeli `Asset`, z której korzystają wszyscy użytkownicy
 
 ## Znane problemy
 
-- Zwykły zalogowany użytkownik dostaje pętlę przekierowań (`ERR_TOO_MANY_REDIRECTS`) zamiast błędu 403 (B4 w [roadmap.md](../roadmap.md)).
 - Stary wygląd (`h2.fw-bold`, `bg-dark`).

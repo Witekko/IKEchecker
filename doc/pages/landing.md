@@ -33,5 +33,5 @@ Ten sam Ledger Night co aplikacja, ale sekcje historii i klatki animacji pokazuj
 
 ## Znane problemy
 
-- **B8:** `/accounts/signup/` pokazuje formularz allauth bez pola username, ale wysyła go do `/register/`, który username wymaga → błąd. Link w aplikacji prowadzi do `/register/` (działa).
+- `/accounts/signup/` (adres z allauth) przekierowuje na `/register/`: rejestracja jest jedna, bo formularz allauth nie ma wymaganego u nas pola username.
 - Strona startowa jest ciężka (setki klatek `.webp`); `PLAN_POPRAWKI.md` krok 6 to „lżejsza strona startowa”.

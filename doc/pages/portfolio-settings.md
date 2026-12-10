@@ -1,7 +1,7 @@
 # Portfolio settings
 
 - **Adres:** `/portfolio/settings/` (pasek boczny: „Settings”; na telefonie menu konta w górnym pasku)
-- **Widoki:** `portfolio_settings_view` (kilka akcji POST rozróżnianych nazwą przycisku), `delete_transaction_view` (`/settings/delete-transaction/<id>/`), `corporate_action_spinoff_view` (`/settings/corporate-action/spinoff/`)
+- **Widoki:** `portfolio_settings_view` (kilka akcji POST rozróżnianych nazwą przycisku), `delete_transaction_view` (`/settings/delete-transaction/<id>/`, tylko POST), `corporate_action_spinoff_view` (`/settings/corporate-action/spinoff/`)
 - **Szablon:** `portfolio_settings.html`
 - **JS:** `forms.js` (pola okna „Add transaction” zależne od typu)
 - **Serwisy:** `actions.add_manual_transaction`, `forms.PortfolioSettingsForm`
@@ -20,7 +20,8 @@ Zarządzanie jednym portfelem: ręczne transakcje, nazwa/waluta/typ, czyszczenie
    - **Corporate Action (spin-off)** — kafelek jest zakomentowany w szablonie; okno i widok istnieją (wydzielenie spółki: parytet, podział kosztu %, data graniczna).
 2. **General Settings** — formularz portfela (nazwa, waluta, typ STANDARD/IKE/IKZE). POST `save_settings`.
 3. **Danger Zone** — usunięcie portfela (podwójne ostrzeżenie). POST `delete_portfolio`.
-4. **Ostatnie transakcje** — 20 najnowszych.
+
+Listy transakcji na stronie nie ma, więc nie ma też przycisku usuwania pojedynczej transakcji: widok `delete_transaction_view` działa, ale nic do niego nie prowadzi. Widok przekazuje do szablonu `recent_transactions` (20 najnowszych), których szablon dziś nie pokazuje.
 
 ## Styl
 
@@ -28,6 +29,5 @@ Strona w dużej części w starym wyglądzie: kafelki `operation-card` z ikonami
 
 ## Znane problemy
 
-- `delete_transaction_view` usuwa transakcję także przy żądaniu GET (powinno być tylko POST, jak inne akcje zmieniające dane) — zadanie z `PLAN_POPRAWKI.md`, krok 1.
-- `corporate_action_spinoff_view` tworzy `Asset` z polem `type`, którego model nie ma (pole nazywa się `asset_type`) — przy nowym symbolu skończy się błędem. Dlatego kafelek jest ukryty; przed odkryciem trzeba to poprawić.
+- Spin-off działa (`SmallFixesTests`), ale kafelek jest nadal ukryty; przed odkryciem trzeba dodać nowej spółce ticker Yahoo i typ z metadanych (dziś zawsze `STOCK`, bez tickera, więc bez ceny).
 - „Clear Data” i „Delete portfolio” działają od razu po `confirm()`, bez cofnięcia.

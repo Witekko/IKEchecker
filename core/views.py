@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.contrib.auth import login, authenticate
 from django.core.management import call_command
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
 from django.views.decorators.http import require_POST
 # --- MODELE I FORMY ---
 from .models import Portfolio, Transaction, Asset, AssetSector, AssetType
@@ -299,6 +300,7 @@ def taxes_view(request):
 
 
 @login_required
+@require_POST
 def delete_transaction_view(request, transaction_id):
     transaction = get_object_or_404(Transaction, id=transaction_id, portfolio__user=request.user)
     transaction.delete()
@@ -411,7 +413,7 @@ def corporate_action_spinoff_view(request):
             symbol=new_symbol,
             defaults={
                 'name': new_name,
-                'type': 'Stock',
+                'asset_type': AssetType.STOCK,
                 'currency': original_asset.currency
             }
         )
@@ -483,13 +485,7 @@ def corporate_action_spinoff_view(request):
     return redirect('portfolio_settings')
 
 
-from django.contrib.auth.decorators import login_required, user_passes_test
-
-def is_staff_check(user):
-    return user.is_staff
-
 @login_required
-@user_passes_test(is_staff_check)
 def manage_assets_view(request):
     """
     Widok zarządzania aktywami.
@@ -497,6 +493,9 @@ def manage_assets_view(request):
     Pobieranie danych przeniesione do 'selectors.py'.
     Restricted to Admins only.
     """
+    if not request.user.is_staff:
+        raise PermissionDenied
+
     active_portfolio = get_active_portfolio(request)
 
     if request.method == 'POST':

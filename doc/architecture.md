@@ -126,7 +126,7 @@ Domyślny cache Django (LocMem, **osobny w każdym procesie**, znika przy restar
 
 - Render: `build.sh` (pip install, `collectstatic`, `migrate`), start: `gunicorn ike_tracker.wsgi:application --workers 2 --threads 4` (`Procfile`).
 - Push na `main` = wdrożenie. Gałęzie robocze: `feature/...`.
-- **Cache-busting:** pliki statyczne mają w szablonach `?v=N`; po zmianie pliku CSS/JS podbij numer w miejscu, gdzie jest dołączany (WhiteNoise nie hashuje nazw — patrz B5 w [roadmap.md](roadmap.md)).
+- **Cache-busting:** pliki statyczne mają w szablonach `?v=N`; po zmianie pliku CSS/JS podbij numer w miejscu, gdzie jest dołączany. Na produkcji WhiteNoise (`STORAGES` w `settings.py`) dodatkowo kompresuje pliki i dopisuje do nazwy skrót treści; brakujący plik w `{% static %}` daje tam błąd 500, czego pilnuje `StaticFilesTests`. Lokalnie (`DEBUG=True`) działają zwykłe pliki, bez `collectstatic`.
 - Zmienne środowiskowe: `DATABASE_URL`, `SECRET_KEY`, `DJANGO_ADMIN_URL`, dane Google OAuth (allauth).
 
 ## Testy

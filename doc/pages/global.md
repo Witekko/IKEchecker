@@ -36,7 +36,7 @@ Układ: `base.html` (pasek boczny, główna treść `.main-content` > `.content-
 
 ## Komunikaty
 
-Django `messages` jako alerty Bootstrapa nad treścią (sukces / ostrzeżenie / błąd). Błąd ma dziś klasę `alert-error` bez stylu (B7).
+Django `messages` jako alerty Bootstrapa nad treścią (sukces / ostrzeżenie / błąd). Klasa to `alert-<tag>`; `MESSAGE_TAGS` w `settings.py` zamienia `error` na `danger`, bo tak nazywa się błąd w Bootstrapie.
 
 ## Cookies i analityka
 

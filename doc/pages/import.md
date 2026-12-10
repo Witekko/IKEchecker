@@ -37,5 +37,4 @@ Szczegóły formatu i mapowania: [architecture.md → Import XTB](../architectur
 
 ## Do dopracowania
 
-- Komunikaty błędów mają klasę `alert-error`, której Bootstrap nie zna (B7 w [roadmap.md](../roadmap.md)).
 - Pomysł: „Data to: 1 Dec, 12:31” przy nazwie portfela — widać, że ostatni import nie objął najnowszych operacji.

@@ -1128,3 +1128,77 @@ class DividendCalendarTests(TestCase):
     def test_requires_login(self):
         self.client.logout()
         self.assertEqual(self.client.get(reverse("dividend_calendar_api")).status_code, 302)
+
+
+class StaticFilesTests(SimpleTestCase):
+    """Na produkcji nazwy plików pochodzą z manifestu: brakujący plik w {% static %} daje błąd 500."""
+
+    def test_every_static_reference_in_templates_exists(self):
+        import re
+        from pathlib import Path
+        from django.contrib.staticfiles import finders
+        root = Path(__file__).resolve().parent / "templates"
+        missing = []
+        for path in root.rglob("*.html"):
+            for name in re.findall(r"""\{%\s*static\s+['"]([^'"]+)['"]""", path.read_text(encoding="utf-8")):
+                if not finders.find(name):
+                    missing.append(f"{path.relative_to(root)}: {name}")
+        self.assertEqual(missing, [])
+
+    def test_staticfiles_backend_is_configured(self):
+        from django.conf import settings
+        self.assertIn("staticfiles", settings.STORAGES)
+        self.assertFalse(hasattr(settings, "STATICFILES_STORAGE"), "Django 5.1+ ignores STATICFILES_STORAGE")
+
+
+class SmallFixesTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="owner", password="password123")
+        self.other = User.objects.create_user(username="other", password="password123")
+        self.portfolio = Portfolio.objects.create(user=self.user, name="Mine", portfolio_type=PortfolioType.IKE)
+        self.asset = Asset.objects.create(symbol="PEO.PL", name="Pekao", currency="PLN")
+        self.tx = Transaction.objects.create(
+            portfolio=self.portfolio, asset=self.asset, date=timezone.now(), type=TransactionType.BUY,
+            amount=Decimal("-100.00"), quantity=Decimal("1.0000"), price=Decimal("100.0000"))
+
+    def test_error_message_uses_the_bootstrap_class(self):
+        response = self.client.post("/register/", {"username": ""})
+        self.assertContains(response, "alert-danger")
+        self.assertNotContains(response, "alert-error")
+
+    def test_allauth_signup_goes_to_our_register_page(self):
+        self.assertRedirects(self.client.get("/accounts/signup/"), "/register/")
+
+    def test_manage_assets_is_forbidden_for_regular_user(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get("/assets/manage/").status_code, 403)
+        self.user.is_staff = True
+        self.user.save()
+        self.assertEqual(self.client.get("/assets/manage/").status_code, 200)
+
+    def test_manage_assets_sends_guest_to_login(self):
+        self.assertEqual(self.client.get("/assets/manage/").status_code, 302)
+
+    def test_transaction_is_deleted_only_by_post_of_its_owner(self):
+        url = f"/settings/delete-transaction/{self.tx.id}/"
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.assertTrue(Transaction.objects.filter(id=self.tx.id).exists())
+        self.client.force_login(self.user)
+        self.client.post(url)
+        self.assertFalse(Transaction.objects.filter(id=self.tx.id).exists())
+
+    def test_spinoff_creates_the_new_asset_and_splits_the_cost(self):
+        self.client.force_login(self.user)
+        self.client.post("/settings/corporate-action/spinoff/", {
+            "original_asset": "PEO.PL", "new_ticker": "NEW.PL", "new_name": "New company",
+            "allocation_ratio": "1", "retain_basis": "90", "move_basis": "10",
+            "cutoff_date": timezone.now().strftime("%Y-%m-%d"),
+        })
+        new = Asset.objects.get(symbol="NEW.PL")
+        self.assertEqual(new.asset_type, "STOCK")
+        self.assertEqual(Transaction.objects.get(asset=new).amount, Decimal("-10.00"))
+        self.tx.refresh_from_db()
+        self.assertEqual(self.tx.amount, Decimal("-90.00"))

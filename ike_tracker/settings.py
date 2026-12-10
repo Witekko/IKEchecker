@@ -7,6 +7,7 @@ from pathlib import Path
 import os
 import dj_database_url
 from dotenv import load_dotenv
+from django.contrib.messages import constants as message_constants
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
@@ -154,8 +155,23 @@ STATIC_URL = 'static/'
 # Gdzie zbierać pliki do publikacji (tworzone przez collectstatic)
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
-# Kompresja i cachowanie plików statycznych
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# Produkcja: WhiteNoise kompresuje pliki i dodaje skrót treści do nazwy (długi cache w przeglądarce).
+# Wymaga collectstatic; brakujący plik w {% static %} to wtedy błąd, dlatego pilnuje tego test.
+# Lokalnie (DEBUG=True) zwykłe pliki, bez collectstatic.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {
+        'BACKEND': (
+            'django.contrib.staticfiles.storage.StaticFilesStorage' if DEBUG
+            else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        ),
+    },
+}
+
+
+# --- KOMUNIKATY ---
+# Szablon składa klasę "alert-<tag>"; w Bootstrapie błąd nazywa się "danger".
+MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
 
 
 # --- LOGIN / LOGOUT REDIRECTS ---

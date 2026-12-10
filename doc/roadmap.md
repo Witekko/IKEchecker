@@ -5,19 +5,13 @@ Stan: 3 grudnia 2026, po wdrożeniu mapy spółek, wyszukiwarki i kalendarza dyw
 ## 1. Zaraz po wdrożeniu
 
 - Sprawdzić log builda na Render: migracja `0016_dividend_events` i `collectstatic` bez błędów.
+- Po wdrożeniu B5: w źródle strony pliki CSS mają w nazwie skrót (np. `tokens.fcf355226652.css`). Jeśli tak, ręczne `?v=N` można przestać podbijać i usunąć regułę z `CLAUDE.md`.
 - Otworzyć `/dividends/` na produkcji: czy Yahoo odpowiada z serwera Render (jeśli nie, kalendarz pokaże „Dividend data from Yahoo is unavailable right now”).
 - Ponownie zaimportować swoje pliki XTB: naprawa importu (B1) doda części zleceń, które wcześniej zostały uznane za duplikaty; niczego nie zdubluje.
 
-## 2. Szybkie poprawki (małe, razem ok. pół sesji)
+## 2. Szybkie poprawki
 
-| # | Problem | Poprawka |
-|---|---|---|
-| B7 | Komunikaty błędów mają klasę `alert-error`, której Bootstrap nie zna — bez czerwonego tła | `MESSAGE_TAGS = {messages.ERROR: 'danger'}` w `settings.py` |
-| B4 | `/assets/manage/` dla nie-admina: pętla przekierowań zamiast 403 | zamiast `user_passes_test` zwracać 403 (np. `PermissionDenied`) |
-| B5 | Django 6 ignoruje `STATICFILES_STORAGE`, więc WhiteNoise nie kompresuje i nie hashuje plików | `STORAGES = {"staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"}, "default": ...}` + sprawdzić `collectstatic` (manifest nie wybacza brakujących plików); potem można zrezygnować z ręcznego `?v=N` |
-| B8 | `/accounts/signup/` (allauth) wysyła formularz bez username do `/register/` → błąd | przekierować `/accounts/signup/` na `/register/` albo ujednolicić pola |
-| — | `delete_transaction_view` usuwa przy GET | `@require_POST` + formularz z CSRF w szablonie (z `PLAN_POPRAWKI.md`, krok 1 — zostawione do zrobienia samodzielnie) |
-| — | Spin-off tworzy `Asset(type=...)`, a pole to `asset_type` | poprawić przed odkryciem kafelka „Corporate Action” |
+Wszystkie z pierwszej listy zrobione 10 grudnia 2026 (patrz „Zrobione”).
 
 ## 3. Funkcje z planu odświeżenia (kolejność proponowana)
 
@@ -49,3 +43,4 @@ Drobne dodatki:
 - Odświeżenie wyglądu Ledger Night (kroki 0–8).
 - Naprawa importu XTB: B1 (gubione części zleceń), B2 (licznik pominiętych wierszy), B3 (daty dzień-pierwszy).
 - Dane demo 2026, mapa spółek (#5), wyszukiwarka tickera z dywidendami i watchlistą, dane dywidend z Yahoo (`DividendEvent`), kalendarz dywidend (#6), tło z wykresami w aplikacji, poświata pod kursorem, dymki w stylu aplikacji.
+- Szybkie poprawki: B4 (403 na `/assets/manage/`), B5 (WhiteNoise: kompresja i skrót treści w nazwie pliku), B7 (czerwone komunikaty błędów), B8 (jedna rejestracja), usuwanie transakcji tylko przez POST, spin-off zapisuje `asset_type`.
