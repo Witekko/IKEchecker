@@ -40,6 +40,14 @@ SUMMARY_INDICES = {
     'sWIG80.WA': 'sWIG80'
 }
 
+# Yearly IKE contribution limits in PLN: 3 x the forecast average monthly salary,
+# announced every autumn in Monitor Polski. A missing year simply hides the ring.
+IKE_LIMITS = {
+    2025: 26019,
+    2026: 28260,
+    2027: 30099,
+}
+
 # Inflation calculation constants
 INFLATION_RATE_YEARLY = 1.06  # 6% assumed inflation
 DAILY_INFLATION_RATE = INFLATION_RATE_YEARLY ** (1 / 365)

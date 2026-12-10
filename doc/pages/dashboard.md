@@ -19,7 +19,7 @@ Pierwszy ekran po zalogowaniu: ile portfel jest wart, jak zmienił się dziś i 
 
 ## Co jest na stronie (od góry)
 
-1. **Nagłówek:** dzisiejsza data, „Dashboard”, nazwa portfela, „Prices updated …” (data ostatnich cen). Po prawej przełącznik okresów (1M 3M 6M YTD 1Y MAX); admin ma dodatkowo „Force Update” (czyści cache i pobiera wszystkie ceny).
+1. **Nagłówek:** dzisiejsza data, „Dashboard”, nazwa portfela, „Prices updated …” (data ostatnich cen). W portfelu IKE dodatkowo mały pierścień „IKE limit x%” z dymkiem „… of … PLN paid into the IKE in 2026” (`services/ike_limit.py`). Po prawej przełącznik okresów (1M 3M 6M YTD 1Y MAX); admin ma dodatkowo „Force Update” (czyści cache i pobiera wszystkie ceny).
 2. **Pasek rynku:** S&P 500, Nasdaq, WIG, WIG20, mWIG40, sWIG80 z ceną i zmianą dnia (cache 15 min).
 3. **Wybór portfeli** (tylko w widoku „All portfolios”): które portfele wchodzą do sumy.
 4. **Karta wartości** (`summary_tiles.html`):
@@ -34,6 +34,14 @@ Pierwszy ekran po zalogowaniu: ile portfel jest wart, jak zmienił się dziś i 
 9. **Closed positions:** win rate sprzedanych pozycji (rozliczone opcje też się liczą, każdy kontrakt jako jedna pozycja), liczba wygranych/przegranych, zrealizowany wynik, best trade / worst trade (barwione według wyniku).
 10. **Recent transactions:** ostatnie 20 transakcji z filtrem All / Buys / Sells / Dividends; plakietki typów (`.tx-badge`).
 
+## Pierścień limitu IKE
+
+Celowo drugorzędny: 14 px, neutralny kolor, bez haseł i bez przypominania o wpłatach (decyzja właściciela).
+- Liczą się tylko wpłaty (`DEPOSIT` > 0) z bieżącego roku. Wypłat nie odejmujemy, bo częściowy zwrot z IKE nie odnawia limitu.
+- Limity: `IKE_LIMITS` w `core/config.py` (2026: 28 260 zł, 2027: 30 099 zł). Nowy rok trzeba dopisać co jesień po obwieszczeniu w Monitorze Polskim; bez wpisu pierścień znika.
+- Nie ma go dla kont zwykłych, IKZE (inny limit) i w widoku „All portfolios”.
+- Transfer z innego IKE też jest w eksporcie wpłatą, a limitu nie zużywa; tego nie rozróżniamy.
+
 ## Przypadki brzegowe
 
 - **Brak transakcji:** ekran powitalny zamiast dashboardu.
@@ -43,9 +51,9 @@ Pierwszy ekran po zalogowaniu: ile portfel jest wart, jak zmienił się dziś i 
 
 ## Testy
 
-`DashboardApiTests`, `HoldingsSnapshotTests`, `MarketCacheAndDailyChangeTests` w `core/tests.py`.
+`DashboardApiTests`, `IkeLimitTests`, `HoldingsSnapshotTests`, `MarketCacheAndDailyChangeTests` w `core/tests.py`.
 
 ## Pomysły
 
 - Mozaika: użytkownik sam układa karty (SortableJS / GridStack) — [roadmap.md](../roadmap.md).
-- Pierścień limitu IKE (#1) i tryb prywatności (#4) mają trafić na ten ekran.
+- Tryb prywatności (#4) ma trafić na ten ekran.

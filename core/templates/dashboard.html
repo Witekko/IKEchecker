@@ -2,7 +2,7 @@
 {% load static %}
 {% load humanize %}
 
-{% block extra_css %}<link href="{% static 'css/pages/dashboard.css' %}?v=3" rel="stylesheet">{% endblock %}
+{% block extra_css %}<link href="{% static 'css/pages/dashboard.css' %}?v=4" rel="stylesheet">{% endblock %}
 
 {% block content %}
 
@@ -36,6 +36,15 @@
                 <span id="market-date-spinner" class="spinner-grow text-info me-2" role="status"></span>
                 Prices updated&nbsp;<span id="last-market-date-val" class="num"><span class="skeleton d-inline-block rounded sk-w-100 sk-h-115"></span></span>
             </span>
+            {% if ike_limit %}
+            <span class="limit-ring" tabindex="0" title="{{ ike_limit.paid }} of {{ ike_limit.limit }} PLN paid into the IKE in {{ ike_limit.year }}.">
+                <svg class="limit-ring__svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle class="limit-ring__track" cx="8" cy="8" r="6"/>
+                    {% if ike_limit.ring %}<circle class="limit-ring__fill" cx="8" cy="8" r="6" pathLength="100" stroke-dasharray="{{ ike_limit.ring }} 100"/>{% endif %}
+                </svg>
+                IKE limit&nbsp;<span class="num">{{ ike_limit.pct }}%</span>
+            </span>
+            {% endif %}
         </div>
     </div>
     <div class="page-header__actions">

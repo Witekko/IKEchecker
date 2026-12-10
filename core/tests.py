@@ -1312,6 +1312,12 @@ class OptionImportTests(TestCase):
         stats = self._stats()
         self.assertEqual((stats["cash"], stats["total_value"], stats["total_profit"]), (60.0, 100.0, 0.0))
 
+        from core.services.portfolio import enrich_assets_context
+        context = {}
+        enrich_assets_context(context, stats["assets"], stats["total_value"])
+        item, = context["option_items"]
+        self.assertEqual((item["value_pln"], item["quantity"], item["cur_price_str"]), ("40.00", "–", "–"))
+
     def test_tax_report_includes_options(self):
         from core.services.taxes import _calculate_standard_tax_report
         self._import()
@@ -1357,3 +1363,45 @@ class OptionImportTests(TestCase):
             response = self.client.get("/assets/")
         self.assertContains(response, "TEST call 100, 11 Dec 2026")
         self.assertNotContains(response, "/asset/TEST%20C100/")
+
+
+class IkeLimitTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="saver", password="password123")
+        self.ike = Portfolio.objects.create(user=self.user, name="IKE", portfolio_type=PortfolioType.IKE, currency="PLN")
+
+    def _add(self, kind, amount, year):
+        Transaction.objects.create(
+            portfolio=self.ike, type=kind, amount=Decimal(amount), quantity=0,
+            date=timezone.make_aware(timezone.datetime(year, 3, 1, 12, 0)))
+
+    def _status(self, portfolio=None, year=2026):
+        from datetime import date
+        from core.services.ike_limit import ike_limit_status
+        return ike_limit_status(portfolio or self.ike, today=date(year, 6, 1))
+
+    def test_counts_only_deposits_of_the_current_year(self):
+        self._add("DEPOSIT", "5000.00", 2025)
+        self._add("DEPOSIT", "7065.00", 2026)
+        self._add("WITHDRAWAL", "-1000.00", 2026)
+        self._add("DIVIDEND", "300.00", 2026)
+        self.assertEqual(self._status(), {"year": 2026, "pct": 25, "ring": 25, "paid": "7 065", "limit": "28 260"})
+
+    def test_ring_stops_at_full_circle(self):
+        self._add("DEPOSIT", "30000.00", 2026)
+        status = self._status()
+        self.assertEqual((status["pct"], status["ring"]), (106, 100))
+
+    def test_hidden_for_other_accounts_and_unknown_years(self):
+        standard = Portfolio.objects.create(user=self.user, name="PLN", portfolio_type=PortfolioType.STANDARD)
+        self.assertIsNone(self._status(standard))
+        self.assertIsNone(self._status(year=2050))
+
+    def test_dashboard_shows_the_ring_only_for_ike(self):
+        self._add("DEPOSIT", "100.00", timezone.localdate().year)
+        self.client.force_login(self.user)
+        with patch("core.views.get_market_summary", return_value={"summary": []}), \
+                patch.dict("core.services.ike_limit.IKE_LIMITS", {timezone.localdate().year: 1000}):
+            self.assertContains(self.client.get("/dashboard/"), "limit-ring")
+            Portfolio.objects.update(portfolio_type=PortfolioType.STANDARD)
+            self.assertNotContains(self.client.get("/dashboard/"), "limit-ring")

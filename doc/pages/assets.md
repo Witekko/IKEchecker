@@ -18,7 +18,7 @@ Pełna lista pozycji z wynikami, pogrupowana według rynku i typu, plus obserwow
 3. **Karta wartości i kafelki** — ten sam `summary_tiles.html` co na dashboardzie, ale renderowany przez serwer (bez API i bez linijki „Next:” dywidend).
 4. **Tabele pozycji** (`asset_table.html`), każda z wierszem sumy:
    - GPW Stocks, GPW ETFs, Global Stocks, Global ETFs — kolumny: Asset, Units, Avg Price, Cur. Price, Date (pierwszy zakup), Days, Value, Share (pasek udziału), Return %, Profit.
-   - Options — otwarte opcje, pokazane po zapłaconej premii (bez wyceny rynkowej); sekcji nie ma, gdy nie ma otwartych opcji.
+   - Options — otwarte opcje, pokazane po zapłaconej premii (bez wyceny rynkowej; ilość i cena to „–”, bo XTB ich nie podaje); sekcji nie ma, gdy nie ma otwartych opcji.
    - Closed Positions — sprzedane w całości, z datą zamknięcia i wynikiem; także rozliczone opcje, np. „MSFT call 500, 18 Dec 2026”.
    - Kliknięcie wiersza otwiera stronę aktywa (zaznaczenie tekstu nie nawiguje); opcje nie mają swojej strony, więc ich wiersze nie są klikalne. Nagłówki sortują.
    - Na telefonie zamiast tabeli lista kart (`.asset-mobile-list`).
@@ -38,4 +38,5 @@ Liczby w `.num` do prawej; zysk/strata ze znakiem i kolorem (`delta` + `tone`), 
 
 ## Znane problemy
 
+- Portfel w USD pokazuje spółki z USA pod nagłówkiem „GPW Stocks” (B9 w [roadmap.md](../roadmap.md)).
 - Dodanie do watchlisty symbolu z literówką tworzy globalne `Asset` z domyślnymi danymi (tabela `Asset` jest wspólna dla wszystkich kont).

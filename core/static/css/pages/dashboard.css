@@ -182,3 +182,12 @@ button.chart-legend__item:focus-visible { outline: 2px solid var(--gain); outlin
 @media (prefers-reduced-motion: reduce) {
     .heatmap__tile { transition: none; }
 }
+
+/* Pierścień limitu IKE w nagłówku: informacja drugorzędna, więc mały i bez koloru zysku. */
+.limit-ring { display: inline-flex; align-items: center; cursor: help; border-radius: 6px; }
+.limit-ring:focus-visible { outline: 2px solid var(--gain); outline-offset: 2px; }
+.limit-ring__svg { width: 14px; height: 14px; margin-right: 6px; transform: rotate(-90deg); }
+.limit-ring__track,
+.limit-ring__fill { fill: none; stroke-width: 3; }
+.limit-ring__track { stroke: var(--surface-3); }
+.limit-ring__fill { stroke: var(--text-2); }

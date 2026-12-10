@@ -27,6 +27,7 @@ from .services import (
 )
 # Importujemy nowe akcje bulkowe
 from .services.options import parse_contract
+from .services.ike_limit import ike_limit_status
 from .services.actions import update_assets_bulk, sync_all_assets_metadata
 from .services.dashboard import get_dashboard_stats_context, get_holdings_view_context
 
@@ -57,6 +58,7 @@ def dashboard_view(request):
     else:
         transactions = get_transactions(request.user, active_portfolio.id)
         context['has_transactions'] = transactions.exists()
+        context['ike_limit'] = ike_limit_status(active_portfolio)
 
     return render(request, 'dashboard.html', context)
 

@@ -1,26 +1,29 @@
 # Kolejne kroki, znane błędy, pomysły
 
-Stan: 3 grudnia 2026, po wdrożeniu mapy spółek, wyszukiwarki i kalendarza dywidend (`main` = `9b217ea`). Po zrobieniu punktu przenieś go do „Zrobione” albo usuń i zaktualizuj opis strony w `pages/`.
+Stan: 10 grudnia 2026, po szybkich poprawkach, imporcie opcji i pierścieniu limitu IKE (gałąź `feature/fixes-and-options`, jeszcze nie na `main`). Po zrobieniu punktu przenieś go do „Zrobione” albo usuń i zaktualizuj opis strony w `pages/`.
 
 ## 1. Zaraz po wdrożeniu
 
-- Sprawdzić log builda na Render: migracja `0016_dividend_events` i `collectstatic` bez błędów.
+- Sprawdzić log builda na Render: migracje `0016_dividend_events`, `0017_option_transactions` i `collectstatic` bez błędów.
 - Po wdrożeniu B5: w źródle strony pliki CSS mają w nazwie skrót (np. `tokens.fcf355226652.css`). Jeśli tak, ręczne `?v=N` można przestać podbijać i usunąć regułę z `CLAUDE.md`.
 - Otworzyć `/dividends/` na produkcji: czy Yahoo odpowiada z serwera Render (jeśli nie, kalendarz pokaże „Dividend data from Yahoo is unavailable right now”).
 - Ponownie zaimportować swoje pliki XTB: naprawa importu (B1) doda części zleceń, które wcześniej zostały uznane za duplikaty; niczego nie zdubluje.
 
 ## 2. Szybkie poprawki
 
-Wszystkie z pierwszej listy zrobione 10 grudnia 2026 (patrz „Zrobione”).
+Pierwsza lista zrobiona 10 grudnia 2026 (patrz „Zrobione”). Nowe:
+
+| # | Problem | Poprawka |
+|---|---|---|
+| B9 | Assets w portfelu USD: spółki z USA są pod nagłówkiem „GPW Stocks”, bo podział idzie po `is_foreign` (waluta inna niż waluta portfela) | w `enrich_assets_context` dzielić po walucie spółki (PLN / inna) |
 
 ## 3. Funkcje z planu odświeżenia (kolejność proponowana)
 
-1. **#1 Pierścień limitu IKE** (wysoki priorytet, mało pracy) — na dashboardzie: wpłaty netto w roku (DEPOSIT − WITHDRAWAL, tylko portfele IKE) / limit roku. Limity w `core/config.py` (`IKE_LIMITS = {2025: 26019, 2026: 28260}`), nie na sztywno w kodzie. Tekst: „zostało X zł, Y dni, ≈ Z zł tygodniowo”. Demo ma 21 500 zł (76%), więc od razu widać efekt.
-2. **#4 Tryb prywatności** — przycisk w górnym pasku / pasku bocznym, klasa `body.privacy` rozmywa `.num`, stan w `localStorage`. Przydatne przy nagrywaniu i pokazywaniu ekranu.
-3. **#7 Kamienie milowe** — model `Achievement(user, code, unlocked_at)`; sprawdzanie po imporcie i przy wejściu na dashboard; pierwsza pula: pierwsza transakcja, pierwsza dywidenda, 1 000 zł dywidend, 10 000 zł wartości, 1 / 3 / 5 lat inwestowania, 100% limitu IKE. Toast + lista na profilu.
-4. **#3 Wycieczka po demo** (na końcu, bo opisuje gotowe ekrany) — po `/demo-login/` flaga `?tour=1`, 4 kroki (wartość → limit IKE → dywidendy → PIT-38), maskotka jako przewodnik, „Skip” zawsze widoczne.
-5. **#9 Mozaika dashboardu** — użytkownik sam układa karty (SortableJS albo GridStack.js, bez Reacta), układ zapisany per użytkownik; wymaga zamiany kart w samodzielne widgety i przerysowania wykresów po przesunięciu. 1–2 sesje.
-6. **#10 Wrapped („Year in review”)** — odłożone (przy dwóch użytkownikach mało sensu); `PerformanceCalculator.calculate_metrics` już przyjmuje zakres dat.
+1. **#4 Tryb prywatności** — przycisk w górnym pasku / pasku bocznym, klasa `body.privacy` rozmywa `.num`, stan w `localStorage`. Przydatne przy nagrywaniu i pokazywaniu ekranu.
+2. **#7 Kamienie milowe** — model `Achievement(user, code, unlocked_at)`; sprawdzanie po imporcie i przy wejściu na dashboard; pierwsza pula: pierwsza transakcja, pierwsza dywidenda, 1 000 zł dywidend, 10 000 zł wartości, 1 / 3 / 5 lat inwestowania, 100% limitu IKE. Toast + lista na profilu.
+3. **#3 Wycieczka po demo** (na końcu, bo opisuje gotowe ekrany) — po `/demo-login/` flaga `?tour=1`, 4 kroki (wartość → limit IKE → dywidendy → PIT-38), maskotka jako przewodnik, „Skip” zawsze widoczne.
+4. **#9 Mozaika dashboardu** — użytkownik sam układa karty (SortableJS albo GridStack.js, bez Reacta), układ zapisany per użytkownik; wymaga zamiany kart w samodzielne widgety i przerysowania wykresów po przesunięciu. 1–2 sesje.
+5. **#10 Wrapped („Year in review”)** — odłożone (przy dwóch użytkownikach mało sensu); `PerformanceCalculator.calculate_metrics` już przyjmuje zakres dat.
 
 Drobne dodatki:
 - „Data to: 1 Dec, 12:31” przy nazwie portfela — widać, że ostatni import nie objął najnowszych operacji.
@@ -45,3 +48,4 @@ Drobne dodatki:
 - Naprawa importu XTB: B1 (gubione części zleceń), B2 (licznik pominiętych wierszy), B3 (daty dzień-pierwszy).
 - Dane demo 2026, mapa spółek (#5), wyszukiwarka tickera z dywidendami i watchlistą, dane dywidend z Yahoo (`DividendEvent`), kalendarz dywidend (#6), tło z wykresami w aplikacji, poświata pod kursorem, dymki w stylu aplikacji.
 - Szybkie poprawki: B4 (403 na `/assets/manage/`), B5 (WhiteNoise: kompresja i skrót treści w nazwie pliku), B7 (czerwone komunikaty błędów), B8 (jedna rejestracja), usuwanie transakcji tylko przez POST, spin-off zapisuje `asset_type`.
+- Import opcji z XTB (typ `OPTION`, wynik w zrealizowanym zysku i PIT-38) i mały pierścień limitu IKE (#1).

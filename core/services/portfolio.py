@@ -249,6 +249,8 @@ def enrich_assets_context(context, assets, total_portfolio_value, watchlist_asse
         
         is_etf = item['asset_type'] == 'ETF'
         if item['is_option']:
+            # XTB nie podaje liczby kontraktów ani ceny
+            item.update(quantity='–', avg_price_pln='–', cur_price_str='–', current_price_fmt='–')
             option_items.append(item)
         elif a['is_foreign']:
             if is_etf: foreign_etfs.append(item)
