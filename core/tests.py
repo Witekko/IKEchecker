@@ -465,7 +465,7 @@ class MarketCacheAndDailyChangeTests(TestCase):
         self.assertEqual(chg_val, 0.0)
 
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 
 class DemoLoginTests(TestCase):
@@ -1414,3 +1414,55 @@ class IkeLimitTests(TestCase):
             self.assertContains(self.client.get("/dashboard/"), "limit-ring")
             Portfolio.objects.update(portfolio_type=PortfolioType.STANDARD)
             self.assertNotContains(self.client.get("/dashboard/"), "limit-ring")
+
+
+class UnknownTickerImportTests(TestCase):
+    """Spółka, której Yahoo już nie zna (np. zdjęta z giełdy): import bierze nazwę i walutę z pliku XTB."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(username="importer", password="password123")
+        self.portfolio = Portfolio.objects.create(user=self.user, name="PLN", portfolio_type=PortfolioType.STANDARD)
+
+    def _file(self):
+        columns = ["Type", "Instrument", "Ticker", "Category", "Time", "Amount", "ID", "Comment", "Product", "Position ID"]
+        rows = [
+            ["Deposit", None, None, None, pd.Timestamp(2026, 3, 1, 9), 1000.00, 1, "deposit", "My Trades", None],
+            ["Stock purchase", "Gone_Company", "GONE.PL", "STOCK", pd.Timestamp(2026, 3, 4, 13), -200.00, 2, "OPEN BUY 100 @ 2.00", "My Trades", 5],
+            ["Stock sell", "Gone_Company", "GONE.PL", "STOCK", pd.Timestamp(2026, 5, 13, 14), 150.00, 3, "CLOSE BUY 100/100 @ 1.50", "My Trades", 5],
+            ["Stock purchase", "Some ETF", "SETF.DE", "ETF", pd.Timestamp(2026, 5, 14, 10), -100.00, 4, "OPEN BUY 1 @ 23.00", "My Trades", 6],
+        ]
+        buf = io.BytesIO()
+        with pd.ExcelWriter(buf) as writer:
+            pd.DataFrame(rows, columns=columns).to_excel(writer, sheet_name="Cash Operations", index=False)
+        buf.seek(0)
+        buf.name = "PLN.xlsx"
+        return buf
+
+    def test_rows_of_a_ticker_unknown_to_yahoo_are_imported(self):
+        from core.services import process_xtb_file
+        ticker = MagicMock()
+        ticker.info = {"trailingPegRatio": None}   # tak wygląda odpowiedź dla nieznanego tickera
+        with patch("core.services.market.yf.Ticker", return_value=ticker):
+            stats = process_xtb_file(self._file(), self.portfolio)
+        self.assertEqual((stats["added"], stats["skipped"], stats["new_assets"]), (4, 0, 2))
+        gone = Asset.objects.get(symbol="GONE.PL")
+        self.assertEqual((gone.name, gone.currency, gone.asset_type, gone.yahoo_ticker), ("Gone_Company", "PLN", "STOCK", "GONE.WA"))
+        etf = Asset.objects.get(symbol="SETF.DE")
+        self.assertEqual((etf.name, etf.currency, etf.asset_type), ("Some ETF", "EUR", "ETF"))
+
+    def test_metadata_without_a_name_is_a_miss(self):
+        from core.services.market import fetch_asset_metadata
+        for info in ({}, None, {"trailingPegRatio": None}, {"quoteType": "EQUITY"}):
+            ticker = MagicMock()
+            ticker.info = info
+            with patch("core.services.market.yf.Ticker", return_value=ticker):
+                self.assertFalse(fetch_asset_metadata("GONE.WA")["success"], info)
+
+    def test_metadata_sync_does_not_reset_types_when_yahoo_is_down(self):
+        from core.services.actions import sync_all_assets_metadata
+        Asset.objects.create(symbol="KEEP.PL", yahoo_ticker="KEEP.WA", name="Keep", asset_type="STOCK", sector="FINANCE")
+        ticker = MagicMock()
+        ticker.info = {}
+        with patch("core.services.market.yf.Ticker", return_value=ticker):
+            sync_all_assets_metadata()
+        self.assertEqual(Asset.objects.get(symbol="KEEP.PL").asset_type, "STOCK")

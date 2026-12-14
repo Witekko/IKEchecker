@@ -580,10 +580,10 @@ def add_to_watchlist_view(request):
                 try:
                     meta = fetch_asset_metadata(yahoo_ticker)
                     if meta['success']:
-                        name = meta.get('name', name)
-                        asset_type = meta.get('asset_type', asset_type)
-                        sector = meta.get('sector', sector)
-                        currency = meta.get('currency', currency)
+                        name = meta.get('name') or name
+                        asset_type = meta.get('asset_type') or asset_type
+                        sector = meta.get('sector') or sector
+                        currency = meta.get('currency') or currency
                 except Exception as e:
                     pass
                 

@@ -108,7 +108,7 @@ Google News RSS (feedparser) dla nazwy/tickera spółki, z listą źródeł pref
 - Wiersze `Option …` → `OPTION` bez aktywa ([Opcje](#opcje--optionspy)).
 - `BaseImporter` robi „upsert”: transakcja z tym samym `xtb_id` nie jest dublowana. Wiersze z innego formatu pliku, których ID różni się o 1 (różnica CSV/Excel w XTB), też są rozpoznawane jako duplikaty, ale nie w obrębie jednego importu (XTB dzieli zlecenie na identyczne części). Pominięte wiersze są liczone i pokazywane w komunikacie.
 - Opcja „overwrite manual” usuwa ręczne wpisy w zakresie dat importu.
-- Nowe aktywa tworzone automatycznie (metadane z Yahoo).
+- Nowe aktywa tworzone automatycznie: metadane z Yahoo, a gdy Yahoo nie zna tickera (spółka zdjęta z giełdy) albo nie odpowiada, nazwa z kolumny „Instrument”, typ z „Category” i waluta z sufiksu (`config.SUFFIX_MAP`). `fetch_asset_metadata` uznaje odpowiedź bez nazwy za brak danych.
 
 ## API (JSON)
 

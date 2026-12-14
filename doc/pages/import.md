@@ -30,11 +30,12 @@ Szczegóły formatu i mapowania: [architecture.md → Import XTB](../architectur
 - Wiersz „Total” na końcu eksportu i puste wiersze są pomijane bez ostrzeżenia.
 - XTB dzieli jedno zlecenie na identyczne części (np. 1 + 1 + 0,2644 szt.) — każda jest osobną transakcją.
 - Plik większy niż 5 MB → błąd formularza.
+- Spółka, której Yahoo już nie zna (np. Virtus, `RAE.PL`, zdjęta z giełdy): aktywo powstaje z danymi z pliku, wiersze wchodzą normalnie; ceny z Yahoo dla niej nie będzie.
 - Opcje (`Option BTO / STC raw premium`) → typ `OPTION`, bez przypisanej spółki; kontrakt zostaje w komentarzu. Metoda: [architecture.md → Opcje](../architecture.md#opcje--optionspy).
 
 ## Testy
 
-`XtbParserTests`, `XtbImportMatchingTests`, `XtbDateParsingTests`, `OptionImportTests`, `UploadErrorMessageTests`, `UploadSizeLimitTests`, `UploadMessagesTests`.
+`XtbParserTests`, `XtbImportMatchingTests`, `XtbDateParsingTests`, `OptionImportTests`, `UnknownTickerImportTests`, `UploadErrorMessageTests`, `UploadSizeLimitTests`, `UploadMessagesTests`.
 
 ## Do dopracowania
 
