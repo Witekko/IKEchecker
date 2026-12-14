@@ -1,12 +1,23 @@
 import logging
 import pandas as pd
 from .base_importer import BaseImporter
+from .transfers import add_transferred_positions
 
 logger = logging.getLogger('core')
 
 class XtbExcelNewImporter(BaseImporter):
     """Importer for the NEW XTB Excel format (Instrument column)."""
-    
+
+    def process(self):
+        stats = super().process()
+        # Shares transferred from another broker: only the position sheets show them.
+        try:
+            self.file.seek(0)
+            stats['transferred'] = add_transferred_positions(self, pd.ExcelFile(self.file))
+        except Exception:
+            logger.exception("Reading transferred positions failed")
+        return stats
+
     def load_dataframe(self):
         try:
             xls = pd.ExcelFile(self.file)

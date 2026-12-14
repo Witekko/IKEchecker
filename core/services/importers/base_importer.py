@@ -15,7 +15,7 @@ class BaseImporter(ABC):
     def __init__(self, file, portfolio):
         self.file = file
         self.portfolio = portfolio
-        self.stats = {'added': 0, 'updated': 0, 'skipped': 0, 'new_assets': 0, 'skipped_details': []}
+        self.stats = {'added': 0, 'updated': 0, 'skipped': 0, 'new_assets': 0, 'transferred': 0, 'skipped_details': []}
         self.asset_cache = {}
         self.parsers = [XtbParser(), OtherBrokerParser()]
         # Transactions already created or matched in this import. IDs are unique within

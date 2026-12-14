@@ -202,6 +202,9 @@ def upload_view(request):
                 stats = process_xtb_file(request.FILES['file'], active_portfolio, overwrite_manual=overwrite)
                 msg = f"Success! Added: {stats.get('added', 0)} transactions, already imported: {stats.get('updated', 0)}."
                 if overwrite: msg += " (Cleaned manual entries)."
+                if stats.get('transferred'):
+                    msg += (f" Shares transferred from another broker: {stats['transferred']} position(s),"
+                            " added from the position sheets with a matching deposit.")
                 messages.success(request, msg)
                 if stats.get('skipped'):
                     details = "; ".join(stats.get('skipped_details', [])[:3])

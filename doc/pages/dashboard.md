@@ -40,7 +40,7 @@ Celowo drugorzędny: 14 px, neutralny kolor, bez haseł i bez przypominania o wp
 - Liczą się tylko wpłaty (`DEPOSIT` > 0) z bieżącego roku. Wypłat nie odejmujemy, bo częściowy zwrot z IKE nie odnawia limitu.
 - Limity: `IKE_LIMITS` w `core/config.py` (2026: 28 260 zł, 2027: 30 099 zł). Nowy rok trzeba dopisać co jesień po obwieszczeniu w Monitorze Polskim; bez wpisu pierścień znika.
 - Nie ma go dla kont zwykłych, IKZE (inny limit) i w widoku „All portfolios”.
-- Transfer z innego IKE też jest w eksporcie wpłatą, a limitu nie zużywa; tego nie rozróżniamy.
+- Transfer z innego IKE też jest w eksporcie wpłatą, a limitu nie zużywa; tego nie rozróżniamy. Wyjątek: wpłaty `TRANSFER-IN-…` (akcje przeniesione od innego brokera, dopisane przez import) nie liczą się do limitu.
 
 ## Przypadki brzegowe
 

@@ -31,7 +31,7 @@ Wszystko o jednej spółce/ETF-ie: Twoja pozycja, cena w czasie z Twoimi zakupam
 
 - Symbolu nie ma w tabeli `Asset` → dashboard z komunikatem „Asset not found.”
 - Strona nie sprawdza, czy użytkownik ma lub obserwuje dane aktywo: da się otworzyć każde aktywo ze wspólnej tabeli `Asset` (pokazuje wtedy kafelki „obserwowanego”). Zdradza to tylko, że ktoś kiedyś zaimportował dany symbol.
-- Brak wiadomości → pusta sekcja News.
+- Brak wiadomości → pusta sekcja News. Spółki spoza GPW szukane są po nazwie z dopiskiem „stock” (do grudnia 2026 sekcja była dla nich zawsze pusta przez błąd w `news.py`, test: `ForeignNewsTests`).
 
 ## Do dopracowania
 
