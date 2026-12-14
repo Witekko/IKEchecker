@@ -202,6 +202,9 @@ def upload_view(request):
                 stats = process_xtb_file(request.FILES['file'], active_portfolio, overwrite_manual=overwrite)
                 msg = f"Success! Added: {stats.get('added', 0)} transactions, already imported: {stats.get('updated', 0)}."
                 if overwrite: msg += " (Cleaned manual entries)."
+                if stats.get('transferred'):
+                    msg += (f" Shares transferred from another broker: {stats['transferred']} position(s),"
+                            " added from the position sheets with a matching deposit.")
                 messages.success(request, msg)
                 if stats.get('skipped'):
                     details = "; ".join(stats.get('skipped_details', [])[:3])
@@ -580,10 +583,10 @@ def add_to_watchlist_view(request):
                 try:
                     meta = fetch_asset_metadata(yahoo_ticker)
                     if meta['success']:
-                        name = meta.get('name', name)
-                        asset_type = meta.get('asset_type', asset_type)
-                        sector = meta.get('sector', sector)
-                        currency = meta.get('currency', currency)
+                        name = meta.get('name') or name
+                        asset_type = meta.get('asset_type') or asset_type
+                        sector = meta.get('sector') or sector
+                        currency = meta.get('currency') or currency
                 except Exception as e:
                     pass
                 

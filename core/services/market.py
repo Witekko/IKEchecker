@@ -488,9 +488,15 @@ def fetch_asset_metadata(yahoo_ticker):
     """
     try:
         ticker = yf.Ticker(yahoo_ticker)
-        info = ticker.info
+        info = ticker.info or {}
 
-        q_type = info.get('quoteType', '').upper()
+        # Ticker, którego Yahoo nie zna (np. spółka zdjęta z giełdy) albo odrzucone zapytanie:
+        # yfinance zwraca wtedy prawie pusty słownik zamiast błędu.
+        name = info.get('longName') or info.get('shortName')
+        if not name:
+            return {'success': False, 'error': f'No data on Yahoo for {yahoo_ticker}'}
+
+        q_type = (info.get('quoteType') or '').upper()
         asset_type = AssetType.OTHER
 
         if q_type == 'EQUITY':
@@ -502,7 +508,7 @@ def fetch_asset_metadata(yahoo_ticker):
         elif q_type == 'CURRENCY':
             asset_type = AssetType.CURRENCY
 
-        y_sector = info.get('sector', '').lower()
+        y_sector = (info.get('sector') or '').lower()
         asset_sector = AssetSector.OTHER
 
         # Proste mapowanie sektorów
@@ -526,12 +532,12 @@ def fetch_asset_metadata(yahoo_ticker):
             asset_sector = AssetSector.INDUSTRIAL
 
         return {
-            'name': info.get('longName') or info.get('shortName'),
+            'name': name,
             'asset_type': asset_type,
             'sector': asset_sector,
             'success': True,
             # FIX: Zwracamy walutę dla Importera (np. ISAC.L -> USD)
-            'currency': info.get('currency', 'PLN')
+            'currency': info.get('currency')  # None = bez zmiany (waluta z sufiksu XTB)
         }
 
     except Exception as e:

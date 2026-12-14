@@ -17,6 +17,8 @@ def ike_limit_status(portfolio, today=None):
         return None
     paid = float(Transaction.objects.filter(
         portfolio=portfolio, type='DEPOSIT', amount__gt=0, date__year=year,
+    ).exclude(  # przeniesione akcje (importers/transfers.py) to nie wpłata do limitu
+        xtb_id__startswith='TRANSFER-',
     ).aggregate(total=Sum('amount'))['total'] or 0)
     pct = round(paid / limit * 100)
     return {

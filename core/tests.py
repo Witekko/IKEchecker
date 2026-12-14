@@ -465,7 +465,7 @@ class MarketCacheAndDailyChangeTests(TestCase):
         self.assertEqual(chg_val, 0.0)
 
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 
 class DemoLoginTests(TestCase):
@@ -1401,6 +1401,13 @@ class IkeLimitTests(TestCase):
         status = self._status()
         self.assertEqual((status["pct"], status["ring"]), (106, 100))
 
+    def test_transferred_shares_do_not_use_the_limit(self):
+        self._add("DEPOSIT", "2826.00", 2026)
+        Transaction.objects.create(
+            portfolio=self.ike, type="DEPOSIT", amount=Decimal("5000.00"), quantity=0, xtb_id="TRANSFER-IN-7",
+            date=timezone.make_aware(timezone.datetime(2026, 4, 1, 12, 0)))
+        self.assertEqual(self._status()["pct"], 10)
+
     def test_hidden_for_other_accounts_and_unknown_years(self):
         standard = Portfolio.objects.create(user=self.user, name="PLN", portfolio_type=PortfolioType.STANDARD)
         self.assertIsNone(self._status(standard))
@@ -1414,3 +1421,173 @@ class IkeLimitTests(TestCase):
             self.assertContains(self.client.get("/dashboard/"), "limit-ring")
             Portfolio.objects.update(portfolio_type=PortfolioType.STANDARD)
             self.assertNotContains(self.client.get("/dashboard/"), "limit-ring")
+
+
+class UnknownTickerImportTests(TestCase):
+    """Spółka, której Yahoo już nie zna (np. zdjęta z giełdy): import bierze nazwę i walutę z pliku XTB."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(username="importer", password="password123")
+        self.portfolio = Portfolio.objects.create(user=self.user, name="PLN", portfolio_type=PortfolioType.STANDARD)
+
+    def _file(self):
+        columns = ["Type", "Instrument", "Ticker", "Category", "Time", "Amount", "ID", "Comment", "Product", "Position ID"]
+        rows = [
+            ["Deposit", None, None, None, pd.Timestamp(2026, 3, 1, 9), 1000.00, 1, "deposit", "My Trades", None],
+            ["Stock purchase", "Gone_Company", "GONE.PL", "STOCK", pd.Timestamp(2026, 3, 4, 13), -200.00, 2, "OPEN BUY 100 @ 2.00", "My Trades", 5],
+            ["Stock sell", "Gone_Company", "GONE.PL", "STOCK", pd.Timestamp(2026, 5, 13, 14), 150.00, 3, "CLOSE BUY 100/100 @ 1.50", "My Trades", 5],
+            ["Stock purchase", "Some ETF", "SETF.DE", "ETF", pd.Timestamp(2026, 5, 14, 10), -100.00, 4, "OPEN BUY 1 @ 23.00", "My Trades", 6],
+        ]
+        buf = io.BytesIO()
+        with pd.ExcelWriter(buf) as writer:
+            pd.DataFrame(rows, columns=columns).to_excel(writer, sheet_name="Cash Operations", index=False)
+        buf.seek(0)
+        buf.name = "PLN.xlsx"
+        return buf
+
+    def test_rows_of_a_ticker_unknown_to_yahoo_are_imported(self):
+        from core.services import process_xtb_file
+        ticker = MagicMock()
+        ticker.info = {"trailingPegRatio": None}   # tak wygląda odpowiedź dla nieznanego tickera
+        with patch("core.services.market.yf.Ticker", return_value=ticker):
+            stats = process_xtb_file(self._file(), self.portfolio)
+        self.assertEqual((stats["added"], stats["skipped"], stats["new_assets"]), (4, 0, 2))
+        gone = Asset.objects.get(symbol="GONE.PL")
+        self.assertEqual((gone.name, gone.currency, gone.asset_type, gone.yahoo_ticker), ("Gone_Company", "PLN", "STOCK", "GONE.WA"))
+        etf = Asset.objects.get(symbol="SETF.DE")
+        self.assertEqual((etf.name, etf.currency, etf.asset_type), ("Some ETF", "EUR", "ETF"))
+
+    def test_metadata_without_a_name_is_a_miss(self):
+        from core.services.market import fetch_asset_metadata
+        for info in ({}, None, {"trailingPegRatio": None}, {"quoteType": "EQUITY"}):
+            ticker = MagicMock()
+            ticker.info = info
+            with patch("core.services.market.yf.Ticker", return_value=ticker):
+                self.assertFalse(fetch_asset_metadata("GONE.WA")["success"], info)
+
+    def test_metadata_sync_does_not_reset_types_when_yahoo_is_down(self):
+        from core.services.actions import sync_all_assets_metadata
+        Asset.objects.create(symbol="KEEP.PL", yahoo_ticker="KEEP.WA", name="Keep", asset_type="STOCK", sector="FINANCE")
+        ticker = MagicMock()
+        ticker.info = {}
+        with patch("core.services.market.yf.Ticker", return_value=ticker):
+            sync_all_assets_metadata()
+        self.assertEqual(Asset.objects.get(symbol="KEEP.PL").asset_type, "STOCK")
+
+
+class TransferredPositionsTests(TestCase):
+    """Akcje przeniesione od innego brokera: są tylko w arkuszach pozycji, bez zakupu w operacjach
+    gotówkowych. Dane zmyślone; układ arkuszy jak w eksporcie XTB z grudnia 2026."""
+
+    CASH = ["Type", "Instrument", "Ticker", "Category", "Time", "Amount", "ID", "Comment", "Product", "Position ID"]
+    OPEN = ["Product", "Instrument/Position", "Ticker", "Category", "Type", "Volume", "Value", "Current price",
+            "Open price", "Open time (UTC)", "Net Profit", "Gross Profit"]
+    CLOSED = ["Instrument", "Ticker", "Category", "Type", "Volume", "Open Price", "Open Time (UTC)", "Close Price",
+              "Close Time (UTC)", "Product", "Purchase Value", "Sale Value", "Position ID"]
+
+    def setUp(self):
+        self.user = User.objects.create_user(username="mover", password="password123")
+        self.portfolio = Portfolio.objects.create(user=self.user, name="PLN", portfolio_type=PortfolioType.STANDARD)
+
+    def _cash_rows(self):
+        return [
+            ["Deposit", None, None, None, pd.Timestamp(2026, 2, 1, 9), 1000.00, 1, "deposit", "My Trades", None],
+            ["Stock purchase", "Here Corp", "HERE.PL", "STOCK", pd.Timestamp(2026, 2, 2, 10), -100.00, 2, "OPEN BUY 10 @ 10.00", "My Trades", 11],
+            ["Stock sell", "Sold Co", "SOLD.PL", "STOCK", pd.Timestamp(2026, 3, 2, 11), 60.00, 3, "CLOSE BUY 5/5 @ 12.00", "My Trades", 22],
+        ]
+
+    def _file(self, cash_rows):
+        open_rows = [
+            ["My Trades", "Here Corp", "HERE.PL", "STOCK", None, 10, 110.0, None, 10.0, None, 10.0, 10.0],
+            ["My Trades", 11, "HERE.PL", "STOCK", "BUY", 10, 110.0, 11.0, 10.0, pd.Timestamp(2026, 2, 2, 9), 10.0, 10.0],
+            ["My Trades", "Far Away SA", "FAR.FR", "STOCK", None, 15, 600.0, None, 26.0, None, -1150.0, -1150.0],
+            ["My Trades", 33, "FAR.FR", "STOCK", "BUY", 15, 600.0, 9.0, 26.0, pd.Timestamp(2023, 7, 4, 22), -1150.0, -1150.0],
+            ["My Trades", "Spun Off", "SPUN.PL", "STOCK", None, 3, 30.0, None, 0.0, None, 30.0, 30.0],
+            ["My Trades", 44, "SPUN.PL", "STOCK", "BUY", 3, 30.0, 10.0, 0.0, pd.Timestamp(2026, 1, 5, 8), 30.0, 30.0],
+        ]
+        closed_rows = [
+            ["Sold Co", "SOLD.PL", "STOCK", "BUY", 5, 10.0, pd.Timestamp(2022, 1, 10, 9), 12.0, pd.Timestamp(2026, 3, 2, 10), "My Trades", 50.0, 60.0, 22],
+            ["Spun Off", "SPUN.PL", "STOCK", "BUY", 2, 0.0, pd.Timestamp(2026, 1, 5, 8), 9.0, pd.Timestamp(2026, 3, 3, 10), "My Trades", 0.0, 18.0, 55],
+            ["Test Inc", "TEST.US", "OPTION", "BUY", 1, 3.0, pd.Timestamp(2026, 1, 6, 15), 0.0, pd.Timestamp(2026, 2, 6, 21), "My Trades", 300.0, 0.0, 66],
+        ]
+        buf = io.BytesIO()
+        with pd.ExcelWriter(buf) as writer:
+            pd.DataFrame(cash_rows, columns=self.CASH).to_excel(writer, sheet_name="Cash Operations", index=False)
+            for name, columns, rows in (("Open Positions", self.OPEN, open_rows), ("Closed Positions", self.CLOSED, closed_rows)):
+                # XTB wstawia nad tabelą kilka wierszy z danymi konta
+                pd.DataFrame([["Account", "Demo"]]).to_excel(writer, sheet_name=name, index=False, header=False)
+                pd.DataFrame(rows, columns=columns).to_excel(writer, sheet_name=name, index=False, startrow=3)
+        buf.seek(0)
+        buf.name = "PLN.xlsx"
+        return buf
+
+    def _import(self, cash_rows=None):
+        from core.services import process_xtb_file
+        with patch("core.services.importers.base_importer.fetch_asset_metadata", return_value={"success": False}):
+            return process_xtb_file(self._file(cash_rows or self._cash_rows()), self.portfolio)
+
+    def _transfers(self):
+        return Transaction.objects.filter(portfolio=self.portfolio, xtb_id__startswith="TRANSFER")
+
+    def test_position_without_a_purchase_gets_a_buy_and_a_matching_deposit(self):
+        stats = self._import()
+        self.assertEqual(stats["transferred"], 2)
+        buy = Transaction.objects.get(xtb_id="TRANSFER-33")
+        self.assertEqual((buy.type, buy.asset.symbol, buy.quantity, buy.price, buy.amount, buy.position_id),
+                         ("BUY", "FAR.FR", Decimal("15"), Decimal("26"), Decimal("-1750.00"), "33"))
+        from datetime import datetime, timezone as dt_timezone
+        self.assertEqual(buy.date, datetime(2023, 7, 4, 22, tzinfo=dt_timezone.utc))   # kolumna jest w UTC
+        deposit = Transaction.objects.get(xtb_id="TRANSFER-IN-33")
+        self.assertEqual((deposit.type, deposit.amount, deposit.asset), ("DEPOSIT", Decimal("1750.00"), None))
+        self.assertEqual(sum(t.amount for t in self._transfers()), 0)   # gotówka bez zmian
+
+    def test_sold_transferred_lot_is_matched_with_its_sale(self):
+        self._import()
+        buy = Transaction.objects.get(xtb_id="TRANSFER-22")
+        self.assertEqual((buy.asset.symbol, buy.quantity, buy.amount), ("SOLD.PL", Decimal("5"), Decimal("-50.00")))
+        from core.services.analytics import analyze_holdings
+        with patch("core.services.analytics.update_prices_bulk"), \
+                patch("core.services.analytics.get_cached_price", return_value=(11.0, 11.0)):
+            stats = analyze_holdings(Transaction.objects.filter(portfolio=self.portfolio), {"EUR": 4.0})
+        sold = next(a for a in stats["assets"] if a["symbol"] == "SOLD.PL")
+        self.assertEqual((sold["is_closed"], round(sold["realized_pln"], 2)), (True, 10.0))
+        far = next(a for a in stats["assets"] if a["symbol"] == "FAR.FR")
+        self.assertEqual((far["quantity"], far["cost_pln"]), (15.0, 1750.0))
+
+    def test_positions_with_a_purchase_without_cost_or_of_options_are_not_transfers(self):
+        self._import()
+        self.assertEqual(sorted(self._transfers().filter(type="BUY").values_list("position_id", flat=True)), ["22", "33"])
+        self.assertFalse(Asset.objects.filter(symbol__in=["SPUN.PL", "TEST.US"]).exists())
+
+    def test_importing_again_adds_nothing(self):
+        self._import()
+        count = Transaction.objects.count()
+        self.assertEqual(self._import()["transferred"], 0)
+        self.assertEqual(Transaction.objects.count(), count)
+
+    def test_real_purchase_imported_later_replaces_the_transfer(self):
+        self._import()
+        with_purchase = self._cash_rows() + [
+            ["Stock purchase", "Far Away SA", "FAR.FR", "STOCK", pd.Timestamp(2023, 7, 5, 10), -1750.00, 9, "OPEN BUY 15 @ 26.00", "My Trades", 33]]
+        self._import(with_purchase)
+        self.assertEqual(list(Transaction.objects.filter(position_id="33").values_list("xtb_id", flat=True)), ["9"])
+        self.assertFalse(Transaction.objects.filter(xtb_id="TRANSFER-IN-33").exists())
+
+    def test_manually_added_shares_are_not_doubled(self):
+        far = Asset.objects.create(symbol="FAR.FR", yahoo_ticker="FAR.PA", name="Far Away SA", currency="EUR")
+        Transaction.objects.create(portfolio=self.portfolio, asset=far, type="BUY", amount=Decimal("-1700"),
+                                   quantity=15, xtb_id="MAN-1", date=timezone.now())
+        stats = self._import()
+        self.assertFalse(Transaction.objects.filter(xtb_id__in=["TRANSFER-33", "TRANSFER-IN-33"]).exists())
+        self.assertIn("FAR.FR: transferred position not added", " ".join(stats["skipped_details"]))
+
+
+class ForeignNewsTests(SimpleTestCase):
+    def test_news_for_a_foreign_stock_are_read(self):
+        from types import SimpleNamespace
+        from core.services.news import get_asset_news
+        entry = SimpleNamespace(title="Far Away beats estimates", link="https://example.com/a",
+                                published_parsed=timezone.now().timetuple(), source=SimpleNamespace(title="Example"))
+        with patch("core.services.news.feedparser.parse", return_value=SimpleNamespace(entries=[entry])):
+            news = get_asset_news("FAR.FR", "Far Away SA")
+        self.assertEqual([n["title"] for n in news], ["Far Away beats estimates"])

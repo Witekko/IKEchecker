@@ -45,3 +45,7 @@ Drobne dodatki:
 - Dane demo 2026, mapa spółek (#5), wyszukiwarka tickera z dywidendami i watchlistą, dane dywidend z Yahoo (`DividendEvent`), kalendarz dywidend (#6), tło z wykresami w aplikacji, poświata pod kursorem, dymki w stylu aplikacji.
 - Szybkie poprawki: B4 (403 na `/assets/manage/`), B5 (WhiteNoise: kompresja i skrót treści w nazwie pliku), B7 (czerwone komunikaty błędów), B8 (jedna rejestracja), usuwanie transakcji tylko przez POST, spin-off zapisuje `asset_type`, B9 (w portfelu USD spółki z USA są w „Global Stocks”, nie „GPW Stocks”).
 - Import opcji z XTB (typ `OPTION`, wynik w zrealizowanym zysku i PIT-38) i mały pierścień limitu IKE (#1).
+- Import spółek, których Yahoo nie zna albo gdy Yahoo nie odpowiada (wcześniej błąd `NOT NULL constraint failed: core_asset.name` i pominięte wiersze); „Auto-fill from Yahoo” nie zmienia już typów spółek na „Other” przy awarii Yahoo.
+- Dymek wykresu alokacji na dashboardzie: waluta portfela (nie zawsze PLN) i dymek nad wszystkim, nieucinany.
+- Akcje przeniesione od innego brokera: import dopisuje je z arkuszy „Open Positions” / „Closed Positions” (kupno + wpłata tej samej kwoty, bez wpływu na limit IKE).
+- Wiadomości dla spółek spoza GPW (wcześniej zawsze pusta sekcja News przez błąd w `news.py`).
