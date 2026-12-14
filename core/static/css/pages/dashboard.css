@@ -191,3 +191,29 @@ button.chart-legend__item:focus-visible { outline: 2px solid var(--gain); outlin
 .limit-ring__fill { fill: none; stroke-width: 3; }
 .limit-ring__track { stroke: var(--surface-3); }
 .limit-ring__fill { stroke: var(--text-2); }
+
+/* Dymek wykresu jako element strony (js/charts_dashboard.js showChartTip): wygląd jak .tooltip-inner. */
+.chart-tip {
+    position: fixed;
+    z-index: 1080;
+    max-width: 280px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface-2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.45;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+.chart-tip.is-visible { opacity: 1; }
+.chart-tip__title { margin-bottom: 2px; color: var(--text-2); font-weight: 600; }
+.chart-tip__row { display: flex; align-items: center; gap: 6px; }
+.chart-tip__swatch { flex-shrink: 0; width: 10px; height: 10px; border-radius: 3px; }
+.chart-tip__member { color: var(--text-2); }
+@media (prefers-reduced-motion: reduce) {
+    .chart-tip { transition: none; }
+}

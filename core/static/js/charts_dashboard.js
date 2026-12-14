@@ -35,6 +35,41 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const NEON_GREEN = Theme.color('--gain');
     const SOFT_RED = Theme.color('--loss');
+    // Waluta aktywnego portfela (includes/value_chart.html)
+    const CURRENCY = (document.getElementById('timelineChart') || {dataset: {}}).dataset.currency || 'PLN';
+
+    // Dymek wykresu jako element strony (css/pages/dashboard.css .chart-tip). Dymek Chart.js
+    // rysuje się w kanwie, a kanwa alokacji ma 220 px, więc dłuższe nazwy były ucinane.
+    let chartTip = null;
+    function hideChartTip() { if (chartTip) chartTip.classList.remove('is-visible'); }
+    window.addEventListener('scroll', hideChartTip, { passive: true });
+    function showChartTip(chart, tooltip, fill) {
+        if (!chartTip) {
+            chartTip = document.createElement('div');
+            chartTip.className = 'chart-tip';
+            chartTip.setAttribute('role', 'tooltip');
+            document.body.appendChild(chartTip);
+        }
+        if (!tooltip.opacity || !tooltip.dataPoints || !tooltip.dataPoints.length) { hideChartTip(); return; }
+        chartTip.replaceChildren();
+        fill(chartTip, tooltip.dataPoints[0].dataIndex);
+        chartTip.classList.add('is-visible');
+        const box = chart.canvas.getBoundingClientRect();
+        const x = box.left + tooltip.caretX, y = box.top + tooltip.caretY, gap = 14, edge = 8;
+        const w = chartTip.offsetWidth, h = chartTip.offsetHeight;
+        let left = x + gap, top = y + gap;
+        if (left + w > window.innerWidth - edge) left = Math.max(edge, x - w - gap);
+        if (top + h > window.innerHeight - edge) top = Math.max(edge, y - h - gap);
+        chartTip.style.left = left + 'px';   // położenie liczone w JS (geometria, nie styl)
+        chartTip.style.top = top + 'px';
+    }
+    function tipLine(parent, className, text) {
+        const el = document.createElement('div');
+        el.className = className;
+        el.textContent = text;
+        parent.appendChild(el);
+        return el;
+    }
 
     // Fetch API URL (with current query string for range selection)
     const apiUrl = '/dashboard/api/data/' + window.location.search;
@@ -334,15 +369,18 @@ document.addEventListener('DOMContentLoaded', function() {
                             plugins: {
                                 legend: { display: false },
                                 tooltip: {
-                                    callbacks: {
-                                        label: ctx => {
-                                            const s = slices[ctx.dataIndex];
-                                            const pct = total > 0 ? (s.value / total) * 100 : 0;
-                                            return ` ${s.label}: ${Theme.money(s.value)} PLN (${pct.toFixed(1)}%)`;
-                                        },
-                                        afterLabel: ctx => slices[ctx.dataIndex].members
-                                            .map(m => `   ${m.label}: ${(total > 0 ? (m.value / total) * 100 : 0).toFixed(1)}%`)
-                                    }
+                                    enabled: false,
+                                    external: ({ chart, tooltip }) => showChartTip(chart, tooltip, (tip, i) => {
+                                        const s = slices[i];
+                                        const share = v => (total > 0 ? (v / total) * 100 : 0).toFixed(1) + '%';
+                                        tipLine(tip, 'chart-tip__title', s.label);
+                                        const row = tipLine(tip, 'chart-tip__row num', `${Theme.money(s.value)} ${CURRENCY} · ${share(s.value)}`);
+                                        const sw = document.createElement('span');
+                                        sw.className = 'chart-tip__swatch';
+                                        sw.style.backgroundColor = s.color;   // kolor serii (dane)
+                                        row.prepend(sw);
+                                        s.members.forEach(m => tipLine(tip, 'chart-tip__member', `${m.label}: ${share(m.value)}`));
+                                    })
                                 }
                             }
                         }
@@ -399,7 +437,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         },
                         plugins: {
                             legend: { display: false },
-                            tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y > 0 ? '+' : ''}${Theme.money(ctx.parsed.y)} PLN` } }
+                            tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y > 0 ? '+' : ''}${Theme.money(ctx.parsed.y)} ${CURRENCY}` } }
                         }
                     }
                 });

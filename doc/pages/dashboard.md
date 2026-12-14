@@ -29,7 +29,7 @@ Pierwszy ekran po zalogowaniu: ile portfel jest wart, jak zmienił się dziś i 
 6. **Wykres wartości + mapa spółek** (`.dash-top`): od 1200 px obok siebie (2/3 + 1/3), węziej jeden pod drugim.
    - **Wykres:** tryb waluty (wartość portfela i przerywana linia wpłaconego kapitału, kropki w dni wpłat) albo tryb % (portfel vs S&P 500 (SPY), Global (ACWI), inflacja 6% rocznie). Legenda pod wykresem, kliknięcie ukrywa serię.
    - **Holdings map:** treemap otwartych pozycji, powierzchnia = udział w portfelu, kolor = zmiana (5 stopni `--heat-*`), przełącznik Today / Total return (startuje w Total return, gdy dziś nic się nie ruszyło). Kafelek prowadzi do strony aktywa; dymek: „Nazwa (SYMBOL): ▲ +x% today, y% of portfolio”. Dane: `holdings_snapshot()` → `holdings_map` w API.
-7. **Allocation:** wykres kołowy, przełącznik Asset / Sector / Type; paleta `--cat-1..4` + „Other”.
+7. **Allocation:** wykres kołowy, przełącznik Asset / Sector / Type; paleta `--cat-1..4` + „Other”. Dymek (`.chart-tip`, `showChartTip` w `charts_dashboard.js`) jest elementem strony, a nie rysunkiem w kanwie, bo kanwa ma 220 px i ucinała dłuższe nazwy; kwoty w walucie portfela.
 8. **Profit by asset:** słupki zysku/straty per spółka.
 9. **Closed positions:** win rate sprzedanych pozycji (rozliczone opcje też się liczą, każdy kontrakt jako jedna pozycja), liczba wygranych/przegranych, zrealizowany wynik, best trade / worst trade (barwione według wyniku).
 10. **Recent transactions:** ostatnie 20 transakcji z filtrem All / Buys / Sells / Dividends; plakietki typów (`.tx-badge`).
